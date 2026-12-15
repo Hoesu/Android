@@ -24,6 +24,40 @@
     <string name="time_minutes">%1$d분</string>
     <string name="time_hours_minutes">%1$d시간 %2$d분</string>
 
+    <!-- NFC 태그 처리 -->
+    <!-- TODO(지현): 아래 안내 문구 중 캐릭터 대사로 바꿀 것 (체크인, 외출, 복귀, 퇴실, 정지) -->
+    <string name="btn_seat_list">좌석 현황 보기</string>
+    <string name="tag_processing">처리 중…</string>
+    <string name="tag_invalid">등록되지 않은 스티커입니다</string>
+    <string name="tag_need_login">로그인 후 다시 태그해 주세요</string>
+    <string name="tag_network_error">서버에 연결하지 못했습니다. 다시 태그해 주세요</string>
+    <string name="tag_suspended_format">이용 정지 중입니다 (D-%1$d)</string>
+    <string name="tag_already_have_seat_format">이미 %1$s 좌석을 사용 중입니다.\n먼저 그 좌석에서 퇴실해 주세요</string>
+    <string name="tag_seat_taken">다른 사람이 사용 중인 좌석입니다</string>
+    <string name="tag_checkin_done">체크인 완료!</string>
+    <string name="tag_choose_action">무엇을 할까요?</string>
+    <string name="tag_my_seat_title_format">내 좌석 %1$s</string>
+    <string name="action_go_out">외출</string>
+    <string name="action_come_back">복귀</string>
+    <string name="action_check_out">퇴실</string>
+    <string name="tag_go_out_done">외출 처리되었습니다.\n2시간 안에 돌아오세요!</string>
+    <string name="tag_come_back_done">복귀 처리되었습니다</string>
+    <string name="tag_check_out_done">퇴실 처리되었습니다. 수고했어요!</string>
+    <string name="tag_failed">처리하지 못했습니다. 다시 태그해 주세요</string>
+
+    <!-- NFC 스티커 쓰기 (관리자) -->
+    <string name="nfc_write_title">NFC 스티커 등록 (관리자)</string>
+    <string name="nfc_write_select_seat">스티커에 기록할 좌석</string>
+    <string name="nfc_write_ready_format">%1$s 스티커를 휴대폰 뒷면에 대세요</string>
+    <string name="nfc_write_done_format">%1$s 기록 완료!\n다른 좌석을 선택해 계속 등록할 수 있습니다</string>
+    <string name="nfc_write_readonly">쓰기 금지된 스티커입니다</string>
+    <string name="nfc_write_too_small">스티커 용량이 부족합니다</string>
+    <string name="nfc_write_unsupported">지원하지 않는 스티커입니다</string>
+    <string name="nfc_write_failed">기록하지 못했습니다. 스티커를 떼지 말고 다시 대 주세요</string>
+    <string name="nfc_not_supported">이 기기는 NFC를 지원하지 않습니다</string>
+    <string name="nfc_disabled">NFC가 꺼져 있습니다. 설정에서 켜 주세요</string>
+    <string name="btn_nfc_settings">NFC 설정 열기</string>
+
     <!-- 공통 -->
     <string name="logout">로그아웃</string>
     <string name="logout_confirm">로그아웃할까요?</string>

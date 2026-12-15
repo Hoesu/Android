@@ -1,0 +1,211 @@
+package com.libraryseat.app;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.google.firebase.database.DataSnapshot;
+import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.Seat;
+import com.libraryseat.app.data.SeatRepository;
+import com.libraryseat.app.databinding.ActivityNfcTagBinding;
+
+/**
+ * 좌석 NFC 스티커를 태그했을 때 열리는 화면 (기획서 4-2).
+ *
+ * [동작 원리] 수업 2.4의 intent-filter 활용
+ * 스티커에는 "libraryseat://seat/A-01" 주소가 기록되어 있다. 휴대폰이 스티커를 읽으면 안드로이드 시스템이
+ * NDEF_DISCOVERED 액션과 이 주소(data)를 담은 암시적 인텐트를 만들고,
+ * AndroidManifest의 intent-filter(scheme=libraryseat, host=seat)와 일치하는 이 액티비티를 실행한다.
+ *
+ * [처리 순서]
+ * 1) 로그인 확인 → 2) 이용 정지 확인 → 3) 내 좌석 / 태그한 좌석 상태에 따라 분기
+ */
+public class NfcTagActivity extends AppCompatActivity {
+
+    private ActivityNfcTagBinding binding;
+    private String studentId;
+    private String seatId;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        binding = ActivityNfcTagBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        binding.btnSeatList.setOnClickListener(v -> goToSeatList());
+
+        handleIntent(getIntent());
+    }
+
+    /** 이 화면이 떠 있는 상태에서 스티커를 또 태그한 경우 (manifest의 launchMode="singleTop") */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+    }
+
+    private void handleIntent(Intent intent) {
+        // 인텐트의 data에서 좌석 ID를 꺼낸다: libraryseat://seat/A-01 → "A-01"
+        Uri data = intent.getData();
+        seatId = data == null ? null : data.getLastPathSegment();
+        if (seatId == null || !AppConfig.isValidSeat(seatId)) {
+            showResult(getString(R.string.tag_invalid));
+            return;
+        }
+        binding.tvSeatId.setText(seatId);
+
+        studentId = FirebaseRefs.currentStudentId();
+        if (studentId.isEmpty()) {
+            showResult(getString(R.string.tag_need_login));
+            binding.btnSeatList.setText(R.string.btn_login);
+            return;
+        }
+
+        FirebaseRefs.startServerTimeSync();
+        showLoading();
+        checkSuspension();
+    }
+
+    /** 2) 이용 정지 중이면 체크인 거부 (기획서 4-6) */
+    private void checkSuspension() {
+        FirebaseRefs.users().child(studentId).child("suspendedUntil").get()
+                .addOnSuccessListener(snap -> {
+                    Long until = snap.getValue(Long.class);
+                    long now = FirebaseRefs.serverNow();
+                    if (until != null && until > now) {
+                        long daysLeft = (until - now + DAY_MS - 1) / DAY_MS; // 올림
+                        // TODO(지현): 악마 캐릭터 이미지 + 정지 안내 대사
+                        showResult(getString(R.string.tag_suspended_format, daysLeft));
+                    } else {
+                        loadSeatsAndDecide();
+                    }
+                })
+                .addOnFailureListener(e -> showResult(getString(R.string.tag_network_error)));
+    }
+
+    private static final long DAY_MS = 24L * 60 * 60 * 1000;
+
+    /** 3) 좌석 전체를 읽어서, 내가 이미 쓰는 좌석이 있는지와 태그한 좌석의 상태로 분기 */
+    private void loadSeatsAndDecide() {
+        FirebaseRefs.seats().get()
+                .addOnSuccessListener(this::decide)
+                .addOnFailureListener(e -> showResult(getString(R.string.tag_network_error)));
+    }
+
+    private void decide(DataSnapshot seatsSnap) {
+        String mySeatId = null;
+        for (String id : AppConfig.SEAT_IDS) {
+            Seat s = seatsSnap.child(id).getValue(Seat.class);
+            if (s != null && !Seat.STATUS_EMPTY.equals(s.status) && studentId.equals(s.userId)) {
+                mySeatId = id;
+                break;
+            }
+        }
+        Seat tagged = seatsSnap.child(seatId).getValue(Seat.class);
+        if (tagged == null) tagged = Seat.empty();
+
+        if (seatId.equals(mySeatId)) {
+            // 내 좌석을 태그함 → 외출/퇴실 (외출 중이었다면 복귀/퇴실)
+            askMySeatAction(Seat.STATUS_OUT.equals(tagged.status));
+        } else if (mySeatId != null) {
+            // 다른 좌석을 이미 사용 중
+            showResult(getString(R.string.tag_already_have_seat_format, mySeatId));
+        } else if (!Seat.STATUS_EMPTY.equals(tagged.status)) {
+            // 다른 사람이 사용 중인 좌석
+            // TODO(4단계): 자리 비움 2시간이 지난 좌석이면 여기서 자동 반납 후 체크인
+            showResult(getString(R.string.tag_seat_taken));
+        } else {
+            doCheckIn();
+        }
+    }
+
+    // ===== 좌석 작업 =====
+
+    private void doCheckIn() {
+        SeatRepository.checkIn(seatId, studentId, callback(
+                // TODO(지현): 체크인 환영 대사 (천사)
+                getString(R.string.tag_checkin_done),
+                getString(R.string.tag_seat_taken)));
+    }
+
+    /** 내 좌석을 태그했을 때 선택 다이얼로그 (수업 6.2 AlertDialog) */
+    private void askMySeatAction(boolean isOut) {
+        binding.progress.hide();
+        binding.tvMessage.setText(R.string.tag_choose_action);
+
+        String first = getString(isOut ? R.string.action_come_back : R.string.action_go_out);
+        String[] choices = {first, getString(R.string.action_check_out)};
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.tag_my_seat_title_format, seatId))
+                .setItems(choices, (dialog, which) -> {
+                    showLoading();
+                    if (which == 0 && isOut) {
+                        SeatRepository.comeBack(seatId, studentId, callback(
+                                getString(R.string.tag_come_back_done), getString(R.string.tag_failed)));
+                    } else if (which == 0) {
+                        // TODO(지현): 외출 확인 대사 (예: "다녀와~ 2시간 안에만 와!")
+                        SeatRepository.goOut(seatId, studentId, callback(
+                                getString(R.string.tag_go_out_done), getString(R.string.tag_failed)));
+                    } else {
+                        SeatRepository.checkOut(seatId, studentId, callback(
+                                getString(R.string.tag_check_out_done), getString(R.string.tag_failed)));
+                    }
+                })
+                .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
+                .setOnCancelListener(d -> goToSeatList())
+                .show();
+    }
+
+    private SeatRepository.Callback callback(String successMsg, String failMsg) {
+        return new SeatRepository.Callback() {
+            @Override
+            public void onSuccess() {
+                showResult(successMsg);
+            }
+
+            @Override
+            public void onFailure() {
+                showResult(failMsg);
+            }
+        };
+    }
+
+    // ===== 화면 =====
+
+    private void showLoading() {
+        binding.progress.show();
+        binding.tvMessage.setText(R.string.tag_processing);
+    }
+
+    private void showResult(@Nullable String message) {
+        if (isFinishing() || isDestroyed()) return;
+        binding.progress.hide();
+        binding.tvMessage.setText(message);
+    }
+
+    private void goToSeatList() {
+        Class<?> target = FirebaseRefs.currentStudentId().isEmpty()
+                ? LoginActivity.class : SeatListActivity.class;
+        Intent intent = new Intent(this, target);
+        // 이미 떠 있는 좌석 현황 화면이 있으면 새로 만들지 않고 그 화면으로 돌아간다
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+}

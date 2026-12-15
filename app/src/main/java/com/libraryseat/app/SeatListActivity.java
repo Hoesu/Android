@@ -133,6 +133,10 @@ public class SeatListActivity extends AppCompatActivity {
             confirmLogout();
             return true;
         }
+        if (item.getItemId() == R.id.action_nfc_write) {
+            startActivity(new Intent(this, NfcWriteActivity.class));
+            return true;
+        }
         return super.onOptionsItemSelected(item);
     }
 

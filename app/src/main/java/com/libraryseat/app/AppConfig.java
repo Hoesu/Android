@@ -21,6 +21,27 @@ public final class AppConfig {
     /** 시연용 좌석 4개 (NFC 스티커 4장에 대응) */
     public static final String[] SEAT_IDS = {"A-01", "A-02", "A-03", "A-04"};
 
+    // ===== NFC =====
+    /** NFC 스티커에 기록하는 주소의 앞부분. 예: libraryseat://seat/A-01 */
+    public static final String NFC_SCHEME = "libraryseat";
+    public static final String NFC_HOST = "seat";
+
+    public static String seatUri(String seatId) {
+        return NFC_SCHEME + "://" + NFC_HOST + "/" + seatId;
+    }
+
+    public static boolean isValidSeat(String seatId) {
+        for (String id : SEAT_IDS) {
+            if (id.equals(seatId)) return true;
+        }
+        return false;
+    }
+
+    // ===== 비콘 (MBeacon, iBeacon 방식) =====
+    public static final String BEACON_UUID = "e2c56db5-dffb-48d2-b060-d0f5a71096e0";
+    public static final int BEACON_MAJOR = 0;
+    public static final int BEACON_MINOR = 0;
+
     // ===== 시간 기준 =====
     /**
      * 시연 모드: true로 바꾸면 시간 기준이 짧아져 발표 중에 자동 반납까지 보여줄 수 있다.
