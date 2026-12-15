@@ -27,7 +27,11 @@
         tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
         tools:visibility="visible" />
 
-    <!-- TODO(지현): 캐릭터 영역 (천사/악마 이미지 + 한마디) -->
+    <!-- 캐릭터 영역 (천사/악마 이미지 + 말풍선). 내용은 SeatListActivity.updateCharacter() -->
+    <include
+        android:id="@+id/character"
+        layout="@layout/view_character" />
+
     <TextView
         android:id="@+id/tvMyInfo"
         android:layout_width="match_parent"

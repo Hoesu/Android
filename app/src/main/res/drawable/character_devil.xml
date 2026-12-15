@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 임시 악마 캐릭터 (붉은 얼굴 + 뿔). TODO(지현): 같은 이름(character_devil)의 이미지로 교체 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <!-- 뿔 -->
+    <path
+        android:fillColor="#FF8E1B1B"
+        android:pathData="M18,24 L14,4 L28,19 Z M54,24 L58,4 L44,19 Z" />
+    <!-- 얼굴 -->
+    <path
+        android:fillColor="#FFE5533D"
+        android:pathData="M36,42 m-24,0 a24,24 0,1 0,48 0 a24,24 0,1 0,-48 0" />
+    <!-- 화난 눈썹 -->
+    <path
+        android:pathData="M21,31 L31,35 M51,31 L41,35"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FF2A0A0A"
+        android:strokeLineCap="round" />
+    <!-- 눈 -->
+    <path
+        android:fillColor="#FF2A0A0A"
+        android:pathData="M27,40 m-3,0 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 M45,40 m-3,0 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0" />
+    <!-- 화난 입 -->
+    <path
+        android:pathData="M27,54 Q36,47 45,54"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FF2A0A0A"
+        android:strokeLineCap="round" />
+</vector>

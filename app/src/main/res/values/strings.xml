@@ -26,8 +26,7 @@
     <string name="time_hours_minutes">%1$d시간 %2$d분</string>
     <string name="time_days">%1$d일</string>
 
-    <!-- NFC 태그 처리 -->
-    <!-- TODO(지현): 아래 안내 문구 중 캐릭터 대사로 바꿀 것 (체크인, 외출, 복귀, 퇴실, 정지) -->
+    <!-- NFC 태그 처리 (사실 안내 문구. 캐릭터 대사는 character.xml) -->
     <string name="btn_seat_list">좌석 현황 보기</string>
     <string name="tag_processing">처리 중…</string>
     <string name="tag_invalid">등록되지 않은 스티커입니다</string>
@@ -74,29 +73,13 @@
     <string name="beacon_notif_out_format">%1$s 외출 중</string>
     <string name="beacon_notif_bt_off">블루투스가 꺼져 있어 자리를 확인할 수 없어요</string>
 
-    <!-- 자리 비움 알림 (기획서 4-5) -->
-    <!-- TODO(지현): 캐릭터 대사로 바꿀 것. %1$s=좌석, %2$s=반납까지 남은 시간, %3$s=자리 비운 시간 -->
+    <!-- 알림 채널 이름 -->
     <string name="channel_gentle_name">외출 알림</string>
     <string name="channel_warning_name">자리 비움 경고</string>
-    <string name="alert_title_out">외출 중</string>
-    <string name="alert_title_away">자리 비움 감지</string>
-    <string name="alert_title_returned">자리가 반납되었어요</string>
-    <!-- 외출: 회유형 -->
-    <string name="alert_out_0" tools:ignore="StringFormatCount">다녀와요! %2$s 안에만 돌아오면 돼요</string>
-    <string name="alert_out_1" tools:ignore="StringFormatCount">슬슬 돌아올 준비 할까요? 자리 반납까지 %2$s 남았어요</string>
-    <string name="alert_out_2" tools:ignore="StringFormatCount">시간이 없어요, 어서 돌아와요! %2$s 뒤에 %1$s 자리가 반납돼요</string>
-    <!-- 무단 자리 비움: 경고형 -->
-    <string name="alert_away_0" tools:ignore="StringFormatCount">%1$s 자리를 비운 게 감지됐어요. %2$s 안에 돌아오지 않으면 자리가 반납돼요</string>
-    <string name="alert_away_1" tools:ignore="StringFormatCount">자리 비운 지 %3$s째예요. 짐만 두고 어디 갔어요?</string>
-    <string name="alert_away_2" tools:ignore="StringFormatCount">%3$s째 자리 비움. 다른 사람들 화면에도 다 보이고 있어요</string>
-    <string name="alert_away_3" tools:ignore="StringFormatCount">%3$s째… 이러다 반납돼요. 남은 시간 %2$s</string>
-    <string name="alert_away_final" tools:ignore="StringFormatCount">최종 경고! %2$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
-    <!-- 자동 반납 -->
-    <string name="alert_returned_format">%1$s 자리가 자동 반납되고 위반이 기록됐어요 (누적 %2$d회)</string>
-    <string name="alert_suspended_format">이용 정지 · 남은 기간 %1$s</string>
 
     <!-- 공통 -->
     <string name="logout">로그아웃</string>
     <string name="logout_confirm">로그아웃할까요?</string>
     <string name="cancel">취소</string>
+    <string name="character_desc">캐릭터</string>
 </resources>

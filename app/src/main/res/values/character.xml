@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ★ 캐릭터 대사 모음 (기획서 4-7) — 윤지현 담당 ★
+
+    - 이 파일의 문구만 바꾸면 앱 전체의 캐릭터 대사가 바뀐다. (코드 수정 불필요)
+    - string-array: 항목을 여러 개 넣으면 그중 하나가 무작위로 나온다.
+    - 빈칸 표시: %1$s, %2$s … 는 앱이 상황에 맞는 값(좌석 번호, 시간 등)을 채워 넣는 자리.
+      항목마다 쓸 수 있는 값은 위 주석에 적어 두었다. 안 써도 되고, 순서를 바꿔 써도 된다.
+    - 작은따옴표(')는 \' 로, 줄바꿈은 \n 으로 쓴다.
+
+    TODO(지현): 캐릭터 이름·성격·말투를 정한 뒤 아래 대사를 모두 교체
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ===== 좌석 현황 화면 (앱을 열었을 때) ===== -->
+
+    <!-- 좌석이 없을 때 (천사) -->
+    <string-array name="char_idle_no_seat">
+        <item>오늘은 어디 앉을까요? 좌석 스티커를 태그해 봐요</item>
+        <item>빈자리가 기다리고 있어요!</item>
+    </string-array>
+    <!-- 사용 중 (천사) -->
+    <string-array name="char_idle_using">
+        <item>자리 잘 지키는 중! 멋져요</item>
+        <item>엉덩이 무거운 당신, 최고예요</item>
+    </string-array>
+    <!-- 외출 중 (천사). %1$s=반납까지 남은 시간 -->
+    <string-array name="char_idle_out">
+        <item>외출 중이에요. %1$s 안에만 돌아와요!</item>
+    </string-array>
+    <!-- 무단 자리 비움 중 (악마). %1$s=반납까지 남은 시간 -->
+    <string-array name="char_idle_away">
+        <item>지금 자리에 없죠? %1$s 뒤에 자리 없어진다?</item>
+    </string-array>
+    <!-- 이용 정지 중 (악마). %1$s=남은 정지 기간 -->
+    <string-array name="char_idle_suspended">
+        <item>정지 %1$s 남았어. 반성은 하고 있지?</item>
+        <item>너도 사람이라고 자리 맡을 생각을 했구나</item>
+    </string-array>
+
+    <!-- ===== NFC 태그 결과 화면 ===== -->
+
+    <!-- 체크인 (천사). %1$s=좌석 -->
+    <string-array name="char_checkin">
+        <item>%1$s 자리 접수 완료! 오늘도 화이팅</item>
+        <item>어서 와요! 집중 모드 시작</item>
+    </string-array>
+    <!-- 외출 태그 (천사) -->
+    <string-array name="char_go_out">
+        <item>다녀와~ 2시간 안에만 와!</item>
+    </string-array>
+    <!-- 외출 후 복귀 (천사) -->
+    <string-array name="char_come_back">
+        <item>돌아왔구나! 다시 집중해 볼까요</item>
+    </string-array>
+    <!-- 퇴실 (천사) -->
+    <string-array name="char_check_out">
+        <item>오늘도 수고했어요! 짐 잘 챙겼죠?</item>
+    </string-array>
+    <!-- 내 좌석 태그 → 외출/퇴실 선택 (천사) -->
+    <string-array name="char_choose_action">
+        <item>잠깐 나가요, 아니면 오늘은 끝?</item>
+    </string-array>
+    <!-- 이용 정지 중 체크인 시도 (악마). %1$s=남은 정지 기간 -->
+    <string-array name="char_suspended">
+        <item>어딜 앉으려고? 정지 %1$s 남았거든</item>
+    </string-array>
+    <!-- 이미 다른 좌석 사용 중 (천사). %1$s=내 좌석 -->
+    <string-array name="char_already_have_seat">
+        <item>자리 두 개는 욕심이에요. %1$s부터 퇴실해요</item>
+    </string-array>
+    <!-- 남이 쓰는 좌석 (천사) -->
+    <string-array name="char_seat_taken">
+        <item>여긴 주인이 있어요. 다른 자리를 찾아봐요</item>
+    </string-array>
+    <!-- 오류·로그인 필요 등 (천사) -->
+    <string-array name="char_error">
+        <item>앗, 잠깐 문제가 생겼어요</item>
+    </string-array>
+
+    <!-- ===== 이용 정지 중 아침 알림 (악마) ===== -->
+    <!-- %1$s=남은 정지 기간 -->
+    <string name="char_morning_title">좋은 아침… 일 리가?</string>
+    <string-array name="char_morning">
+        <item>정지 %1$s 남았어. 오늘도 반성하는 하루 보내</item>
+        <item>야, 상도덕 챙기고 있지? 정지 %1$s 남음</item>
+    </string-array>
+
+    <!-- ===== 자리 비움 알림 (기획서 4-5) ===== -->
+    <!-- 공통 빈칸: %1$s=좌석, %2$s=반납까지 남은 시간, %3$s=자리 비운 시간 -->
+    <string name="alert_title_out">외출 중</string>
+    <string name="alert_title_away">자리 비움 감지</string>
+    <string name="alert_title_returned">자리가 반납되었어요</string>
+    <!-- 외출: 회유형 -->
+    <string name="alert_out_0" tools:ignore="StringFormatCount">다녀와요! %2$s 안에만 돌아오면 돼요</string>
+    <string name="alert_out_1" tools:ignore="StringFormatCount">슬슬 돌아올 준비 할까요? 자리 반납까지 %2$s 남았어요</string>
+    <string name="alert_out_2" tools:ignore="StringFormatCount">시간이 없어요, 어서 돌아와요! %2$s 뒤에 %1$s 자리가 반납돼요</string>
+    <!-- 무단 자리 비움: 경고형 -->
+    <string name="alert_away_0" tools:ignore="StringFormatCount">%1$s 자리를 비운 게 감지됐어요. %2$s 안에 돌아오지 않으면 자리가 반납돼요</string>
+    <string name="alert_away_1" tools:ignore="StringFormatCount">자리 비운 지 %3$s째예요. 짐만 두고 어디 갔어요?</string>
+    <string name="alert_away_2" tools:ignore="StringFormatCount">%3$s째 자리 비움. 다른 사람들 화면에도 다 보이고 있어요</string>
+    <string name="alert_away_3" tools:ignore="StringFormatCount">%3$s째… 이러다 반납돼요. 남은 시간 %2$s</string>
+    <string name="alert_away_final" tools:ignore="StringFormatCount">최종 경고! %2$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
+    <!-- 자동 반납 -->
+    <string name="alert_returned_format">%1$s 자리가 자동 반납되고 위반이 기록됐어요 (누적 %2$d회)</string>
+    <string name="alert_suspended_format">이용 정지 · 남은 기간 %1$s</string>
+
+</resources>

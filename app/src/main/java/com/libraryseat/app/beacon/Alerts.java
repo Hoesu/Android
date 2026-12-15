@@ -40,7 +40,7 @@ public class Alerts {
 
     private static final int ALERT_NOTIFICATION_ID = 2;       // 새 알림이 이전 알림을 대체한다
 
-    // TODO(지현): 아래 문구 리소스를 캐릭터 대사로 바꿀 것 (strings.xml의 alert_* 항목)
+    // 알림 문구는 res/values/character.xml의 alert_* 항목 (윤지현 담당)
     private static final int[] OUT_TEXTS = {
             R.string.alert_out_0, R.string.alert_out_1, R.string.alert_out_2};
     private static final int[] AWAY_TEXTS = {
@@ -116,7 +116,6 @@ public class Alerts {
 
     /** 자동 반납되었을 때 */
     public void notifyAutoReturned(String seatId, long violations, long suspendedUntil, long now) {
-        // TODO(지현): 자동 반납 대사 (악마)
         String text = ctx.getString(R.string.alert_returned_format, seatId, violations);
         if (suspendedUntil > now) {
             text += "\n" + ctx.getString(R.string.alert_suspended_format,
@@ -127,6 +126,15 @@ public class Alerts {
     }
 
     private void show(String channel, String title, String text) {
+        show(ctx, channel, ALERT_NOTIFICATION_ID, title, text);
+    }
+
+    /** 서비스 밖(아침 알람 등)에서 경고 채널로 알림을 보낼 때 */
+    public static void showStandalone(Context ctx, int notificationId, String title, String text) {
+        show(ctx, CHANNEL_WARNING, notificationId, title, text);
+    }
+
+    private static void show(Context ctx, String channel, int notificationId, String title, String text) {
         // 알림 권한이 없으면 보내지 않는다 (Android 13 이상)
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -147,7 +155,7 @@ public class Alerts {
                 .setPriority(CHANNEL_WARNING.equals(channel)
                         ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_DEFAULT);
 
-        NotificationManagerCompat.from(ctx).notify(ALERT_NOTIFICATION_ID, builder.build());
+        NotificationManagerCompat.from(ctx).notify(notificationId, builder.build());
     }
 
     /** 최종 경고·자동 반납 때 길고 강한 진동 */

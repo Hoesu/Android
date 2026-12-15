@@ -216,6 +216,8 @@ public class BeaconService extends Service {
                         suspendedUntil = u == null ? 0 : u;
                     }
                     alerts.notifyAutoReturned(seatId, violations, suspendedUntil, FirebaseRefs.serverNow());
+                    // 이번 반납으로 정지되었다면 아침 알림 예약
+                    com.libraryseat.app.character.MorningReminder.update(BeaconService.this, suspendedUntil);
                     stopSelf();
                 }), 2000);
     }

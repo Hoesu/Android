@@ -26,10 +26,14 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.beacon.BeaconPermissions;
+import com.libraryseat.app.character.CharacterMood;
+import com.libraryseat.app.character.Mascot;
+import com.libraryseat.app.character.MorningReminder;
 import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
+import com.libraryseat.app.data.SeatState;
 import com.libraryseat.app.databinding.ActivitySeatListBinding;
 
 import java.util.ArrayList;
@@ -59,6 +63,11 @@ public class SeatListActivity extends AppCompatActivity {
     private final Set<String> releasing = new HashSet<>();
     private long myViolations = 0;
     private long mySuspendedUntil = 0;
+    /** 내 좌석 (없으면 null) */
+    private Seat mySeat = null;
+    /** 캐릭터가 지금 말하고 있는 상황과 대사 원본 (상황이 바뀔 때만 새 대사를 고른다) */
+    private String characterSituation = null;
+    private String characterTemplate = "";
 
     /** 런타임 권한 요청 결과를 받는 런처 (수업 범위 밖: 위험 권한은 실행 중에 사용자에게 허락을 받아야 한다) */
     private final ActivityResultLauncher<String[]> permissionLauncher =
@@ -118,17 +127,20 @@ public class SeatListActivity extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<SeatAdapter.SeatItem> items = new ArrayList<>();
                 hasMySeat = false;
+                mySeat = null;
                 for (String seatId : AppConfig.SEAT_IDS) {
                     Seat seat = snapshot.child(seatId).getValue(Seat.class);
                     if (seat != null && !Seat.STATUS_EMPTY.equals(seat.status)
                             && myStudentId.equals(seat.userId)) {
                         hasMySeat = true;
+                        mySeat = seat;
                     }
                     // DB에 아직 좌석 노드가 없으면 빈 좌석으로 취급
                     items.add(new SeatAdapter.SeatItem(seatId, seat != null ? seat : Seat.empty()));
                 }
                 latestItems = items;
                 adapter.setItems(items, FirebaseRefs.serverNow());
+                updateMyInfo();
                 releaseExpiredSeats();
                 startBeaconServiceIfNeeded();
             }
@@ -152,6 +164,8 @@ public class SeatListActivity extends AppCompatActivity {
                 myViolations = v == null ? 0 : v;
                 mySuspendedUntil = until == null ? 0 : until;
                 updateMyInfo();
+                // 정지 중이면 아침 알림 예약, 아니면 취소
+                MorningReminder.update(SeatListActivity.this, mySuspendedUntil);
             }
 
             @Override
@@ -162,13 +176,49 @@ public class SeatListActivity extends AppCompatActivity {
     }
 
     private void updateMyInfo() {
-        // TODO(지현): 위반 횟수에 따라 캐릭터(천사/악마) 표시
+        updateCharacter();
         String info = getString(R.string.my_info_format, myStudentId, myViolations);
         long remaining = mySuspendedUntil - FirebaseRefs.serverNow();
         if (remaining > 0) {
             info += "\n" + getString(R.string.my_suspended_format, TimeFormat.remaining(this, remaining));
         }
         binding.tvMyInfo.setText(info);
+    }
+
+    /** 내 상황(정지 / 좌석 상태)에 맞춰 캐릭터 기분과 대사를 표시한다 (기획서 4-7) */
+    private void updateCharacter() {
+        long now = FirebaseRefs.serverNow();
+        boolean suspended = mySuspendedUntil > now;
+        SeatState state = mySeat == null ? SeatState.EMPTY : SeatState.of(mySeat, now);
+
+        String situation;
+        int lines;
+        String timeArg = "";
+        if (suspended) {
+            situation = "suspended";
+            lines = R.array.char_idle_suspended;
+            timeArg = TimeFormat.remaining(this, mySuspendedUntil - now);
+        } else if (state == SeatState.EMPTY) {
+            situation = "no_seat";
+            lines = R.array.char_idle_no_seat;
+        } else if (state == SeatState.USING) {
+            situation = "using";
+            lines = R.array.char_idle_using;
+        } else {
+            boolean out = state == SeatState.OUT;
+            situation = out ? "out" : "away";
+            lines = out ? R.array.char_idle_out : R.array.char_idle_away;
+            long elapsed = now - SeatState.awaySince(mySeat);
+            timeArg = TimeFormat.elapsed(this, Math.max(0, AppConfig.RETURN_LIMIT_MS - elapsed));
+        }
+
+        // 상황이 바뀌었을 때만 새 대사를 고른다 (시간 표시는 매번 갱신)
+        if (!situation.equals(characterSituation)) {
+            characterSituation = situation;
+            characterTemplate = Mascot.pick(this, lines);
+        }
+        Mascot.show(binding.character, CharacterMood.of(suspended, state),
+                Mascot.fill(characterTemplate, timeArg));
     }
 
     /** 자리 비움 2시간이 지난 좌석을 반납한다. 실제 반납·위반 기록은 트랜잭션이 한 번만 처리한다 */

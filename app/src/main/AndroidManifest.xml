@@ -79,6 +79,11 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
 
+        <!-- 이용 정지 중 아침 알림 (AlarmManager가 실행) -->
+        <receiver
+            android:name=".character.MorningReminder$Receiver"
+            android:exported="false" />
+
         <!-- NFC 스티커 쓰기 (관리자) -->
         <activity
             android:name=".NfcWriteActivity"

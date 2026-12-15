@@ -8,7 +8,11 @@
     android:padding="32dp"
     tools:context=".NfcTagActivity">
 
-    <!-- TODO(지현): 캐릭터 이미지 (상황에 따라 천사/악마) -->
+    <!-- 캐릭터 영역. 내용은 NfcTagActivity에서 상황별로 표시 -->
+    <include
+        android:id="@+id/character"
+        layout="@layout/view_character" />
+
 
     <TextView
         android:id="@+id/tvSeatId"
