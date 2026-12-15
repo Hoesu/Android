@@ -59,6 +59,19 @@ public final class AppConfig {
     /** 자리 비움이 이 시간을 넘으면 자동 반납 */
     public static final long RETURN_LIMIT_MS = DEMO_MODE ? MINUTE : 2 * HOUR;
 
+    // ===== 자리 비움 알림 시점 (기획서 4-5, 자리 비움 시작 시각 기준) =====
+    /** 외출: 태그 직후 / 1시간 30분 / 1시간 50분 */
+    public static final long[] OUT_ALERT_TIMES = {0, scaled(90 * MINUTE), scaled(110 * MINUTE)};
+
+    /** 무단 자리 비움: 판정 즉시 / 30분 / 1시간 / 1시간 30분 / 1시간 50분(최종 경고) */
+    public static final long[] AWAY_ALERT_TIMES = {
+            0, scaled(30 * MINUTE), scaled(60 * MINUTE), scaled(90 * MINUTE), scaled(110 * MINUTE)};
+
+    /** 시연 모드에서는 '2시간 → 1분'과 같은 비율로 알림 시점도 줄인다 */
+    private static long scaled(long realMs) {
+        return DEMO_MODE ? realMs * MINUTE / (2 * HOUR) : realMs;
+    }
+
     // ===== 패널티 (기획서 4-6) =====
     /** 이 횟수마다 이용 정지 */
     public static final int VIOLATIONS_PER_SUSPENSION = 3;

@@ -2,7 +2,6 @@ package com.libraryseat.app.beacon;
 
 import android.annotation.SuppressLint;
 import android.app.Notification;
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -59,7 +58,6 @@ import java.util.UUID;
  */
 public class BeaconService extends Service {
 
-    private static final String CHANNEL_ID = "session";
     private static final int NOTIFICATION_ID = 1;
 
     /** 좌석 사용 중이면 서비스를 시작한다. 권한이 없으면 아무것도 하지 않는다. 여러 번 호출해도 안전 */
@@ -78,6 +76,7 @@ public class BeaconService extends Service {
     private String mySeatId;
     private Seat mySeat;
     private ValueEventListener seatsListener;
+    private Alerts alerts;
 
     private BluetoothLeScanner scanner;
     private boolean scanning = false;
@@ -95,6 +94,7 @@ public class BeaconService extends Service {
         public void run() {
             ensureScanning();
             releaseMySeatIfExpired();
+            if (mySeat != null) alerts.onTick(mySeatId, mySeat, FirebaseRefs.serverNow());
             updateNotification();
             handler.postDelayed(this, AppConfig.HEARTBEAT_MS);
         }
@@ -103,7 +103,8 @@ public class BeaconService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        createChannel();
+        Alerts.createChannels(this);
+        alerts = new Alerts(this);
         // 서비스 시작 후 몇 초 안에 반드시 startForeground를 호출해야 한다
         int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
                 | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
@@ -147,6 +148,8 @@ public class BeaconService extends Service {
         seatsListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                String prevSeatId = mySeatId;
+                Seat prevSeat = mySeat;
                 mySeatId = null;
                 mySeat = null;
                 for (String id : AppConfig.SEAT_IDS) {
@@ -158,8 +161,13 @@ public class BeaconService extends Service {
                     }
                 }
                 if (mySeat == null) {
-                    // 퇴실했거나 자동 반납됨 → 더 감시할 필요 없음
-                    stopSelf();
+                    // 퇴실했거나 자동 반납됨 → 자동 반납이었다면 알리고, 더 감시할 필요 없으니 종료
+                    long now = FirebaseRefs.serverNow();
+                    if (prevSeat != null && SeatRepository.isExpired(prevSeat, now)) {
+                        notifyAutoReturnedThenStop(prevSeatId);
+                    } else {
+                        stopSelf();
+                    }
                     return;
                 }
                 if (!Seat.STATUS_OUT.equals(mySeat.status)) comeBackRequested = false;
@@ -181,7 +189,6 @@ public class BeaconService extends Service {
         if (mySeat == null || mySeatId == null || releasingMySeat) return;
         if (!SeatRepository.isExpired(mySeat, FirebaseRefs.serverNow())) return;
         releasingMySeat = true;
-        // TODO(5단계): 자동 반납 + 위반 기록 알림
         SeatRepository.releaseIfExpired(mySeatId, new SeatRepository.Callback() {
             @Override
             public void onSuccess() {
@@ -193,6 +200,24 @@ public class BeaconService extends Service {
                 releasingMySeat = false;
             }
         });
+    }
+
+    /** 위반 기록이 반영된 뒤의 사용자 정보를 읽어 자동 반납 알림을 보내고 서비스를 끝낸다 */
+    private void notifyAutoReturnedThenStop(String seatId) {
+        // 반납한 기기가 위반을 기록하는 데 약간 시간이 걸릴 수 있어 잠시 기다렸다가 읽는다
+        handler.postDelayed(() -> FirebaseRefs.users().child(studentId).get()
+                .addOnCompleteListener(task -> {
+                    long violations = 0;
+                    long suspendedUntil = 0;
+                    if (task.isSuccessful() && task.getResult() != null) {
+                        Long v = task.getResult().child("violations").getValue(Long.class);
+                        Long u = task.getResult().child("suspendedUntil").getValue(Long.class);
+                        violations = v == null ? 0 : v;
+                        suspendedUntil = u == null ? 0 : u;
+                    }
+                    alerts.notifyAutoReturned(seatId, violations, suspendedUntil, FirebaseRefs.serverNow());
+                    stopSelf();
+                }), 2000);
     }
 
     // ===== 비콘 검색 =====
@@ -295,12 +320,6 @@ public class BeaconService extends Service {
 
     // ===== 알림 =====
 
-    private void createChannel() {
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                getString(R.string.beacon_channel_name), NotificationManager.IMPORTANCE_LOW);
-        getSystemService(NotificationManager.class).createNotificationChannel(channel);
-    }
-
     private void updateNotification() {
         if (mySeatId == null) return;
         String text;
@@ -322,7 +341,7 @@ public class BeaconService extends Service {
                 new Intent(this, SeatListActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        return new NotificationCompat.Builder(this, CHANNEL_ID)
+        return new NotificationCompat.Builder(this, Alerts.CHANNEL_SESSION)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(getString(R.string.app_name))
                 .setContentText(text)
