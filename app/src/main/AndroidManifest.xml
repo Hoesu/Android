@@ -11,6 +11,20 @@
         android:name="android.hardware.nfc"
         android:required="true" />
 
+    <!-- 비콘(BLE) 검색. iBeacon 결과를 받으려면 neverForLocation을 쓰지 않고 위치 권한을 함께 받아야 한다 -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="true" />
+
+    <!-- 좌석 이용 중 백그라운드 비콘 감시 (Foreground Service) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -56,6 +70,12 @@
                     android:scheme="libraryseat" />
             </intent-filter>
         </activity>
+
+        <!-- 좌석 이용 중 비콘 감시 서비스 -->
+        <service
+            android:name=".beacon.BeaconService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|location" />
 
         <!-- NFC 스티커 쓰기 (관리자) -->
         <activity

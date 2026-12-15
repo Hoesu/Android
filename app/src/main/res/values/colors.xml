@@ -8,4 +8,5 @@
     <color name="seat_using">#FFDCE3F0</color>  <!-- 사용 중: 연한 파랑 -->
     <color name="seat_away">#FFFFE1C2</color>   <!-- 자리 비움: 연한 주황 -->
     <color name="seat_text">#FF1F1F1F</color>
+    <color name="warning_bg">#FFFFF3B0</color>
 </resources>

@@ -58,6 +58,20 @@
     <string name="nfc_disabled">NFC가 꺼져 있습니다. 설정에서 켜 주세요</string>
     <string name="btn_nfc_settings">NFC 설정 열기</string>
 
+    <!-- 비콘 / 권한 -->
+    <string name="perm_title">권한이 필요해요</string>
+    <string name="perm_message">자리에 있는지 확인하려면 열람실 비콘을 찾아야 해요.\n\n• 근처 기기: 비콘 검색\n• 위치: 안드로이드는 비콘 신호를 위치 정보로 취급해요 (위치를 저장하지 않아요)\n• 알림: 자리 확인 상태와 경고 알림</string>
+    <string name="perm_allow">허용하러 가기</string>
+    <string name="warn_permission">비콘 감지 권한이 없어요. 눌러서 허용해 주세요</string>
+    <string name="warn_bluetooth">블루투스가 꺼져 있어요. 눌러서 켜 주세요</string>
+    <string name="warn_location">위치가 꺼져 있어요. 비콘 감지를 위해 눌러서 켜 주세요</string>
+    <string name="beacon_channel_name">좌석 이용 상태</string>
+    <string name="beacon_notif_preparing">자리 확인 준비 중…</string>
+    <string name="beacon_notif_present_format">%1$s 이용 중 · 자리 확인됨</string>
+    <string name="beacon_notif_searching_format">%1$s 이용 중 · 열람실 비콘을 찾는 중</string>
+    <string name="beacon_notif_out_format">%1$s 외출 중</string>
+    <string name="beacon_notif_bt_off">블루투스가 꺼져 있어 자리를 확인할 수 없어요</string>
+
     <!-- 공통 -->
     <string name="logout">로그아웃</string>
     <string name="logout_confirm">로그아웃할까요?</string>

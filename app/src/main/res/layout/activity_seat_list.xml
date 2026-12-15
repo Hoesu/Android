@@ -13,6 +13,20 @@
         app:title="@string/seat_list_title"
         xmlns:app="http://schemas.android.com/apk/res-auto" />
 
+    <!-- 비콘 감지 문제 경고 (권한 / 블루투스 / 위치). 누르면 설정으로 이동 -->
+    <TextView
+        android:id="@+id/tvWarning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/warning_bg"
+        android:padding="12dp"
+        android:textColor="@color/seat_text"
+        android:visibility="gone"
+        tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
+        tools:visibility="visible" />
+
     <!-- TODO(지현): 캐릭터 영역 (천사/악마 이미지 + 한마디) -->
     <TextView
         android:id="@+id/tvMyInfo"

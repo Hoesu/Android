@@ -13,6 +13,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.database.DataSnapshot;
+import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
@@ -140,7 +141,8 @@ public class NfcTagActivity extends AppCompatActivity {
         SeatRepository.checkIn(seatId, studentId, callback(
                 // TODO(지현): 체크인 환영 대사 (천사)
                 getString(R.string.tag_checkin_done),
-                getString(R.string.tag_seat_taken)));
+                getString(R.string.tag_seat_taken),
+                () -> BeaconService.start(this)));
     }
 
     /** 내 좌석을 태그했을 때 선택 다이얼로그 (수업 6.2 AlertDialog) */
@@ -157,14 +159,17 @@ public class NfcTagActivity extends AppCompatActivity {
                     showLoading();
                     if (which == 0 && isOut) {
                         SeatRepository.comeBack(seatId, studentId, callback(
-                                getString(R.string.tag_come_back_done), getString(R.string.tag_failed)));
+                                getString(R.string.tag_come_back_done), getString(R.string.tag_failed),
+                                () -> BeaconService.start(this)));
                     } else if (which == 0) {
                         // TODO(지현): 외출 확인 대사 (예: "다녀와~ 2시간 안에만 와!")
                         SeatRepository.goOut(seatId, studentId, callback(
-                                getString(R.string.tag_go_out_done), getString(R.string.tag_failed)));
+                                getString(R.string.tag_go_out_done), getString(R.string.tag_failed),
+                                () -> BeaconService.start(this)));
                     } else {
                         SeatRepository.checkOut(seatId, studentId, callback(
-                                getString(R.string.tag_check_out_done), getString(R.string.tag_failed)));
+                                getString(R.string.tag_check_out_done), getString(R.string.tag_failed),
+                                () -> BeaconService.stop(this)));
                     }
                 })
                 .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
@@ -172,11 +177,14 @@ public class NfcTagActivity extends AppCompatActivity {
                 .show();
     }
 
-    private SeatRepository.Callback callback(String successMsg, String failMsg) {
+    /** 작업 결과를 화면에 표시하고, 성공하면 afterSuccess(비콘 서비스 시작/종료)를 실행한다 */
+    private SeatRepository.Callback callback(String successMsg, String failMsg, Runnable afterSuccess) {
         return new SeatRepository.Callback() {
             @Override
             public void onSuccess() {
                 showResult(successMsg);
+                // 화면이 보이는 동안에만 Foreground Service를 시작할 수 있다
+                if (!isFinishing() && !isDestroyed()) afterSuccess.run();
             }
 
             @Override
