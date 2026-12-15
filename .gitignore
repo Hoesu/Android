@@ -16,3 +16,7 @@ local.properties
 
 # Firebase 설정 파일 (팀원에게 직접 전달)
 app/google-services.json
+
+# 개인별 IDE 설정
+/.idea/deploymentTargetSelector.xml
+/.idea/appInsightsSettings.xml
