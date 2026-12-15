@@ -39,8 +39,8 @@ public final class AppConfig {
 
     // ===== 비콘 (MBeacon, iBeacon 방식) =====
     public static final String BEACON_UUID = "e2c56db5-dffb-48d2-b060-d0f5a71096e0";
-    public static final int BEACON_MAJOR = 0;
-    public static final int BEACON_MINOR = 0;
+    public static final int BEACON_MAJOR = 1004;
+    public static final int BEACON_MINOR = 1004;
 
     // ===== 시간 기준 =====
     /**
