@@ -78,6 +78,21 @@
         <item>앗, 잠깐 문제가 생겼어요</item>
     </string-array>
 
+    <!-- ===== 엉덩이 랭킹 화면 (기획서 4-8) ===== -->
+    <!-- 이번 달 3위 안 (천사, 극찬). %1$s=내 순위, %2$s=내 착석 시간 -->
+    <string-array name="char_rank_top">
+        <item>%1$s위라니! 이 엉덩이, 국보급이에요</item>
+        <item>이번 달 %2$s 착석! 당신이 이 열람실의 주인공</item>
+    </string-array>
+    <!-- 그 외 순위 (천사). %1$s=내 순위, %2$s=내 착석 시간 -->
+    <string-array name="char_rank_normal">
+        <item>지금 %1$s위! 조금만 더 앉아 있으면 순위가 올라요</item>
+    </string-array>
+    <!-- 기록 없음 (천사) -->
+    <string-array name="char_rank_none">
+        <item>아직 기록이 없어요. 오늘부터 엉덩이 붙여 볼까요?</item>
+    </string-array>
+
     <!-- ===== 이용 정지 중 아침 알림 (악마) ===== -->
     <!-- %1$s=남은 정지 기간 -->
     <string name="char_morning_title">좋은 아침… 일 리가?</string>

@@ -6,11 +6,12 @@ import androidx.annotation.Nullable;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.MutableData;
+import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.Transaction;
 import com.libraryseat.app.AppConfig;
 
 /**
- * 사용자 위반 기록과 이용 정지 처리 (기획서 4-6).
+ * 사용자 위반 기록과 이용 정지 처리 (기획서 4-6), 착석 시간 기록 (기획서 4-8 엉덩이 랭킹).
  *
  * 위반 3회마다 정지되고, 정지 기간은 1주일씩 늘어난다.
  *   3회 → 1주일, 6회 → 2주일, 9회 → 3주일 … (3N회 → N주일)
@@ -59,5 +60,17 @@ public final class UserRepository {
                 onDone.run();
             }
         });
+    }
+
+    /**
+     * 이번 달 착석 시간을 더한다 (엉덩이 랭킹용).
+     * ServerValue.increment는 서버에서 값을 더해 주기 때문에 트랜잭션 없이도 동시에 안전하게 더할 수 있다.
+     */
+    public static void addSeatedTime(String studentId, long ms) {
+        long seconds = ms / 1000;
+        if (seconds <= 0) return;
+        String month = MonthKey.of(FirebaseRefs.serverNow());
+        FirebaseRefs.users().child(studentId).child("monthlySeconds").child(month)
+                .setValue(ServerValue.increment(seconds));
     }
 }

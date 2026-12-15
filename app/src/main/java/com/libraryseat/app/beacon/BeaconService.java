@@ -36,6 +36,7 @@ import com.libraryseat.app.SeatListActivity;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
+import com.libraryseat.app.data.UserRepository;
 
 import java.nio.ByteBuffer;
 import java.util.Collections;
@@ -51,6 +52,7 @@ import java.util.UUID;
  * [하는 일]
  * 1) 우리 비콘(UUID/Major/Minor가 일치하는 iBeacon)만 골라서 검색한다.
  * 2) 비콘이 감지되는 동안 일정 주기(HEARTBEAT_MS)마다 seats/{내 좌석}/lastSeen을 서버 시각으로 갱신한다. (생존 신고)
+ *    이때 직전 신고 이후 시간을 이번 달 착석 시간에 더한다. (엉덩이 랭킹)
  *    → 비콘이 안 잡히거나, 블루투스를 끄거나, 앱이 종료되면 갱신이 멈추고, 5분 뒤 '자리 비움'으로 판정된다.
  * 3) 외출 중에 비콘이 한동안 안 잡히다가 다시 잡히면 '사용 중'으로 자동 복귀한다.
  * 4) 내 좌석이 자리 비움 2시간을 넘으면 스스로 반납한다 (기획서 6-3: 본인 앱도 같은 검사 수행).
@@ -315,8 +317,15 @@ public class BeaconService extends Service {
 
         // 사용 중(또는 무단 자리 비움 상태): 생존 신고. 자리 비움 상태였다면 이것만으로 '사용 중'으로 돌아온다.
         if (lastUploadElapsed == 0 || nowElapsed - lastUploadElapsed >= AppConfig.HEARTBEAT_MS) {
+            long sinceLastUpload = lastUploadElapsed == 0 ? 0 : nowElapsed - lastUploadElapsed;
             lastUploadElapsed = nowElapsed;
             FirebaseRefs.seats().child(mySeatId).child("lastSeen").setValue(ServerValue.TIMESTAMP);
+
+            // 엉덩이 랭킹: 직전 생존 신고 이후 시간을 착석 시간으로 더한다 (기획서 4-8).
+            // 간격이 자리 비움 판정 기준보다 길면 그사이엔 자리에 없었던 것이므로 더하지 않는다.
+            if (sinceLastUpload > 0 && sinceLastUpload <= AppConfig.AWAY_THRESHOLD_MS) {
+                UserRepository.addSeatedTime(studentId, sinceLastUpload);
+            }
         }
     }
 

@@ -84,6 +84,11 @@
             android:name=".character.MorningReminder$Receiver"
             android:exported="false" />
 
+        <!-- 엉덩이 랭킹 -->
+        <activity
+            android:name=".RankingActivity"
+            android:exported="false" />
+
         <!-- NFC 스티커 쓰기 (관리자) -->
         <activity
             android:name=".NfcWriteActivity"
