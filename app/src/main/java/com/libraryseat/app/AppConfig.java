@@ -1,0 +1,54 @@
+package com.libraryseat.app;
+
+/**
+ * 앱 전체에서 쓰는 설정값을 한곳에 모아둔 클래스.
+ * 시간 기준은 기획서(docs/plan.md) 4-3, 4-5를 따른다.
+ */
+public final class AppConfig {
+
+    private AppConfig() {
+    }
+
+    // ===== Firebase =====
+    /** Realtime Database 주소 (싱가포르 리전은 주소를 직접 지정해야 한다) */
+    public static final String DB_URL =
+            "https://library-seat-a1342-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+    /** 학번을 Firebase 이메일 로그인용 주소로 바꿀 때 붙이는 도메인 */
+    public static final String EMAIL_DOMAIN = "@library.app";
+
+    // ===== 열람실 좌석 =====
+    /** 시연용 좌석 4개 (NFC 스티커 4장에 대응) */
+    public static final String[] SEAT_IDS = {"A-01", "A-02", "A-03", "A-04"};
+
+    // ===== 시간 기준 =====
+    /**
+     * 시연 모드: true로 바꾸면 시간 기준이 짧아져 발표 중에 자동 반납까지 보여줄 수 있다.
+     * (자리 비움 판정 5분 → 10초, 자동 반납 2시간 → 1분)
+     */
+    public static final boolean DEMO_MODE = false;
+
+    private static final long SECOND = 1000L;
+    private static final long MINUTE = 60 * SECOND;
+    private static final long HOUR = 60 * MINUTE;
+
+    /** 비콘 신호가 이 시간 이상 끊기면 '무단 자리 비움'으로 판정 */
+    public static final long AWAY_THRESHOLD_MS = DEMO_MODE ? 10 * SECOND : 5 * MINUTE;
+
+    /** 자리 비움이 이 시간을 넘으면 자동 반납 */
+    public static final long RETURN_LIMIT_MS = DEMO_MODE ? MINUTE : 2 * HOUR;
+
+    /** 좌석 현황 화면의 경과 시간 표시를 갱신하는 주기 */
+    public static final long SEAT_LIST_REFRESH_MS = DEMO_MODE ? SECOND : 30 * SECOND;
+
+    // ===== 유틸 =====
+    public static String toEmail(String studentId) {
+        return studentId + EMAIL_DOMAIN;
+    }
+
+    public static String toStudentId(String email) {
+        if (email == null) return "";
+        int at = email.indexOf('@');
+        return at >= 0 ? email.substring(0, at) : email;
+    }
+}

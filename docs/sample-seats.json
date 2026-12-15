@@ -1,0 +1,6 @@
+{
+  "A-01": { "status": "using", "userId": "2019195061", "checkInAt": 0, "outAt": 0, "lastSeen": 9999999999999 },
+  "A-02": { "status": "out",   "userId": "2019195062", "checkInAt": 0, "outAt": 0, "lastSeen": 0 },
+  "A-03": { "status": "using", "userId": "2019195062", "checkInAt": 0, "outAt": 0, "lastSeen": 0 },
+  "A-04": { "status": "empty", "userId": "",           "checkInAt": 0, "outAt": 0, "lastSeen": 0 }
+}

@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 좌석 상태별 카드 색 -->
+    <color name="seat_empty">#FFD7F0DD</color>  <!-- 빈 좌석: 연한 초록 -->
+    <color name="seat_using">#FFDCE3F0</color>  <!-- 사용 중: 연한 파랑 -->
+    <color name="seat_away">#FFFFE1C2</color>   <!-- 자리 비움: 연한 주황 -->
+    <color name="seat_text">#FF1F1F1F</color>
 </resources>

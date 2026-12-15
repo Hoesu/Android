@@ -1,0 +1,82 @@
+package com.libraryseat.app;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.databinding.ActivityLoginBinding;
+
+/**
+ * 학번 + 비밀번호 로그인 화면 (기획서 4-1).
+ * 학번은 내부적으로 "학번@library.app" 이메일로 바꿔 Firebase Authentication에 로그인한다.
+ * 이미 로그인된 상태라면 바로 좌석 현황 화면으로 넘어간다.
+ */
+public class LoginActivity extends AppCompatActivity {
+
+    private ActivityLoginBinding binding;
+    private FirebaseAuth auth;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        auth = FirebaseAuth.getInstance();
+
+        // 이미 로그인되어 있으면 로그인 화면을 건너뛴다
+        if (auth.getCurrentUser() != null) {
+            goToSeatList();
+            return;
+        }
+
+        WindowCompat.enableEdgeToEdge(getWindow());
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+
+        binding.btnLogin.setOnClickListener(v -> tryLogin());
+    }
+
+    private void tryLogin() {
+        String studentId = binding.etStudentId.getText().toString().trim();
+        String password = binding.etPassword.getText().toString();
+
+        if (TextUtils.isEmpty(studentId) || TextUtils.isEmpty(password)) {
+            Toast.makeText(this, R.string.login_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        setLoading(true);
+        auth.signInWithEmailAndPassword(AppConfig.toEmail(studentId), password)
+                .addOnSuccessListener(result -> {
+                    FirebaseRefs.ensureUserNode(studentId);
+                    goToSeatList();
+                })
+                .addOnFailureListener(e -> {
+                    setLoading(false);
+                    Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void setLoading(boolean loading) {
+        binding.btnLogin.setEnabled(!loading);
+        binding.progress.setVisibility(loading ? android.view.View.VISIBLE : android.view.View.GONE);
+    }
+
+    /** 명시적 인텐트로 좌석 현황 화면을 열고, 로그인 화면은 닫는다 (뒤로가기로 돌아오지 않게) */
+    private void goToSeatList() {
+        startActivity(new Intent(this, SeatListActivity.class));
+        finish();
+    }
+}
