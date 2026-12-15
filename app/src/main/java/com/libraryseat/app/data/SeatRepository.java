@@ -7,9 +7,10 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.MutableData;
 import com.google.firebase.database.Transaction;
+import com.libraryseat.app.AppConfig;
 
 /**
- * 좌석 상태를 바꾸는 작업(체크인 / 외출 / 복귀 / 퇴실)을 모아둔 클래스.
+ * 좌석 상태를 바꾸는 작업(체크인 / 외출 / 복귀 / 퇴실 / 자동 반납)을 모아둔 클래스.
  *
  * 모든 작업은 Firebase 트랜잭션(runTransaction)으로 처리한다.
  * 트랜잭션은 "현재 값을 읽고 → 조건을 확인하고 → 새 값을 쓰는" 과정을 한 번에 처리해서,
@@ -72,6 +73,77 @@ public final class SeatRepository {
             if (!isMine(current, studentId)) return null;
             return Seat.empty();
         }, result -> result == null || Seat.STATUS_EMPTY.equals(result.status));
+    }
+
+    // ===== 자동 반납 (기획서 4-5, 6-3) =====
+
+    /** 자리 비움(외출·무단)이 반납 기준 시간을 넘었는지 */
+    public static boolean isExpired(@Nullable Seat seat, long now) {
+        SeatState state = SeatState.of(seat, now);
+        if (state != SeatState.OUT && state != SeatState.AWAY) return false;
+        return now - SeatState.awaySince(seat) > AppConfig.RETURN_LIMIT_MS;
+    }
+
+    /**
+     * 기준 시간이 지난 좌석이면 빈 좌석으로 되돌리고, 원래 사용자에게 위반 1회를 기록한다.
+     * 여러 휴대폰이 동시에 시도해도 트랜잭션 덕분에 한 번만 반납·기록된다.
+     * 반납했으면 onSuccess, 반납할 필요가 없었으면 onFailure.
+     */
+    public static void releaseIfExpired(String seatId, Callback cb) {
+        final long now = FirebaseRefs.serverNow();
+        // 트랜잭션이 여러 번 다시 실행될 수 있어서, 마지막 실행에서 반납한 사용자를 기록해 둔다
+        final String[] releasedUser = {null};
+
+        FirebaseRefs.seats().child(seatId).runTransaction(new Transaction.Handler() {
+            @NonNull
+            @Override
+            public Transaction.Result doTransaction(@NonNull MutableData data) {
+                releasedUser[0] = null;
+                Seat current = data.getValue(Seat.class);
+                if (current == null) return Transaction.success(data); // 캐시 없음 → 서버 값으로 재실행
+                if (!isExpired(current, now)) return Transaction.abort();
+                releasedUser[0] = current.userId;
+                data.setValue(Seat.empty());
+                return Transaction.success(data);
+            }
+
+            @Override
+            public void onComplete(@Nullable DatabaseError error, boolean committed,
+                                   @Nullable DataSnapshot snapshot) {
+                if (error == null && committed && releasedUser[0] != null && !releasedUser[0].isEmpty()) {
+                    // 위반 기록까지 끝난 뒤에 성공을 알린다 (바로 다음에 정지 여부를 확인할 수 있게)
+                    UserRepository.addViolation(releasedUser[0], cb::onSuccess);
+                } else {
+                    cb.onFailure();
+                }
+            }
+        });
+    }
+
+    /** 좌석 전체 중 기준 시간이 지난 좌석을 모두 반납한 뒤 done을 실행한다 */
+    public static void releaseAllExpired(DataSnapshot seatsSnap, Runnable done) {
+        long now = FirebaseRefs.serverNow();
+        java.util.List<String> expired = new java.util.ArrayList<>();
+        for (String id : AppConfig.SEAT_IDS) {
+            if (isExpired(seatsSnap.child(id).getValue(Seat.class), now)) expired.add(id);
+        }
+        if (expired.isEmpty()) {
+            done.run();
+            return;
+        }
+        final int[] remaining = {expired.size()};
+        Callback countDown = new Callback() {
+            @Override
+            public void onSuccess() {
+                if (--remaining[0] == 0) done.run();
+            }
+
+            @Override
+            public void onFailure() {
+                if (--remaining[0] == 0) done.run();
+            }
+        };
+        for (String id : expired) releaseIfExpired(id, countDown);
     }
 
     // ===== 내부 =====

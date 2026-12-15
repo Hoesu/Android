@@ -12,7 +12,8 @@
 
     <!-- 좌석 현황 -->
     <string name="seat_list_title">열람실 좌석 현황</string>
-    <string name="my_info_format">내 학번: %1$s</string>
+    <string name="my_info_format">내 학번: %1$s · 위반 %2$d회</string>
+    <string name="my_suspended_format">이용 정지 중 · 남은 기간 %1$s</string>
     <string name="seat_empty">빈 좌석</string>
     <string name="seat_using">사용 중</string>
     <string name="seat_away_format">%1$s째 자리 비움</string>
@@ -23,6 +24,7 @@
     <string name="time_seconds">%1$d초</string>
     <string name="time_minutes">%1$d분</string>
     <string name="time_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="time_days">%1$d일</string>
 
     <!-- NFC 태그 처리 -->
     <!-- TODO(지현): 아래 안내 문구 중 캐릭터 대사로 바꿀 것 (체크인, 외출, 복귀, 퇴실, 정지) -->
@@ -31,7 +33,7 @@
     <string name="tag_invalid">등록되지 않은 스티커입니다</string>
     <string name="tag_need_login">로그인 후 다시 태그해 주세요</string>
     <string name="tag_network_error">서버에 연결하지 못했습니다. 다시 태그해 주세요</string>
-    <string name="tag_suspended_format">이용 정지 중입니다 (D-%1$d)</string>
+    <string name="tag_suspended_format">이용 정지 중입니다\n남은 기간: %1$s</string>
     <string name="tag_already_have_seat_format">이미 %1$s 좌석을 사용 중입니다.\n먼저 그 좌석에서 퇴실해 주세요</string>
     <string name="tag_seat_taken">다른 사람이 사용 중인 좌석입니다</string>
     <string name="tag_checkin_done">체크인 완료!</string>

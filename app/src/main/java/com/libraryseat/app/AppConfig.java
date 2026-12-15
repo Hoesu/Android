@@ -59,6 +59,13 @@ public final class AppConfig {
     /** 자리 비움이 이 시간을 넘으면 자동 반납 */
     public static final long RETURN_LIMIT_MS = DEMO_MODE ? MINUTE : 2 * HOUR;
 
+    // ===== 패널티 (기획서 4-6) =====
+    /** 이 횟수마다 이용 정지 */
+    public static final int VIOLATIONS_PER_SUSPENSION = 3;
+
+    /** 정지 기간의 단위. 3회 → 1단위, 6회 → 2단위 … (시연 모드에서는 2분) */
+    public static final long SUSPENSION_UNIT_MS = DEMO_MODE ? 2 * MINUTE : 7 * 24 * HOUR;
+
     /** 비콘이 감지되는 동안 lastSeen(생존 신고)을 서버에 갱신하는 주기 */
     public static final long HEARTBEAT_MS = DEMO_MODE ? 3 * SECOND : MINUTE;
 

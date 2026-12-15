@@ -28,7 +28,8 @@ import com.libraryseat.app.databinding.ActivityNfcTagBinding;
  * AndroidManifest의 intent-filter(scheme=libraryseat, host=seat)와 일치하는 이 액티비티를 실행한다.
  *
  * [처리 순서]
- * 1) 로그인 확인 → 2) 이용 정지 확인 → 3) 내 좌석 / 태그한 좌석 상태에 따라 분기
+ * 1) 로그인 확인 → 2) 반납 기준 시간이 지난 좌석 정리(자동 반납 + 위반 기록)
+ * → 3) 이용 정지 확인 → 4) 내 좌석 / 태그한 좌석 상태에 따라 분기
  */
 public class NfcTagActivity extends AppCompatActivity {
 
@@ -79,19 +80,30 @@ public class NfcTagActivity extends AppCompatActivity {
 
         FirebaseRefs.startServerTimeSync();
         showLoading();
-        checkSuspension();
+        releaseExpiredSeats();
     }
 
-    /** 2) 이용 정지 중이면 체크인 거부 (기획서 4-6) */
+    /**
+     * 2) 자리 비움 2시간이 지난 좌석을 먼저 반납한다 (기획서 6-3).
+     * 그래서 만료된 남의 좌석을 태그하면 반납된 뒤 바로 체크인되고,
+     * 내 좌석이 만료되었다면 위반이 먼저 기록된다.
+     */
+    private void releaseExpiredSeats() {
+        FirebaseRefs.seats().get()
+                .addOnSuccessListener(snap -> SeatRepository.releaseAllExpired(snap, this::checkSuspension))
+                .addOnFailureListener(e -> showResult(getString(R.string.tag_network_error)));
+    }
+
+    /** 3) 이용 정지 중이면 체크인 거부 (기획서 4-6) */
     private void checkSuspension() {
         FirebaseRefs.users().child(studentId).child("suspendedUntil").get()
                 .addOnSuccessListener(snap -> {
                     Long until = snap.getValue(Long.class);
                     long now = FirebaseRefs.serverNow();
                     if (until != null && until > now) {
-                        long daysLeft = (until - now + DAY_MS - 1) / DAY_MS; // 올림
                         // TODO(지현): 악마 캐릭터 이미지 + 정지 안내 대사
-                        showResult(getString(R.string.tag_suspended_format, daysLeft));
+                        showResult(getString(R.string.tag_suspended_format,
+                                TimeFormat.remaining(this, until - now)));
                     } else {
                         loadSeatsAndDecide();
                     }
@@ -99,9 +111,7 @@ public class NfcTagActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> showResult(getString(R.string.tag_network_error)));
     }
 
-    private static final long DAY_MS = 24L * 60 * 60 * 1000;
-
-    /** 3) 좌석 전체를 읽어서, 내가 이미 쓰는 좌석이 있는지와 태그한 좌석의 상태로 분기 */
+    /** 4) 좌석 전체를 읽어서, 내가 이미 쓰는 좌석이 있는지와 태그한 좌석의 상태로 분기 */
     private void loadSeatsAndDecide() {
         FirebaseRefs.seats().get()
                 .addOnSuccessListener(this::decide)
@@ -127,8 +137,7 @@ public class NfcTagActivity extends AppCompatActivity {
             // 다른 좌석을 이미 사용 중
             showResult(getString(R.string.tag_already_have_seat_format, mySeatId));
         } else if (!Seat.STATUS_EMPTY.equals(tagged.status)) {
-            // 다른 사람이 사용 중인 좌석
-            // TODO(4단계): 자리 비움 2시간이 지난 좌석이면 여기서 자동 반납 후 체크인
+            // 다른 사람이 사용 중인 좌석 (만료된 좌석은 2)에서 이미 반납되었으므로 실제로 사용 중)
             showResult(getString(R.string.tag_seat_taken));
         } else {
             doCheckIn();

@@ -54,7 +54,8 @@ import java.util.UUID;
  * 2) 비콘이 감지되는 동안 일정 주기(HEARTBEAT_MS)마다 seats/{내 좌석}/lastSeen을 서버 시각으로 갱신한다. (생존 신고)
  *    → 비콘이 안 잡히거나, 블루투스를 끄거나, 앱이 종료되면 갱신이 멈추고, 5분 뒤 '자리 비움'으로 판정된다.
  * 3) 외출 중에 비콘이 한동안 안 잡히다가 다시 잡히면 '사용 중'으로 자동 복귀한다.
- * 4) 내 좌석이 없어지면(퇴실·자동 반납) 스스로 종료한다.
+ * 4) 내 좌석이 자리 비움 2시간을 넘으면 스스로 반납한다 (기획서 6-3: 본인 앱도 같은 검사 수행).
+ * 5) 내 좌석이 없어지면(퇴실·자동 반납) 스스로 종료한다.
  */
 public class BeaconService extends Service {
 
@@ -93,6 +94,7 @@ public class BeaconService extends Service {
         @Override
         public void run() {
             ensureScanning();
+            releaseMySeatIfExpired();
             updateNotification();
             handler.postDelayed(this, AppConfig.HEARTBEAT_MS);
         }
@@ -170,6 +172,27 @@ public class BeaconService extends Service {
             }
         };
         FirebaseRefs.seats().addValueEventListener(seatsListener);
+    }
+
+    private boolean releasingMySeat = false;
+
+    /** 내 좌석이 반납 기준 시간을 넘었으면 반납한다. 반납되면 좌석 리스너가 감지해서 서비스가 종료된다 */
+    private void releaseMySeatIfExpired() {
+        if (mySeat == null || mySeatId == null || releasingMySeat) return;
+        if (!SeatRepository.isExpired(mySeat, FirebaseRefs.serverNow())) return;
+        releasingMySeat = true;
+        // TODO(5단계): 자동 반납 + 위반 기록 알림
+        SeatRepository.releaseIfExpired(mySeatId, new SeatRepository.Callback() {
+            @Override
+            public void onSuccess() {
+                releasingMySeat = false;
+            }
+
+            @Override
+            public void onFailure() {
+                releasingMySeat = false;
+            }
+        });
     }
 
     // ===== 비콘 검색 =====

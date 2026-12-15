@@ -29,16 +29,21 @@ import com.libraryseat.app.beacon.BeaconPermissions;
 import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
+import com.libraryseat.app.data.SeatRepository;
 import com.libraryseat.app.databinding.ActivitySeatListBinding;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 열람실 좌석 현황 화면 (기획서 4-4).
  * - Firebase의 seats 노드를 실시간으로 구독해서, 값이 바뀌면 바로 화면에 반영한다.
  * - "N분째 자리 비움"의 경과 시간은 일정 주기마다 다시 계산해서 갱신한다.
  * - 비콘 감지에 필요한 권한을 요청하고, 내 좌석이 있으면 비콘 감시 서비스(BeaconService)를 시작한다.
+ * - 화면을 보고 있는 동안 자리 비움 2시간이 지난 좌석을 찾아 자동 반납한다 (기획서 6-3).
+ * - 내 위반 횟수와 이용 정지 상태를 보여준다.
  */
 public class SeatListActivity extends AppCompatActivity {
 
@@ -47,7 +52,13 @@ public class SeatListActivity extends AppCompatActivity {
     private String myStudentId;
 
     private ValueEventListener seatsListener;
+    private ValueEventListener myUserListener;
     private boolean hasMySeat = false;
+    private List<SeatAdapter.SeatItem> latestItems = new ArrayList<>();
+    /** 지금 반납 처리 중인 좌석 (같은 좌석을 중복으로 처리하지 않도록) */
+    private final Set<String> releasing = new HashSet<>();
+    private long myViolations = 0;
+    private long mySuspendedUntil = 0;
 
     /** 런타임 권한 요청 결과를 받는 런처 (수업 범위 밖: 위험 권한은 실행 중에 사용자에게 허락을 받아야 한다) */
     private final ActivityResultLauncher<String[]> permissionLauncher =
@@ -60,6 +71,8 @@ public class SeatListActivity extends AppCompatActivity {
         @Override
         public void run() {
             adapter.setNow(FirebaseRefs.serverNow());
+            releaseExpiredSeats();
+            updateMyInfo();
             handler.postDelayed(this, AppConfig.SEAT_LIST_REFRESH_MS);
         }
     };
@@ -80,7 +93,7 @@ public class SeatListActivity extends AppCompatActivity {
         setSupportActionBar(binding.toolbar);
 
         myStudentId = FirebaseRefs.currentStudentId();
-        binding.tvMyInfo.setText(getString(R.string.my_info_format, myStudentId));
+        updateMyInfo();
 
         // RecyclerView: 2열 격자
         adapter = new SeatAdapter(myStudentId);
@@ -91,6 +104,7 @@ public class SeatListActivity extends AppCompatActivity {
 
         FirebaseRefs.startServerTimeSync();
         listenSeats();
+        listenMyUser();
 
         if (!BeaconPermissions.hasAll(this)) {
             askPermissions();
@@ -113,7 +127,9 @@ public class SeatListActivity extends AppCompatActivity {
                     // DB에 아직 좌석 노드가 없으면 빈 좌석으로 취급
                     items.add(new SeatAdapter.SeatItem(seatId, seat != null ? seat : Seat.empty()));
                 }
+                latestItems = items;
                 adapter.setItems(items, FirebaseRefs.serverNow());
+                releaseExpiredSeats();
                 startBeaconServiceIfNeeded();
             }
 
@@ -124,6 +140,55 @@ public class SeatListActivity extends AppCompatActivity {
             }
         };
         FirebaseRefs.seats().addValueEventListener(seatsListener);
+    }
+
+    /** users/{내 학번} 구독: 위반 횟수와 정지 해제 시각 */
+    private void listenMyUser() {
+        myUserListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                Long v = snapshot.child("violations").getValue(Long.class);
+                Long until = snapshot.child("suspendedUntil").getValue(Long.class);
+                myViolations = v == null ? 0 : v;
+                mySuspendedUntil = until == null ? 0 : until;
+                updateMyInfo();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        };
+        FirebaseRefs.users().child(myStudentId).addValueEventListener(myUserListener);
+    }
+
+    private void updateMyInfo() {
+        // TODO(지현): 위반 횟수에 따라 캐릭터(천사/악마) 표시
+        String info = getString(R.string.my_info_format, myStudentId, myViolations);
+        long remaining = mySuspendedUntil - FirebaseRefs.serverNow();
+        if (remaining > 0) {
+            info += "\n" + getString(R.string.my_suspended_format, TimeFormat.remaining(this, remaining));
+        }
+        binding.tvMyInfo.setText(info);
+    }
+
+    /** 자리 비움 2시간이 지난 좌석을 반납한다. 실제 반납·위반 기록은 트랜잭션이 한 번만 처리한다 */
+    private void releaseExpiredSeats() {
+        long now = FirebaseRefs.serverNow();
+        for (SeatAdapter.SeatItem item : latestItems) {
+            if (releasing.contains(item.seatId) || !SeatRepository.isExpired(item.seat, now)) continue;
+            releasing.add(item.seatId);
+            SeatRepository.releaseIfExpired(item.seatId, new SeatRepository.Callback() {
+                @Override
+                public void onSuccess() {
+                    releasing.remove(item.seatId);
+                }
+
+                @Override
+                public void onFailure() {
+                    releasing.remove(item.seatId);
+                }
+            });
+        }
     }
 
     @Override
@@ -190,6 +255,9 @@ public class SeatListActivity extends AppCompatActivity {
         super.onDestroy();
         if (seatsListener != null) {
             FirebaseRefs.seats().removeEventListener(seatsListener);
+        }
+        if (myUserListener != null) {
+            FirebaseRefs.users().child(myStudentId).removeEventListener(myUserListener);
         }
     }
 

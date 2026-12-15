@@ -21,4 +21,13 @@ public final class TimeFormat {
         }
         return ctx.getString(R.string.time_minutes, minutes);
     }
+
+    /** 남은 기간 표시 (이용 정지). 하루 이상이면 "N일", 그보다 짧으면 시간/분(시연 모드는 초) */
+    public static String remaining(Context ctx, long ms) {
+        long day = 24L * 60 * 60 * 1000;
+        if (ms >= day) {
+            return ctx.getString(R.string.time_days, (ms + day - 1) / day); // 올림
+        }
+        return elapsed(ctx, ms);
+    }
 }
