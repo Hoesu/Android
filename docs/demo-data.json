@@ -1,0 +1,57 @@
+{
+  "seats": {
+    "A-01": { "status": "empty", "userId": "", "checkInAt": 0, "endAt": 0, "outAt": 0, "lastSeen": 0 },
+    "A-02": { "status": "empty", "userId": "", "checkInAt": 0, "endAt": 0, "outAt": 0, "lastSeen": 0 },
+    "A-03": { "status": "empty", "userId": "", "checkInAt": 0, "endAt": 0, "outAt": 0, "lastSeen": 0 },
+    "A-04": { "status": "empty", "userId": "", "checkInAt": 0, "endAt": 0, "outAt": 0, "lastSeen": 0 }
+  },
+  "users": {
+    "2019195061": {
+      "nickname": "자리맡기장인",
+      "violations": 2,
+      "suspendedUntil": 0,
+      "monthlySeconds": { "2026-12": 5400 },
+      "history": {
+        "-0demo1": { "checkInAt": 1765000000000, "endedAt": 1765007200000, "result": "checkout" },
+        "-0demo2": { "checkInAt": 1765100000000, "endedAt": 1765109000000, "result": "overtime" },
+        "-0demo3": { "checkInAt": 1765200000000, "endedAt": 1765209000000, "result": "away" }
+      }
+    },
+    "2019195062": {
+      "nickname": "엉덩이장인",
+      "violations": 0,
+      "suspendedUntil": 0,
+      "monthlySeconds": { "2026-12": 41400 },
+      "history": {
+        "-0demo1": { "checkInAt": 1765000000000, "endedAt": 1765014400000, "result": "checkout" },
+        "-0demo2": { "checkInAt": 1765100000000, "endedAt": 1765114400000, "result": "checkout" },
+        "-0demo3": { "checkInAt": 1765200000000, "endedAt": 1765214400000, "result": "checkout" }
+      }
+    },
+    "2019000001": {
+      "nickname": "도서관지박령",
+      "violations": 0,
+      "suspendedUntil": 0,
+      "monthlySeconds": { "2026-12": 50400 }
+    },
+    "2019000002": {
+      "nickname": "새벽반",
+      "violations": 0,
+      "suspendedUntil": 0,
+      "monthlySeconds": { "2026-12": 30600 }
+    },
+    "2019000003": {
+      "nickname": "카공족",
+      "violations": 0,
+      "suspendedUntil": 0,
+      "monthlySeconds": { "2026-12": 12600 }
+    }
+  },
+  "nicknames": {
+    "자리맡기장인": "2019195061",
+    "엉덩이장인": "2019195062",
+    "도서관지박령": "2019000001",
+    "새벽반": "2019000002",
+    "카공족": "2019000003"
+  }
+}
