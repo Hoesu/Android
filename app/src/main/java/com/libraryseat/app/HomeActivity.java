@@ -2,7 +2,6 @@ package com.libraryseat.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.format.DateFormat;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -18,6 +17,9 @@ import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatState;
 import com.libraryseat.app.databinding.ActivityHomeBinding;
+
+import java.text.SimpleDateFormat;
+import java.util.Locale;
 
 /**
  * 홈 화면. 로그인하면 처음 보는 화면.
@@ -66,7 +68,9 @@ public class HomeActivity extends StatusActivity {
         binding.heroCard.setCardBackgroundColor(ContextCompat.getColor(this,
                 mood == CharacterMood.DEVIL ? R.color.hero_bad : R.color.brand));
 
-        binding.tvDate.setText(DateFormat.format(getString(R.string.home_date_format), System.currentTimeMillis()));
+        // 기기 언어와 상관없이 한국어 요일 ("수요일")
+        binding.tvDate.setText(new SimpleDateFormat(getString(R.string.home_date_format), Locale.KOREAN)
+                .format(System.currentTimeMillis()));
         Avatar.bind(binding.tvAvatar, binding.ivPhoto, name, status.photo);
         binding.tvSeatsSub.setText(getString(R.string.home_seats_sub_format, emptySeats(now), AppConfig.SEAT_IDS.length));
         binding.tvRankingSub.setText(status.monthSeconds > 0

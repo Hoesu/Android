@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 지금 화면이 왼쪽으로 쉭 빠진다 (체크인 연출 뒤) -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="320"
+    android:fromXDelta="0%"
+    android:interpolator="@android:anim/accelerate_interpolator"
+    android:toXDelta="-100%" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    로그인 화면: 위에 짙은 초록 카드(캐릭터 + 앱 이름 + 한 줄 소개), 아래에 입력칸과 버튼.
+    로그인 화면: 위에 네이비 카드(캐릭터 + 앱 이름 + 한 줄 소개), 아래에 입력칸과 버튼.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

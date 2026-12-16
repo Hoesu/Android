@@ -281,7 +281,7 @@ public class SeatMapView extends View {
         canvas.drawRoundRect(r, unit * 0.22f, unit * 0.22f, fill);
     }
 
-    /** 실제 좌석: 상태 색 + 번호. 내 좌석은 초록 테두리, 선택한 좌석은 바깥 고리 */
+    /** 실제 좌석: 상태 색 + 번호. 내 좌석은 네이비 테두리, 선택한 좌석은 바깥 고리 */
     private void drawRealSeat(Canvas canvas, Spot spot) {
         Seat seat = seat(spot.seatId);
         SeatState state = SeatState.of(seat, now);

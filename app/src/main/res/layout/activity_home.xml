@@ -2,7 +2,7 @@
 <!--
     홈 화면:
     위) 날짜 + 앱 이름, 오른쪽 프로필 사진(누르면 내 프로필)
-    가운데) 짙은 초록 큰 카드: 지금 상태 알약 + 캐릭터 인사말 + 큰 캐릭터 (악마 모드면 붉은 카드)
+    가운데) 네이비 큰 카드: 지금 상태 알약 + 캐릭터 인사말 + 큰 캐릭터 (악마 모드면 붉은 카드)
     아래) 타일 3개: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석) / 내 프로필(누적 위반)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -159,7 +159,8 @@
         app:cardBackgroundColor="@color/home_btn_seats"
         app:cardCornerRadius="22dp"
         app:cardElevation="0dp"
-        app:strokeWidth="0dp">
+        app:strokeColor="@color/card_stroke"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -218,7 +219,8 @@
             app:cardBackgroundColor="@color/home_btn_ranking"
             app:cardCornerRadius="22dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/card_stroke"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -253,7 +255,8 @@
             app:cardBackgroundColor="@color/home_btn_profile"
             app:cardCornerRadius="22dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/card_stroke"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
