@@ -92,6 +92,11 @@
             android:name=".ProfileSetupActivity"
             android:exported="false" />
 
+        <!-- 캐릭터 미리보기 (팀 확인용: 모든 상황 × 모드의 그림·대사) -->
+        <activity
+            android:name=".CharacterPreviewActivity"
+            android:exported="false" />
+
         <!-- 엉덩이 랭킹 -->
         <activity
             android:name=".RankingActivity"

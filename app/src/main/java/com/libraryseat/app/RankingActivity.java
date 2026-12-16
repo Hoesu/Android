@@ -16,6 +16,7 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
+import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.HistoryRepository;
 import com.libraryseat.app.data.MonthKey;
@@ -158,12 +159,12 @@ public class RankingActivity extends AppCompatActivity {
         }
         boolean thisMonth = shownMonth.equals(currentMonth);
         if (myRank == 0) {
-            Mascot.show(binding.character, mood, R.array.char_rank_none);
+            Mascot.show(binding.character, mood, Scene.RANK_NONE);
         } else if (thisMonth && myRank <= PRAISE_RANK) {
-            Mascot.show(binding.character, mood, R.array.char_rank_top,
+            Mascot.show(binding.character, mood, Scene.RANK_TOP,
                     myRank, TimeFormat.duration(this, mySeconds * 1000));
         } else {
-            Mascot.show(binding.character, mood, R.array.char_rank_normal,
+            Mascot.show(binding.character, mood, Scene.RANK_NORMAL,
                     myRank, TimeFormat.duration(this, mySeconds * 1000));
         }
     }

@@ -8,6 +8,11 @@
         app:showAsAction="ifRoom|withText" />
 
     <item
+        android:id="@+id/action_character_preview"
+        android:title="@string/preview_title"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_nfc_write"
         android:title="@string/nfc_write_title"
         app:showAsAction="never" />

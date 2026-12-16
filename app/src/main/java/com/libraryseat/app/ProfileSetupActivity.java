@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
+import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.ProfileRepository;
 import com.libraryseat.app.databinding.ActivityProfileSetupBinding;
@@ -38,7 +39,7 @@ public class ProfileSetupActivity extends AppCompatActivity {
         });
 
         // 캐릭터가 신규 회원을 맞이하며 규칙을 소개한다
-        Mascot.show(binding.character, CharacterMood.ANGEL, R.array.char_welcome);
+        Mascot.show(binding.character, CharacterMood.ANGEL, Scene.WELCOME);
         binding.btnDone.setOnClickListener(v -> trySave());
     }
 

@@ -97,7 +97,7 @@ public final class MorningReminder {
         Alerts.createChannels(ctx);
         Alerts.showStandalone(ctx, NOTIFICATION_ID,
                 ctx.getString(R.string.char_morning_title),
-                Mascot.line(ctx, R.array.char_morning, TimeFormat.remaining(ctx, remaining)));
+                Mascot.line(ctx, CharacterMood.DEVIL, Scene.MORNING, TimeFormat.remaining(ctx, remaining)));
         return true;
     }
 

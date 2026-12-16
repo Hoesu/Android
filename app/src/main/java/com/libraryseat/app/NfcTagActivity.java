@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 
-import androidx.annotation.ArrayRes;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +16,7 @@ import com.google.firebase.database.DataSnapshot;
 import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
+import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.HistoryRepository;
 import com.libraryseat.app.data.Seat;
@@ -81,7 +81,7 @@ public class NfcTagActivity extends AppCompatActivity {
         seatId = data == null ? null : data.getLastPathSegment();
         if (seatId == null || !AppConfig.isValidSeat(seatId)) {
             showResult(getString(R.string.tag_invalid));
-            say(CharacterMood.ANGEL, R.array.char_error);
+            say(CharacterMood.ANGEL, Scene.ERROR);
             return;
         }
         binding.tvSeatId.setText(seatId);
@@ -89,7 +89,7 @@ public class NfcTagActivity extends AppCompatActivity {
         studentId = FirebaseRefs.currentStudentId();
         if (studentId.isEmpty()) {
             showResult(getString(R.string.tag_need_login));
-            say(CharacterMood.ANGEL, R.array.char_error);
+            say(CharacterMood.ANGEL, Scene.ERROR);
             binding.btnSeatList.setText(R.string.btn_login);
             return;
         }
@@ -120,7 +120,7 @@ public class NfcTagActivity extends AppCompatActivity {
                         String left = TimeFormat.remaining(this, until - now);
                         mood = CharacterMood.DEVIL; // 정지 중이면 무조건 악마
                         showResult(getString(R.string.tag_suspended_format, left));
-                        say(mood, R.array.char_suspended, left);
+                        say(mood, Scene.SUSPENDED, left);
                     } else {
                         // 최근 5회 이용 기록으로 캐릭터 모드를 정한 뒤 진행
                         HistoryRepository.loadRecent(studentId, recent -> {
@@ -157,11 +157,11 @@ public class NfcTagActivity extends AppCompatActivity {
         } else if (mySeatId != null) {
             // 다른 좌석을 이미 사용 중
             showResult(getString(R.string.tag_already_have_seat_format, mySeatId));
-            say(mood, R.array.char_already_have_seat, mySeatId);
+            say(mood, Scene.ALREADY_HAVE_SEAT, mySeatId);
         } else if (!Seat.STATUS_EMPTY.equals(tagged.status)) {
             // 다른 사람이 사용 중인 좌석 (만료된 좌석은 2)에서 이미 반납되었으므로 실제로 사용 중)
             showResult(getString(R.string.tag_seat_taken));
-            say(mood, R.array.char_seat_taken);
+            say(mood, Scene.SEAT_TAKEN);
         } else {
             askCheckInHours();
         }
@@ -173,7 +173,7 @@ public class NfcTagActivity extends AppCompatActivity {
     private void askCheckInHours() {
         binding.progress.hide();
         binding.tvMessage.setText(R.string.tag_choose_hours);
-        say(mood, R.array.char_choose_hours);
+        say(mood, Scene.CHOOSE_HOURS);
 
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.tag_hours_title_format, seatId))
@@ -184,7 +184,7 @@ public class NfcTagActivity extends AppCompatActivity {
                     SeatRepository.checkIn(seatId, studentId, hours, callback(
                             getString(R.string.tag_checkin_done_format, end),
                             getString(R.string.tag_seat_taken),
-                            R.array.char_checkin,
+                            Scene.CHECKIN,
                             () -> BeaconService.start(this),
                             seatId, end));
                 })
@@ -210,7 +210,7 @@ public class NfcTagActivity extends AppCompatActivity {
         binding.progress.hide();
         binding.tvMessage.setText(mySeatInfo(seat, now, out, overtime, canExtend));
         // 시간 초과 중이면 모드는 그대로, 대사만 화난 대사
-        say(mood, overtime ? R.array.char_choose_action_overtime : R.array.char_choose_action);
+        say(mood, overtime ? Scene.CHOOSE_ACTION_OVERTIME : Scene.CHOOSE_ACTION);
 
         // 선택지와 그때 할 일을 같은 순서로 담는다
         List<String> labels = new ArrayList<>();
@@ -267,7 +267,7 @@ public class NfcTagActivity extends AppCompatActivity {
                     SeatRepository.extend(seatId, studentId, hours, callback(
                             getString(R.string.tag_extend_done_format, end),
                             getString(R.string.tag_extend_failed),
-                            R.array.char_extend,
+                            Scene.EXTEND,
                             () -> BeaconService.start(this),
                             end));
                 })
@@ -280,7 +280,7 @@ public class NfcTagActivity extends AppCompatActivity {
         showLoading();
         SeatRepository.goOut(seatId, studentId, callback(
                 getString(R.string.tag_go_out_done), getString(R.string.tag_failed),
-                R.array.char_go_out,
+                Scene.GO_OUT,
                 () -> BeaconService.start(this)));
     }
 
@@ -288,7 +288,7 @@ public class NfcTagActivity extends AppCompatActivity {
         showLoading();
         SeatRepository.comeBack(seatId, studentId, callback(
                 getString(R.string.tag_come_back_done), getString(R.string.tag_failed),
-                R.array.char_come_back,
+                Scene.COME_BACK,
                 () -> BeaconService.start(this)));
     }
 
@@ -296,23 +296,23 @@ public class NfcTagActivity extends AppCompatActivity {
         showLoading();
         SeatRepository.checkOut(seatId, studentId, callback(
                 getString(R.string.tag_check_out_done), getString(R.string.tag_failed),
-                R.array.char_check_out,
+                Scene.CHECK_OUT,
                 () -> BeaconService.stop(this)));
     }
 
     /**
-     * 작업 결과를 화면에 표시하고, 성공하면 캐릭터 대사(successLines)를 보여준 뒤
+     * 작업 결과를 화면에 표시하고, 성공하면 캐릭터(successScene 상황)를 보여준 뒤
      * afterSuccess(비콘 서비스 시작/종료)를 실행한다.
      * lineArgs: 대사 빈칸에 넣을 값 (생략하면 좌석 번호)
      */
     private SeatRepository.Callback callback(String successMsg, String failMsg,
-                                             @ArrayRes int successLines, Runnable afterSuccess,
+                                             Scene successScene, Runnable afterSuccess,
                                              Object... lineArgs) {
         return new SeatRepository.Callback() {
             @Override
             public void onSuccess() {
                 showResult(successMsg);
-                say(mood, successLines,
+                say(mood, successScene,
                         lineArgs.length == 0 ? new Object[]{seatId} : lineArgs);
                 // 화면이 보이는 동안에만 Foreground Service를 시작할 수 있다
                 if (!isFinishing() && !isDestroyed()) afterSuccess.run();
@@ -321,7 +321,7 @@ public class NfcTagActivity extends AppCompatActivity {
             @Override
             public void onFailure() {
                 showResult(failMsg);
-                say(mood, R.array.char_error);
+                say(mood, Scene.ERROR);
             }
         };
     }
@@ -334,9 +334,9 @@ public class NfcTagActivity extends AppCompatActivity {
     }
 
     /** 캐릭터 대사 표시 (대사 문구는 res/values/character.xml) */
-    private void say(CharacterMood mood, @ArrayRes int lines, Object... args) {
+    private void say(CharacterMood mood, Scene scene, Object... args) {
         if (isFinishing() || isDestroyed()) return;
-        Mascot.show(binding.character, mood, lines, args);
+        Mascot.show(binding.character, mood, scene, args);
     }
 
     private void showResult(@Nullable String message) {

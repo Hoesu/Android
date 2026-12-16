@@ -30,6 +30,7 @@ import com.libraryseat.app.beacon.BeaconPermissions;
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.MorningReminder;
+import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.HistoryRepository;
@@ -208,10 +209,9 @@ public class SeatListActivity extends AppCompatActivity {
         return CharacterMood.of(suspended, HistoryRepository.countViolations(myRecent));
     }
 
-    /** 상태 카드 갱신 */
+    /** 상태 카드 갱신 (모드 이름은 보여주지 않는다: 캐릭터 그림과 말투로만 드러난다) */
     private void updateMyInfo() {
         updateCharacter();
-        CharacterMood mood = currentMood();
 
         binding.tvMyName.setText(myNickname.isEmpty() ? myStudentId
                 : getString(R.string.status_name_format, myNickname, myStudentId));
@@ -221,16 +221,14 @@ public class SeatListActivity extends AppCompatActivity {
         binding.tvNextSuspension.setText(getString(R.string.status_next_suspension_format, toNext));
 
         // 최근 5회: ⭕(정상 퇴실) ❌(위반으로 반납), 오래된 것부터
-        String modeName = getString(mood.label);
         if (myRecent.isEmpty()) {
-            binding.tvRecent.setText(getString(R.string.status_recent_none_format, modeName));
+            binding.tvRecent.setText(R.string.status_recent_none);
         } else {
             StringBuilder marks = new StringBuilder();
             for (String r : myRecent) {
                 marks.append(HistoryRepository.isViolation(r) ? "❌" : "⭕");
             }
-            binding.tvRecent.setText(getString(R.string.status_recent_format,
-                    myRecent.size(), marks.toString(), modeName));
+            binding.tvRecent.setText(getString(R.string.status_recent_format, myRecent.size(), marks.toString()));
         }
 
         long remaining = mySuspendedUntil - FirebaseRefs.serverNow();
@@ -244,8 +242,7 @@ public class SeatListActivity extends AppCompatActivity {
 
     /**
      * 내 상황에 맞춰 캐릭터를 표시한다 (기획서 4-7).
-     * 이미지는 캐릭터 모드(천사/의심/잔소리/악마), 대사는 상황에 따라.
-     * 평상시(좌석 없음 / 사용 중)에는 모드별 대사, 자리 비움·시간 초과·정지 중에는 화난 대사.
+     * 상황(Scene)과 모드(천사/의심/잔소리/악마)에 맞는 그림·대사를 Mascot이 찾아 준다.
      */
     private void updateCharacter() {
         long now = FirebaseRefs.serverNow();
@@ -253,39 +250,33 @@ public class SeatListActivity extends AppCompatActivity {
         CharacterMood mood = currentMood();
         SeatState state = mySeat == null ? SeatState.EMPTY : SeatState.of(mySeat, now);
 
-        String situation;
-        int lines;
+        Scene scene;
         String timeArg = "";
         if (suspended) {
-            situation = "suspended";
-            lines = R.array.char_idle_suspended;
+            scene = Scene.IDLE_SUSPENDED;
             timeArg = TimeFormat.remaining(this, mySuspendedUntil - now);
         } else if (state == SeatState.EMPTY) {
-            situation = "no_seat:" + mood; // 모드가 바뀌면 대사도 새로 고른다
-            lines = mood.idleNoSeatLines;
+            scene = Scene.IDLE_NO_SEAT;
         } else if (state == SeatState.USING) {
-            situation = "using:" + mood;
-            lines = mood.idleUsingLines;
+            scene = Scene.IDLE_USING;
         } else if (state == SeatState.OVERTIME) {
             // 사용 시간 초과: 자동 반납까지 남은 시간
-            situation = "overtime";
-            lines = R.array.char_idle_overtime;
+            scene = Scene.IDLE_OVERTIME;
             long over = now - mySeat.endAt;
             timeArg = TimeFormat.elapsed(this, Math.max(0, AppConfig.OVERTIME_LIMIT_MS - over));
         } else {
-            boolean out = state == SeatState.OUT;
-            situation = out ? "out" : "away";
-            lines = out ? R.array.char_idle_out : R.array.char_idle_away;
+            scene = state == SeatState.OUT ? Scene.IDLE_OUT : Scene.IDLE_AWAY;
             long elapsed = now - SeatState.awaySince(mySeat);
             timeArg = TimeFormat.elapsed(this, Math.max(0, AppConfig.RETURN_LIMIT_MS - elapsed));
         }
 
-        // 상황이 바뀌었을 때만 새 대사를 고른다 (시간 표시는 매번 갱신)
+        // 상황이나 모드가 바뀌었을 때만 새 대사를 고른다 (시간 표시는 매번 갱신)
+        String situation = scene + ":" + mood;
         if (!situation.equals(characterSituation)) {
             characterSituation = situation;
-            characterTemplate = Mascot.pick(this, lines);
+            characterTemplate = Mascot.pick(this, mood, scene);
         }
-        Mascot.show(binding.character, mood, Mascot.fill(characterTemplate, timeArg));
+        Mascot.showLine(binding.character, mood, scene, Mascot.fill(characterTemplate, timeArg));
     }
 
     /** 자리 비움 2시간이 지난 좌석을 반납한다. 실제 반납·위반 기록은 트랜잭션이 한 번만 처리한다 */
@@ -397,6 +388,10 @@ public class SeatListActivity extends AppCompatActivity {
         }
         if (item.getItemId() == R.id.action_ranking) {
             startActivity(new Intent(this, RankingActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.action_character_preview) {
+            startActivity(new Intent(this, CharacterPreviewActivity.class));
             return true;
         }
         if (item.getItemId() == R.id.action_nfc_write) {

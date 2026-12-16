@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="12dp">
+
+    <!-- 상황 이름 -->
+    <TextView
+        android:id="@+id/tvScene"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
+        tools:text="NFC · 체크인 완료" />
+
+    <!-- 실제 화면과 같은 캐릭터 영역 -->
+    <include
+        android:id="@+id/character"
+        layout="@layout/view_character" />
+
+    <!-- 쓰인 리소스 이름 -->
+    <TextView
+        android:id="@+id/tvSource"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?android:attr/textColorSecondary"
+        tools:text="대사: char_checkin · 그림: character_angel" />
+</LinearLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    캐릭터 그림(character_*)과 대사(char_*)는 코드에서 이름으로 찾는다 (character/Mascot.java).
+    빌드 도구가 "안 쓰는 리소스"로 보고 지우지 않도록 남겨 두라고 표시한다.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/character_*,@array/char_*" />

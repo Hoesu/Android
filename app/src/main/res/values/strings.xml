@@ -35,12 +35,19 @@
     <string name="status_name_format">%1$s (%2$s)</string>
     <string name="status_violations_format">누적 위반 %1$d회</string>
     <string name="status_next_suspension_format">다음 정지까지 %1$d회</string>
-    <string name="status_recent_format">최근 %1$d회: %2$s → %3$s 모드</string>
-    <string name="status_recent_none_format">아직 이용 기록이 없어요 → %1$s 모드</string>
+    <string name="status_recent_format">최근 %1$d회: %2$s</string>
+    <string name="status_recent_none">아직 이용 기록이 없어요</string>
     <string name="mood_angel">천사</string>
     <string name="mood_suspicious">의심</string>
     <string name="mood_nagging">잔소리</string>
     <string name="mood_devil">악마</string>
+
+    <!-- 캐릭터 미리보기 (팀 확인용) -->
+    <string name="preview_title">캐릭터 미리보기</string>
+    <string name="preview_mood">모드</string>
+    <string name="preview_reroll">대사 다시 뽑기</string>
+    <string name="preview_source_format">대사: %1$s · 그림: %2$s</string>
+    <string name="preview_missing">(대사 없음)</string>
     <string name="my_suspended_format">이용 정지 중 · 남은 기간 %1$s</string>
     <string name="seat_empty">빈 좌석</string>
     <string name="seat_using">사용 중</string>

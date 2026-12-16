@@ -2,6 +2,7 @@
 <!--
     캐릭터 영역: 왼쪽 캐릭터 이미지 + 오른쪽 말풍선.
     다른 화면에서 <include layout="@layout/view_character" /> 로 넣어 쓴다.
+    그림과 대사는 상황·모드에 맞춰 character/Mascot.java가 채운다 (docs/character-guide.md 참고).
     TODO(지현): 크기·배치·말풍선 모양을 자유롭게 바꿔도 된다. 단 id(ivCharacter, tvLine)는 유지할 것.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
