@@ -55,9 +55,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:ellipsize="end"
         android:gravity="center"
-        android:maxLines="1"
+        android:maxLines="2"
         android:textColor="@color/text_main"
         android:textSize="15sp"
         android:textStyle="bold"
@@ -68,6 +67,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="6dp"
+        android:gravity="center"
         android:textColor="@color/text_sub"
         android:textSize="13sp"
         tools:text="52시간 18분" />

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13 이상: 어절 단위 줄바꿈 (values/text_styles.xml 설명 참고) -->
+<resources>
+    <style name="Widget.App.TextView" parent="android:Widget.TextView">
+        <item name="android:lineBreakWordStyle">phrase</item>
+    </style>
+    <style name="Widget.App.Button" parent="Base.Widget.App.Button">
+        <item name="android:lineBreakWordStyle">phrase</item>
+    </style>
+</resources>

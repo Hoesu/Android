@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    글자·버튼 기본 모양. Android 13(API 33) 이상에서는 values-v33/text_styles.xml이 대신 쓰여서
+    한국어 문장이 어절 단위로 줄바꿈된다 ("반납까지 남은 시 / 간" 대신 "반납까지 남은 / 시간").
+-->
+<resources>
+    <style name="Widget.App.TextView" parent="android:Widget.TextView" />
+    <style name="Widget.App.Button" parent="Base.Widget.App.Button" />
+</resources>
