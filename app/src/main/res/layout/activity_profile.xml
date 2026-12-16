@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 내 프로필 화면 (윤지현 시안): 캐릭터 + 내 상태 카드 + 정보 4줄 + 이용 기록 보기 / 로그아웃 -->
+<!--
+    내 프로필 화면 (윤지현 시안 + 통계):
+    캐릭터 → 내 상태 카드 → 이용 통계 3칸 → 내 정보 4줄(둥근 카드) → 이용 기록 보기 / 로그아웃
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -24,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="16dp">
+            android:paddingBottom="24dp">
 
             <include
                 android:id="@+id/character"
@@ -33,6 +36,35 @@
             <include
                 android:id="@+id/statusCard"
                 layout="@layout/view_status_card" />
+
+            <!-- 이용 통계 -->
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/profile_section_stats" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <include
+                    android:id="@+id/statCount"
+                    layout="@layout/view_stat_tile" />
+
+                <include
+                    android:id="@+id/statCheckout"
+                    layout="@layout/view_stat_tile" />
+
+                <include
+                    android:id="@+id/statTotal"
+                    layout="@layout/view_stat_tile" />
+            </LinearLayout>
+
+            <!-- 내 정보 -->
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/profile_section_info" />
 
             <include
                 android:id="@+id/rowStudentId"
@@ -46,6 +78,7 @@
                 android:id="@+id/rowState"
                 layout="@layout/view_info_row" />
 
+            <!-- 누르면 엉덩이 랭킹으로 -->
             <include
                 android:id="@+id/rowMonth"
                 layout="@layout/view_info_row" />
@@ -55,8 +88,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="16dp"
-                android:text="@string/btn_history" />
+                android:layout_marginTop="20dp"
+                android:minHeight="56dp"
+                android:text="@string/btn_history"
+                android:textSize="16sp"
+                app:cornerRadius="16dp" />
 
             <Button
                 android:id="@+id/btnLogout"
@@ -64,7 +100,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:text="@string/logout" />
+                android:text="@string/logout"
+                android:textColor="@color/text_sub" />
         </LinearLayout>
     </ScrollView>
 

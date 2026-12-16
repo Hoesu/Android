@@ -1,27 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 프로필 화면의 정보 한 줄: 왼쪽 이름, 오른쪽 값 -->
+<!--
+    프로필 화면의 정보 한 줄 (둥근 카드): 왼쪽 이름(연한 글씨), 오른쪽 값(진한 굵은 글씨).
+    누를 수 있는 줄은 오른쪽에 → 표시(ivArrow)를 보여준다.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="4dp"
+    android:background="@drawable/bg_card"
+    android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="48dp"
+    android:minHeight="56dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="20dp">
+    android:paddingHorizontal="18dp">
 
     <TextView
         android:id="@+id/tvLabel"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textStyle="bold"
-        tools:text="학번" />
+        android:textColor="@color/text_sub"
+        android:textSize="15sp"
+        tools:text="이번 달 착석" />
 
     <TextView
         android:id="@+id/tvValue"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        tools:text="2019195061" />
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:textColor="@color/text_main"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        tools:text="46시간 32분 · 2위" />
+
+    <ImageView
+        android:id="@+id/ivArrow"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="6dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_arrow_forward"
+        android:visibility="gone"
+        app:tint="@color/text_sub"
+        tools:visibility="visible" />
 </LinearLayout>

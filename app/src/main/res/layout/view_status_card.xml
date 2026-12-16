@@ -25,7 +25,9 @@
             android:id="@+id/tvMyName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/text_main"
+            android:textStyle="bold"
             tools:text="열공러 (2019195061)" />
 
         <LinearLayout
@@ -46,6 +48,7 @@
 
             <TextView
                 android:id="@+id/tvNextSuspension"
+                android:textColor="@color/text_sub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -55,6 +58,8 @@
 
         <TextView
             android:id="@+id/tvRecent"
+            android:textColor="@color/text_main"
+            android:textSize="15sp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"

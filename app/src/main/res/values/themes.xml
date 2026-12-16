@@ -28,6 +28,18 @@
 
     <style name="Theme.Project" parent="Base.Theme.Project" />
 
+    <!-- 화면 안의 구역 제목 (예: 프로필의 "이용 통계", "내 정보") -->
+    <style name="SectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">20dp</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- 홈 화면의 화면 이동 버튼 (윤지현 시안: 연한 초록, 둥근 모서리, 왼쪽 정렬) -->
     <style name="HomeNavButton" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_width">match_parent</item>
