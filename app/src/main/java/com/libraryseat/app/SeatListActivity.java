@@ -54,6 +54,7 @@ public class SeatListActivity extends AppCompatActivity {
     private ActivitySeatListBinding binding;
     private SeatAdapter adapter;
     private String myStudentId;
+    private String myNickname = "";
 
     private ValueEventListener seatsListener;
     private ValueEventListener myUserListener;
@@ -159,6 +160,8 @@ public class SeatListActivity extends AppCompatActivity {
         myUserListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                String nick = snapshot.child("nickname").getValue(String.class);
+                myNickname = nick == null ? "" : nick;
                 Long v = snapshot.child("violations").getValue(Long.class);
                 Long until = snapshot.child("suspendedUntil").getValue(Long.class);
                 myViolations = v == null ? 0 : v;
@@ -177,7 +180,7 @@ public class SeatListActivity extends AppCompatActivity {
 
     private void updateMyInfo() {
         updateCharacter();
-        String info = getString(R.string.my_info_format, myStudentId, myViolations);
+        String info = getString(R.string.my_info_format, myNickname, myStudentId, myViolations);
         long remaining = mySuspendedUntil - FirebaseRefs.serverNow();
         if (remaining > 0) {
             info += "\n" + getString(R.string.my_suspended_format, TimeFormat.remaining(this, remaining));

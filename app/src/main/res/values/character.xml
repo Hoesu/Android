@@ -61,6 +61,12 @@
     <string-array name="char_choose_action">
         <item>잠깐 나가요, 아니면 오늘은 끝?</item>
     </string-array>
+    <!-- 신규 회원 프로필 설정 화면 (천사): 환영 + 규칙 소개 -->
+    <string-array name="char_welcome">
+        <item>어서 와요! NFC로 앉고, 2시간 넘게 비우면 자리는 반납이에요</item>
+        <item>반가워요! 규칙만 잘 지키면 저는 계속 천사랍니다</item>
+    </string-array>
+
     <!-- 이용 정지 중 체크인 시도 (악마). %1$s=남은 정지 기간 -->
     <string-array name="char_suspended">
         <item>어딜 앉으려고? 정지 %1$s 남았거든</item>

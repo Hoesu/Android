@@ -84,6 +84,14 @@
             android:name=".character.MorningReminder$Receiver"
             android:exported="false" />
 
+        <!-- 회원가입 / 닉네임 설정 -->
+        <activity
+            android:name=".SignUpActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProfileSetupActivity"
+            android:exported="false" />
+
         <!-- 엉덩이 랭킹 -->
         <activity
             android:name=".RankingActivity"

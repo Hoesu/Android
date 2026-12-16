@@ -16,18 +16,25 @@ import java.util.List;
 
 /**
  * 엉덩이 랭킹 목록 어댑터 (수업 5.3 RecyclerView.Adapter&lt;ViewHolder&gt; 패턴).
- * 개인정보 보호를 위해 학번 가운데를 가려서 보여주고, 내 순위만 "나"로 강조한다.
+ * 닉네임으로 보여주고(없으면 학번 가운데를 가림), 내 순위만 "나"로 강조한다.
  */
 public class RankingAdapter extends RecyclerView.Adapter<RankingAdapter.RankViewHolder> {
 
     /** 랭킹 한 줄 */
     public static class Entry {
         public final String studentId;
+        public final String nickname; // 없으면 null
         public final long seconds;
 
-        public Entry(String studentId, long seconds) {
+        public Entry(String studentId, String nickname, long seconds) {
             this.studentId = studentId;
+            this.nickname = nickname;
             this.seconds = seconds;
+        }
+
+        /** 화면에 보일 이름: 닉네임, 없으면 가린 학번 */
+        String displayName() {
+            return nickname != null ? nickname : mask(studentId);
         }
     }
 
@@ -98,8 +105,8 @@ public class RankingAdapter extends RecyclerView.Adapter<RankingAdapter.RankView
             b.tvRank.setText(rankText);
 
             boolean mine = myStudentId.equals(e.studentId);
-            b.tvName.setText(mine ? ctx.getString(R.string.ranking_me_format, mask(e.studentId))
-                    : mask(e.studentId));
+            b.tvName.setText(mine ? ctx.getString(R.string.ranking_me_format, e.displayName())
+                    : e.displayName());
             b.tvTime.setText(TimeFormat.elapsed(ctx, e.seconds * 1000));
             b.card.setCardBackgroundColor(ContextCompat.getColor(ctx,
                     mine ? R.color.seat_using : R.color.ranking_row));

@@ -32,7 +32,7 @@ public class LoginActivity extends AppCompatActivity {
 
         // 이미 로그인되어 있으면 로그인 화면을 건너뛴다
         if (auth.getCurrentUser() != null) {
-            goToSeatList();
+            routeAfterLogin();
             return;
         }
 
@@ -46,6 +46,8 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         binding.btnLogin.setOnClickListener(v -> tryLogin());
+        // 명시적 인텐트로 회원가입 화면 열기
+        binding.btnSignUp.setOnClickListener(v -> startActivity(new Intent(this, SignUpActivity.class)));
     }
 
     private void tryLogin() {
@@ -61,7 +63,7 @@ public class LoginActivity extends AppCompatActivity {
         auth.signInWithEmailAndPassword(AppConfig.toEmail(studentId), password)
                 .addOnSuccessListener(result -> {
                     FirebaseRefs.ensureUserNode(studentId);
-                    goToSeatList();
+                    routeAfterLogin();
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
@@ -74,9 +76,20 @@ public class LoginActivity extends AppCompatActivity {
         binding.progress.setVisibility(loading ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
-    /** 명시적 인텐트로 좌석 현황 화면을 열고, 로그인 화면은 닫는다 (뒤로가기로 돌아오지 않게) */
-    private void goToSeatList() {
-        startActivity(new Intent(this, SeatListActivity.class));
+    /**
+     * 닉네임이 있으면 좌석 현황 화면으로, 없으면(기존 계정) 닉네임 설정 화면으로 보낸다.
+     * 로그인 화면은 닫는다 (뒤로가기로 돌아오지 않게).
+     */
+    private void routeAfterLogin() {
+        FirebaseRefs.users().child(FirebaseRefs.currentStudentId()).child("nickname").get()
+                .addOnSuccessListener(snapshot -> open(snapshot.getValue(String.class) == null
+                        ? ProfileSetupActivity.class : SeatListActivity.class))
+                // 네트워크 문제로 확인하지 못하면 일단 좌석 현황 화면으로
+                .addOnFailureListener(e -> open(SeatListActivity.class));
+    }
+
+    private void open(Class<?> screen) {
+        startActivity(new Intent(this, screen));
         finish();
     }
 }

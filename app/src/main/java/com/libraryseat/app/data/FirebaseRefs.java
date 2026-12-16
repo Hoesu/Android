@@ -39,6 +39,11 @@ public final class FirebaseRefs {
         return db().getReference("users");
     }
 
+    /** 닉네임 중복 방지용 (소문자 닉네임 → 학번) */
+    public static DatabaseReference nicknames() {
+        return db().getReference("nicknames");
+    }
+
     /** 현재 로그인한 사용자의 학번 (로그인 안 했으면 빈 문자열) */
     public static String currentStudentId() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -75,16 +80,17 @@ public final class FirebaseRefs {
 
     // ===== 사용자 =====
 
-    /** 처음 로그인한 사용자라면 users/{학번} 노드를 기본값으로 만들어 둔다 */
+    /**
+     * users/{학번}에 기본값이 없으면 채워 둔다.
+     * 노드 전체가 아니라 빠진 항목만 채운다: 가입 직후 닉네임이 먼저 저장되어도 기본값이 빠지지 않게.
+     */
     public static void ensureUserNode(String studentId) {
         DatabaseReference ref = users().child(studentId);
         ref.get().addOnSuccessListener(snapshot -> {
-            if (!snapshot.exists()) {
-                Map<String, Object> init = new HashMap<>();
-                init.put("violations", 0);
-                init.put("suspendedUntil", 0);
-                ref.setValue(init);
-            }
+            Map<String, Object> missing = new HashMap<>();
+            if (!snapshot.hasChild("violations")) missing.put("violations", 0);
+            if (!snapshot.hasChild("suspendedUntil")) missing.put("suspendedUntil", 0);
+            if (!missing.isEmpty()) ref.updateChildren(missing);
         });
     }
 }

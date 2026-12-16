@@ -27,7 +27,8 @@ import java.util.List;
  * 엉덩이 랭킹 화면 (기획서 4-8).
  * - 월간 누적 착석 시간('사용 중'이었던 시간만) 순위를 보여준다.
  * - 이전 달 / 다음 달 버튼으로 다른 달의 순위도 볼 수 있다.
- * - 긍정적인 랭킹만 운영한다: 위반 기록은 보여주지 않고, 학번은 가운데를 가린다.
+ * - 긍정적인 랭킹만 운영한다: 위반 기록은 보여주지 않는다.
+ * - 닉네임으로 표시한다. 닉네임이 없으면 학번 가운데를 가려서 보여준다.
  * - 이번 달 3위 안에 들면 캐릭터가 칭찬한다.
  */
 public class RankingActivity extends AppCompatActivity {
@@ -125,7 +126,8 @@ public class RankingActivity extends AppCompatActivity {
         for (DataSnapshot user : lastUsers.getChildren()) {
             Long seconds = user.child("monthlySeconds").child(shownMonth).getValue(Long.class);
             if (seconds != null && seconds > 0) {
-                entries.add(new RankingAdapter.Entry(user.getKey(), seconds));
+                entries.add(new RankingAdapter.Entry(user.getKey(),
+                        user.child("nickname").getValue(String.class), seconds));
             }
         }
         entries.sort((a, b) -> Long.compare(b.seconds, a.seconds));
