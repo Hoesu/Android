@@ -14,7 +14,7 @@ import com.libraryseat.app.databinding.ViewStatusCardBinding;
 import java.util.Locale;
 
 /**
- * 내 상태 카드(view_status_card.xml)를 채운다. 좌석 현황 / 내 프로필 / 이용 기록 화면에서 함께 쓴다.
+ * 내 상태 카드(view_status_card.xml)를 채운다. 좌석 현황 / 내 프로필 화면에서 함께 쓴다.
  * - 머리: 닉네임 첫 글자 동그라미, 닉네임, 학번, 누적 위반
  * - 다음 정지까지: 위반 3회마다 정지이므로, 이번 주기에 쌓인 위반을 3칸 게이지로
  * - 최근 이용: 최근 5회를 동그라미 5칸으로 (○ 정상 퇴실 / × 위반으로 반납 / 점선 = 아직 없음)

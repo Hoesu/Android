@@ -48,35 +48,16 @@
     <string name="profile_student_id">학번</string>
     <string name="profile_my_seat">내 좌석</string>
     <string name="profile_my_state">이용 상태</string>
-    <string name="profile_month">이번 달 착석</string>
+    <string name="profile_month">이번 달 랭킹</string>
+    <string name="profile_month_rank_format">%1$d위 · %2$s</string>
     <string name="profile_no_seat">없음</string>
     <string name="profile_state_none">이용 안 함</string>
     <string name="profile_state_out">외출 중</string>
     <string name="profile_state_away">자리 비움</string>
     <string name="profile_state_overtime">시간 초과</string>
-    <string name="btn_history">이용 기록 보기</string>
-    <string name="profile_section_stats">이용 통계</string>
     <string name="profile_section_info">내 정보</string>
-    <string name="profile_stat_count">총 이용</string>
-    <string name="profile_stat_checkout">정상 퇴실</string>
-    <string name="profile_stat_total">누적 착석</string>
-    <string name="profile_count_format">%1$d회</string>
-    <string name="profile_percent_format">%1$d%%</string>
-    <string name="profile_stat_none">–</string>
-    <string name="profile_hours_format">%1$d시간</string>
-    <string name="profile_minutes_format">%1$d분</string>
-    <string name="profile_month_rank_format">%1$s · %2$d위</string>
-    <string name="profile_month_none">아직 기록 없음</string>
+    <string name="profile_month_none">이번 달 기록 없음</string>
 
-    <!-- 이용 기록 화면 -->
-    <string name="history_title">이용 기록</string>
-    <string name="history_heading">최근 이용 내역</string>
-    <string name="history_legend">○ 정상 퇴실　× 위반으로 자동 반납</string>
-    <string name="history_empty">첫 이용을 마치면 여기에 기록돼요</string>
-    <string name="history_time_format">%1$s – %2$s</string>
-    <string name="history_result_checkout">정상 퇴실</string>
-    <string name="history_result_away">자리 비움 반납</string>
-    <string name="history_result_overtime">시간 초과 반납</string>
     <!-- 상태 카드 (v0.5) -->
     <string name="status_violations_format">누적 위반 %1$d회</string>
     <string name="status_next_label">다음 정지까지</string>

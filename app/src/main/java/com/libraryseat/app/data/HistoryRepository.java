@@ -24,22 +24,6 @@ public final class HistoryRepository {
     public static final String RESULT_AWAY = "away";         // 자리 비움 2시간 초과로 반납 (위반)
     public static final String RESULT_OVERTIME = "overtime"; // 사용 시간 30분 초과로 반납 (위반)
 
-    /** 이용 내역 화면에 보여줄 최대 개수 */
-    public static final int LIST_COUNT = 30;
-
-    /** 이용 1회 기록 */
-    public static class Entry {
-        public final long checkInAt;
-        public final long endedAt;
-        public final String result;
-
-        public Entry(long checkInAt, long endedAt, String result) {
-            this.checkInAt = checkInAt;
-            this.endedAt = endedAt;
-            this.result = result;
-        }
-    }
-
     public interface RecentCallback {
         void onLoaded(List<String> recentResults);
     }
@@ -75,24 +59,6 @@ public final class HistoryRepository {
             results.add(r == null ? RESULT_CHECKOUT : r);
         }
         return results;
-    }
-
-    /** 이용 내역 화면용: 최근 LIST_COUNT회를 가리키는 쿼리 */
-    public static Query listQuery(String studentId) {
-        return FirebaseRefs.users().child(studentId).child("history")
-                .orderByKey().limitToLast(LIST_COUNT);
-    }
-
-    /** 쿼리 결과를 최근 것 → 오래된 것 순서의 기록 목록으로 바꾼다 */
-    public static List<Entry> parseEntries(DataSnapshot snapshot) {
-        List<Entry> entries = new ArrayList<>();
-        for (DataSnapshot child : snapshot.getChildren()) {
-            Long in = child.child("checkInAt").getValue(Long.class);
-            Long end = child.child("endedAt").getValue(Long.class);
-            String r = child.child("result").getValue(String.class);
-            entries.add(0, new Entry(in == null ? 0 : in, end == null ? 0 : end, r == null ? RESULT_CHECKOUT : r));
-        }
-        return entries;
     }
 
     public static boolean isViolation(String result) {

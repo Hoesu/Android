@@ -57,7 +57,7 @@
         <item name="android:includeFontPadding">false</item>
     </style>
 
-    <!-- 화면 안의 구역 제목 (예: 프로필의 "이용 통계", "내 정보") -->
+    <!-- 화면 안의 구역 제목 (예: 프로필의 "내 정보") -->
     <style name="SectionTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
