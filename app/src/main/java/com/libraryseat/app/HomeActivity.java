@@ -56,7 +56,7 @@ public class HomeActivity extends StatusActivity {
         // 인사말 대사 (%1$s = 닉네임)
         String name = status.nickname.isEmpty() ? status.studentId : status.nickname;
         binding.tvHeadline.setText(sceneLine.line(this, mood, my.home, name));
-        binding.ivCharacter.setImageResource(Mascot.image(this, mood, my.home));
+        binding.ivCharacter.play(Mascot.image(this, mood, my.home, my.elapsedMs, 0));
         binding.tvSubline.setText(subline(now));
     }
 

@@ -79,7 +79,7 @@ public class SeatListActivity extends StatusActivity {
         // 캐릭터: 내 상황(정지 / 좌석 상태)과 모드에 맞는 그림·대사 (기획서 4-7)
         CharacterMood mood = status.mood(now);
         MyScene my = MyScene.of(this, status, now);
-        Mascot.showLine(binding.character, mood, my.idle, sceneLine.line(this, mood, my.idle, my.timeArg));
+        Mascot.showLine(binding.character, mood, my.idle, sceneLine.line(this, mood, my.idle, my.timeArg), my.elapsedMs);
     }
 
     /** 홈으로 돌아간다 (알림에서 바로 들어와서 뒤에 홈이 없을 때도) */

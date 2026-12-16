@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.libraryseat.app.R;
+import com.libraryseat.app.AppConfig;
 
 import com.libraryseat.app.databinding.ViewCharacterBinding;
 import com.libraryseat.app.databinding.ViewCharacterLargeBinding;
@@ -30,7 +31,7 @@ import java.util.Random;
  *   그림 (res/drawable):
  *     1) character_{상황}_{모드}   예) character_idle_away_devil
  *     2) character_{상황}          예) character_idle_away   ← 그 상황 전용 그림
- *     3) character_{모드}          예) character_devil       ← 기본 (모드 그림)
+ *     3) 상황별 애니메이션, 없으면 character_{모드}          예) character_devil       ← 기본 (모드 그림)
  * 그래서 파일만 추가하면 코드를 고치지 않아도 반영된다.
  *
  * 대사는 배열에서 무작위로 하나를 고르고, %1$s 같은 빈칸에 값을 채운다.
@@ -70,17 +71,54 @@ public final class Mascot {
 
     /** 이 상황·모드에 쓸 그림 이름 */
     public static String imageName(Context ctx, CharacterMood mood, Scene scene) {
-        String specific = "character_" + scene.key + "_" + mood.key;
-        if (find(ctx, specific, "drawable") != 0) return specific;
-        String sceneOnly = "character_" + scene.key;
-        if (find(ctx, sceneOnly, "drawable") != 0) return sceneOnly;
-        return "character_" + mood.key;
+        return ctx.getResources().getResourceEntryName(image(ctx, mood, scene));
     }
 
     @DrawableRes
     public static int image(Context ctx, CharacterMood mood, Scene scene) {
-        int id = find(ctx, imageName(ctx, mood, scene), "drawable");
-        return id != 0 ? id : mood.image;
+        return image(ctx, mood, scene, 0, scene == Scene.RANK_TOP ? 2 : 0);
+    }
+
+    @DrawableRes
+    public static int image(Context ctx, CharacterMood mood, Scene scene, long elapsed, int rank) {
+        String key = "character_" + scene.key;
+        int id = find(ctx, key + "_" + mood.key, "drawable");
+        if (id == 0) id = find(ctx, key, "drawable");
+        return id != 0 ? id : motion(mood, scene, elapsed, rank);
+    }
+
+    @DrawableRes
+    static int motion(CharacterMood mood, Scene scene, long elapsed, int rank) {
+        switch (scene) {
+            case WELCOME: case CHECKIN: case COME_BACK: return R.drawable.chi_joy;
+            case CHECK_OUT: return R.drawable.chi_gratitude;
+            case EXTEND: case RANK_NORMAL: return R.drawable.chi_applause;
+            case RANK_TOP:
+                if (rank == 1) return R.drawable.chi_rank_gold;
+                if (rank == 3) return R.drawable.chi_rank_bronze;
+                return R.drawable.chi_rank_silver;
+            case MORNING: case SUSPENDED: case HOME_SUSPENDED: case IDLE_SUSPENDED:
+                return R.drawable.chi_suspended;
+            case GO_OUT: case HOME_OUT: case IDLE_OUT:
+                if (elapsed >= AppConfig.OUT_ALERT_TIMES[2]) return R.drawable.chi_howl;
+                if (elapsed >= AppConfig.OUT_ALERT_TIMES[1]) return R.drawable.chi_sad;
+                return R.drawable.chi_waiting;
+            case HOME_AWAY: case IDLE_AWAY:
+                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[4]) return R.drawable.chi_rage;
+                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[3]) return R.drawable.chi_angry;
+                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[2]) return R.drawable.chi_shocked;
+                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[1]) return R.drawable.chi_sulking;
+                return R.drawable.chi_suspicious;
+            case HOME_OVERTIME: case IDLE_OVERTIME: case CHOOSE_ACTION_OVERTIME:
+                if (elapsed >= AppConfig.TIME_ALERT_TIMES[3]) return R.drawable.chi_rage;
+                if (elapsed >= AppConfig.TIME_ALERT_TIMES[2]) return R.drawable.chi_angry;
+                return R.drawable.chi_shocked;
+            case SEAT_TAKEN: case ALREADY_HAVE_SEAT: case ERROR: return R.drawable.chi_shocked;
+            case HOME_USING: case IDLE_USING:
+                if (mood == CharacterMood.ANGEL) return R.drawable.chi_peace;
+                return mood.image;
+            default: return mood.image;
+        }
     }
 
     // ===== 대사 =====
@@ -116,28 +154,38 @@ public final class Mascot {
     public static void show(ViewCharacterBinding view, CharacterMood mood, Scene scene,
                             Object... formatArgs) {
         Context ctx = view.getRoot().getContext();
-        showLine(view, mood, scene, line(ctx, mood, scene, formatArgs));
+        int rank = scene == Scene.RANK_TOP && formatArgs.length > 0 && formatArgs[0] instanceof Number
+                ? ((Number) formatArgs[0]).intValue() : 0;
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, mood,
+                image(ctx, mood, scene, 0, rank), line(ctx, mood, scene, formatArgs));
     }
 
     /** 대사를 직접 정해서 표시 (이미 골라 둔 대사를 다시 쓸 때) */
     public static void showLine(ViewCharacterBinding view, CharacterMood mood, Scene scene, String line) {
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, mood, scene, line);
+        showLine(view, mood, scene, line, 0);
+    }
+
+    public static void showLine(ViewCharacterBinding view, CharacterMood mood, Scene scene,
+                                String line, long elapsed) {
+        int rank = scene == Scene.RANK_TOP ? 2 : 0;
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, mood,
+                image(view.getRoot().getContext(), mood, scene, elapsed, rank), line);
     }
 
     /** 큰 캐릭터 영역(view_character_large.xml: 말풍선 + 큰 그림)에 표시 */
     public static void show(ViewCharacterLargeBinding view, CharacterMood mood, Scene scene,
                             Object... formatArgs) {
         Context ctx = view.getRoot().getContext();
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, mood, scene,
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, mood, image(ctx, mood, scene),
                 line(ctx, mood, scene, formatArgs));
     }
 
     /** 그림과 대사를 넣고, 악마 모드면 말풍선을 붉은색으로 (윤지현 시안) */
-    private static void apply(View root, ImageView iv, TextView tv, @Nullable ImageView tail,
-                              CharacterMood mood, Scene scene, String line) {
+    private static void apply(View root, MotionView iv, TextView tv, @Nullable ImageView tail,
+                              CharacterMood mood, @DrawableRes int image, String line) {
         Context ctx = root.getContext();
         root.setVisibility(View.VISIBLE);
-        iv.setImageResource(image(ctx, mood, scene));
+        iv.play(image);
         tv.setText(line);
 
         boolean bad = mood == CharacterMood.DEVIL;

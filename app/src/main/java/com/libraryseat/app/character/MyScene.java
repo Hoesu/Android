@@ -19,7 +19,14 @@ public final class MyScene {
     public final Scene home;
     public final String timeArg;
 
+    public final long elapsedMs;
+
     private MyScene(Scene idle, Scene home, String timeArg) {
+        this(idle, home, timeArg, 0);
+    }
+
+    private MyScene(Scene idle, Scene home, String timeArg, long elapsedMs) {
+        this.elapsedMs = elapsedMs;
         this.idle = idle;
         this.home = home;
         this.timeArg = timeArg;
@@ -40,7 +47,7 @@ public final class MyScene {
                 // 사용 시간 초과: 자동 반납까지 남은 시간
                 long over = now - s.mySeat.endAt;
                 return new MyScene(Scene.IDLE_OVERTIME, Scene.HOME_OVERTIME,
-                        TimeFormat.elapsed(ctx, Math.max(0, AppConfig.OVERTIME_LIMIT_MS - over)));
+                        TimeFormat.elapsed(ctx, Math.max(0, AppConfig.OVERTIME_LIMIT_MS - over)), over);
             }
             default: {
                 // 외출 / 무단 자리 비움: 자동 반납까지 남은 시간
@@ -48,7 +55,7 @@ public final class MyScene {
                 long elapsed = now - SeatState.awaySince(s.mySeat);
                 return new MyScene(out ? Scene.IDLE_OUT : Scene.IDLE_AWAY,
                         out ? Scene.HOME_OUT : Scene.HOME_AWAY,
-                        TimeFormat.elapsed(ctx, Math.max(0, AppConfig.RETURN_LIMIT_MS - elapsed)));
+                        TimeFormat.elapsed(ctx, Math.max(0, AppConfig.RETURN_LIMIT_MS - elapsed)), elapsed);
             }
         }
     }

@@ -16,7 +16,7 @@
     android:visibility="gone"
     tools:visibility="visible">
 
-    <ImageView
+    <com.libraryseat.app.character.MotionView
         android:id="@+id/ivCharacter"
         android:layout_width="72dp"
         android:layout_height="72dp"

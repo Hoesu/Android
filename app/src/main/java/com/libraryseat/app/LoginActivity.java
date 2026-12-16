@@ -39,6 +39,7 @@ public class LoginActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        binding.ivCharacter.play(R.drawable.chi_base);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);

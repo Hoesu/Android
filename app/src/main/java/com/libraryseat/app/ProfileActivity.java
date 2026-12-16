@@ -99,7 +99,7 @@ public class ProfileActivity extends StatusActivity {
 
         CharacterMood mood = status.mood(now);
         MyScene my = MyScene.of(this, status, now);
-        Mascot.showLine(binding.character, mood, my.idle, sceneLine.line(this, mood, my.idle, my.timeArg));
+        Mascot.showLine(binding.character, mood, my.idle, sceneLine.line(this, mood, my.idle, my.timeArg), my.elapsedMs);
 
         StatusCard.bind(binding.statusCard, status);
 

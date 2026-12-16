@@ -35,7 +35,7 @@
         android:importantForAccessibility="no"
         android:src="@drawable/ic_bubble_tail" />
 
-    <ImageView
+    <com.libraryseat.app.character.MotionView
         android:id="@+id/ivCharacter"
         android:layout_width="match_parent"
         android:layout_height="@dimen/character_large"

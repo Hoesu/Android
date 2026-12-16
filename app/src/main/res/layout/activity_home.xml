@@ -72,7 +72,7 @@
         android:layout_weight="1" />
 
     <!-- 큰 캐릭터 그림 (상황·모드별: character_home_* → character_{모드}) -->
-    <ImageView
+    <com.libraryseat.app.character.MotionView
         android:id="@+id/ivCharacter"
         android:layout_width="match_parent"
         android:layout_height="@dimen/character_large"
