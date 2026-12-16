@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 달 이동 화살표 색: 누를 수 없으면(이번 달에서 다음 달) 흐리게 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/outline" android:state_enabled="false" />
+    <item android:color="@color/text_main" />
+</selector>

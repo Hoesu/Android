@@ -27,5 +27,12 @@
     <color name="warning_bg">#FFFFF3B0</color>
     <color name="ranking_row">#FFF1EEE5</color>  <!-- 목록 한 줄, 상태 카드 -->
     <color name="ranking_me">#FFFFF0AC</color>   <!-- 랭킹에서 내 줄 -->
+    <!-- 랭킹 시상대: 받침 색 / 동그라미 색 (금 / 은 / 동) -->
+    <color name="podium_gold">#FFFFE8AF</color>
+    <color name="podium_silver">#FFE2E7F8</color>
+    <color name="podium_bronze">#FFFFE1C2</color>
+    <color name="medal_gold">#FFE0A82E</color>
+    <color name="medal_silver">#FF8C9AB8</color>
+    <color name="medal_bronze">#FFC9884A</color>
     <color name="violation_text">#FFC62828</color>
 </resources>

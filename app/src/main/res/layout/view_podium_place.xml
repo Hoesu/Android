@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    랭킹 시상대 한 자리: 메달 → 첫 글자 동그라미 → 이름 → 착석 시간 → 받침(순위 숫자).
+    받침 높이와 색은 RankingAdapter가 순위별로 정한다 (1위가 가장 높다).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal|bottom"
+    android:orientation="vertical"
+    android:paddingHorizontal="4dp">
+
+    <TextView
+        android:id="@+id/tvMedal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:textSize="26sp"
+        tools:text="🥇" />
+
+    <TextView
+        android:id="@+id/tvAvatar"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/bg_avatar"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textColor="@android:color/white"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        tools:text="도" />
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/text_main"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        tools:text="도서관지박령" />
+
+    <TextView
+        android:id="@+id/tvTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:textColor="@color/text_sub"
+        android:textSize="13sp"
+        tools:text="52시간 18분" />
+
+    <TextView
+        android:id="@+id/tvPedestal"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:background="@drawable/bg_podium"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:paddingTop="10dp"
+        android:textColor="@color/text_main"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        tools:backgroundTint="@color/podium_gold"
+        tools:text="1" />
+</LinearLayout>

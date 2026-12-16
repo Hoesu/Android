@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 랭킹 맨 위: 1~3위 시상대 (왼쪽 2위, 가운데 1위, 오른쪽 3위). 3명보다 적으면 빈자리는 숨긴다 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:baselineAligned="false"
+    android:gravity="bottom"
+    android:orientation="horizontal"
+    android:paddingHorizontal="4dp"
+    android:paddingTop="8dp">
+
+    <include
+        android:id="@+id/place2"
+        layout="@layout/view_podium_place" />
+
+    <include
+        android:id="@+id/place1"
+        layout="@layout/view_podium_place" />
+
+    <include
+        android:id="@+id/place3"
+        layout="@layout/view_podium_place" />
+</LinearLayout>

@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * 열람실 좌석 현황 화면 (기획서 4-4).
  * - 좌석 상태를 실시간으로 보여주고, "N분째 자리 비움" 같은 경과 시간은 일정 주기마다 다시 계산한다.
- * - 위쪽에 캐릭터와 내 상태 카드(누적 위반, 다음 정지까지, 최근 5회 결과)를 보여준다.
+ * - 위쪽에 캐릭터와 대사만 보여준다. 내 정보(위반, 최근 기록)는 내 프로필 화면에서 본다.
  * - 내 상태 구독, 자동 반납, 비콘 권한·서비스는 부모 StatusActivity / MyStatus가 맡는다.
  */
 public class SeatListActivity extends StatusActivity {
@@ -73,8 +73,6 @@ public class SeatListActivity extends StatusActivity {
             }
             adapter.setItems(items, now);
         }
-
-        StatusCard.bind(binding.statusCard, status);
 
         // 캐릭터: 내 상황(정지 / 좌석 상태)과 모드에 맞는 그림·대사 (기획서 4-7)
         CharacterMood mood = status.mood(now);

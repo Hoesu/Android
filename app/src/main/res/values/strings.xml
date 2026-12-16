@@ -159,8 +159,6 @@
     <string name="ranking_empty">아직 이 달의 기록이 없어요</string>
     <string name="ranking_prev_month">이전 달</string>
     <string name="ranking_next_month">다음 달</string>
-    <string name="ranking_prev_symbol">‹</string>
-    <string name="ranking_next_symbol">›</string>
 
     <!-- 알림 채널 이름 -->
     <string name="channel_gentle_name">외출 알림</string>
