@@ -161,10 +161,10 @@ public class RankingActivity extends AppCompatActivity {
             Mascot.show(binding.character, mood, R.array.char_rank_none);
         } else if (thisMonth && myRank <= PRAISE_RANK) {
             Mascot.show(binding.character, mood, R.array.char_rank_top,
-                    myRank, TimeFormat.elapsed(this, mySeconds * 1000));
+                    myRank, TimeFormat.duration(this, mySeconds * 1000));
         } else {
             Mascot.show(binding.character, mood, R.array.char_rank_normal,
-                    myRank, TimeFormat.elapsed(this, mySeconds * 1000));
+                    myRank, TimeFormat.duration(this, mySeconds * 1000));
         }
     }
 }

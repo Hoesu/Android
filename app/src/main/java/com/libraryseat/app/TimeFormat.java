@@ -25,6 +25,20 @@ public final class TimeFormat {
         return ctx.getString(R.string.time_minutes, minutes);
     }
 
+    /**
+     * 실제 시간 길이 표시 (예: 12시간 30분). 시연 모드에서도 줄이지 않는다.
+     * 엉덩이 랭킹의 착석 시간처럼 시연 모드와 상관없이 실제로 흐른 시간을 보여줄 때 쓴다.
+     */
+    public static String duration(Context ctx, long ms) {
+        long totalMin = ms / 60000;
+        long hours = totalMin / 60;
+        long minutes = totalMin % 60;
+        if (hours > 0) {
+            return ctx.getString(R.string.time_hours_minutes, hours, minutes);
+        }
+        return ctx.getString(R.string.time_minutes, minutes);
+    }
+
     /** 시각 표시 (예: 15:30). 시연 모드에서는 초까지 (15:30:12) */
     public static String clock(long timeMs) {
         return new SimpleDateFormat(AppConfig.DEMO_MODE ? "HH:mm:ss" : "HH:mm", Locale.KOREA).format(timeMs);

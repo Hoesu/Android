@@ -107,7 +107,7 @@ public class RankingAdapter extends RecyclerView.Adapter<RankingAdapter.RankView
             boolean mine = myStudentId.equals(e.studentId);
             b.tvName.setText(mine ? ctx.getString(R.string.ranking_me_format, e.displayName())
                     : e.displayName());
-            b.tvTime.setText(TimeFormat.elapsed(ctx, e.seconds * 1000));
+            b.tvTime.setText(TimeFormat.duration(ctx, e.seconds * 1000));
             b.card.setCardBackgroundColor(ContextCompat.getColor(ctx,
                     mine ? R.color.seat_using : R.color.ranking_row));
             b.tvName.setTypeface(null, mine ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);

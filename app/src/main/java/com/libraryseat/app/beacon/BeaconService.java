@@ -231,6 +231,11 @@ public class BeaconService extends Service {
 
     @SuppressLint("MissingPermission") // canScan()으로 권한을 확인한 뒤에만 호출된다
     private void ensureScanning() {
+        // 블루투스가 꺼지면 시스템이 검색을 멈춘다. 다시 켜졌을 때 새로 시작하도록 표시를 지운다
+        if (!BeaconPermissions.isBluetoothOn(this)) {
+            scanning = false;
+            return;
+        }
         if (scanning) return;
         if (!BeaconPermissions.canScan(this)) return;
         BluetoothManager bm = getSystemService(BluetoothManager.class);
