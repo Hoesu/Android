@@ -184,7 +184,7 @@ public class NfcTagActivity extends AppCompatActivity {
     private void askCheckInHours() {
         long now = FirebaseRefs.serverNow();
         binding.progress.hide();
-        binding.tvMessage.setText(getString(R.string.tag_hours_message_format, TimeFormat.clock(now)));
+        binding.tvMessage.setText(getString(R.string.tag_hours_message));
         say(mood, Scene.CHOOSE_HOURS);
 
         showHourPicker(now, AppConfig.MAX_CHECKIN_HOURS, DEFAULT_CHECKIN_HOURS,
@@ -259,7 +259,7 @@ public class NfcTagActivity extends AppCompatActivity {
 
     /** 연장할 시간(1~2시간)을 고른다. 원래 종료 시각에 더한다 (기획서 4-10) */
     private void askExtendHours(Seat seat) {
-        binding.tvMessage.setText(getString(R.string.tag_extend_message_format, TimeFormat.clock(seat.endAt)));
+        binding.tvMessage.setText(getString(R.string.tag_extend_message));
         say(mood, Scene.CHOOSE_HOURS);
 
         showHourPicker(seat.endAt, AppConfig.MAX_EXTEND_HOURS, 1,

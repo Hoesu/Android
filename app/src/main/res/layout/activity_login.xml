@@ -64,9 +64,6 @@
             android:layout_marginTop="28dp"
             android:text="@string/btn_login" />
 
-        <TextView
-            style="@style/ScreenSubtitle"
-            android:text="@string/login_subtitle" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"

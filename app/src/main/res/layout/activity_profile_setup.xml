@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 닉네임 설정 (가입 직후 한 번): 단계 표시 → 큰 제목 → 캐릭터 환영 → 닉네임 입력 → 시작 버튼 -->
+<!-- 닉네임 설정 (가입 직후 한 번): 큰 제목 → 캐릭터 환영 → 닉네임 입력 → 시작 버튼 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -15,20 +15,9 @@
         android:paddingHorizontal="24dp"
         android:paddingVertical="28dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_good"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="5dp"
-            android:text="@string/profile_step"
-            android:textColor="@color/brand"
-            android:textSize="13sp"
-            android:textStyle="bold" />
 
         <TextView
             style="@style/ScreenTitle"
-            android:layout_marginTop="14dp"
             android:text="@string/profile_title" />
 
         <TextView

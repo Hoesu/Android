@@ -3,7 +3,6 @@
     <string name="app_name">열람실 좌석</string>
 
     <!-- 로그인 -->
-    <string name="login_subtitle">학번으로 로그인하세요</string>
     <string name="login_tagline">자리만 맡아 두는 사람 없는 열람실</string>
     <string name="hint_student_id">학번</string>
     <string name="hint_password">비밀번호</string>
@@ -15,23 +14,20 @@
     <!-- 회원가입 / 프로필 (v0.5) -->
     <string name="signup_title">회원가입</string>
     <string name="signup_heading">학번으로 가입해요</string>
-    <string name="signup_subtitle">가입한 뒤 닉네임만 정하면 바로 쓸 수 있어요</string>
-    <string name="signup_info">📍 좌석의 NFC 스티커를 태그하면 체크인돼요\n🐶 자리를 오래 비우면 치와와가 알려 줘요\n🏆 오래 앉아 있을수록 엉덩이 랭킹이 올라가요</string>
     <string name="hint_password_confirm">비밀번호 확인</string>
     <string name="signup_password_helper">6자 이상</string>
     <string name="signup_password_short">비밀번호는 %1$d자 이상이어야 합니다</string>
     <string name="signup_password_mismatch">비밀번호가 서로 다릅니다</string>
     <string name="btn_sign_up">가입하기</string>
     <string name="signup_already_exists">이미 가입된 학번입니다</string>
-    <string name="signup_failed">가입하지 못했습니다. 네트워크를 확인해 주세요</string>
+    <string name="signup_failed">가입 실패. 네트워크를 확인해 주세요</string>
     <string name="profile_title">프로필 설정</string>
-    <string name="profile_step">마지막 단계</string>
     <string name="profile_subtitle">랭킹에 표시될 닉네임을 정해 주세요</string>
     <string name="hint_nickname">닉네임</string>
     <string name="profile_nickname_helper">2~10자, 한글·영문·숫자</string>
-    <string name="profile_nickname_invalid">2~10자의 한글·영문·숫자만 쓸 수 있습니다</string>
+    <string name="profile_nickname_invalid">2~10자 한글·영문·숫자만 돼요</string>
     <string name="profile_nickname_taken">이미 사용 중인 닉네임입니다</string>
-    <string name="profile_save_failed">저장하지 못했습니다. 네트워크를 확인해 주세요</string>
+    <string name="profile_save_failed">저장 실패. 네트워크를 확인해 주세요</string>
     <string name="btn_profile_done">시작하기</string>
 
     <!-- 좌석 현황 -->
@@ -49,10 +45,10 @@
     <string name="home_ranking_sub_none">이번 달 기록 없음</string>
     <string name="home_profile_sub_clean">위반 기록 없음</string>
     <string name="home_profile_sub_format">누적 위반 %1$d회</string>
-    <string name="home_sub_no_seat">빈 좌석의 NFC 스티커를 태그하면 이용을 시작해요</string>
+    <string name="home_sub_no_seat">이용 중인 좌석 없음</string>
     <string name="home_sub_using">%1$s · %2$s까지 이용 중</string>
     <string name="home_sub_using_nolimit">%1$s · 이용 중</string>
-    <string name="home_sub_out">%1$s · 외출 중 (사용 시간 %2$s 남음, 멈춤)</string>
+    <string name="home_sub_out">%1$s · 외출 중 · %2$s 남음</string>
     <string name="home_sub_away">%1$s · %2$s째 자리 비움</string>
     <string name="home_sub_overtime">%1$s · %2$s째 시간 초과</string>
     <string name="home_sub_suspended">이용 정지 중 · 남은 기간 %1$s</string>
@@ -73,13 +69,13 @@
 
     <!-- 프로필 사진 -->
     <string name="photo_title">프로필 사진</string>
-    <string name="photo_hint">동그라미를 누르면 프로필 사진을 바꿀 수 있어요. 사진은 랭킹에서 다른 사람에게도 보여요.</string>
+    <string name="photo_hint">동그라미를 눌러 사진 변경 (랭킹에도 보여요)</string>
     <string name="photo_pick">사진 고르기</string>
     <string name="photo_delete">사진 지우기</string>
     <string name="photo_saving">사진을 저장하는 중…</string>
     <string name="photo_saved">프로필 사진을 바꿨어요</string>
     <string name="photo_deleted">프로필 사진을 지웠어요</string>
-    <string name="photo_failed">사진을 저장하지 못했어요. 다시 시도해 주세요</string>
+    <string name="photo_failed">사진 저장 실패. 다시 시도해 주세요</string>
     <string name="profile_month_none">이번 달 기록 없음</string>
 
     <!-- 상태 카드 (v0.5) -->
@@ -87,7 +83,7 @@
     <string name="status_next_label">다음 정지까지</string>
     <string name="status_next_count_format">%1$d회 남음</string>
     <string name="status_recent_label">최근 이용</string>
-    <string name="status_recent_none">첫 이용을 마치면 여기에 채워져요</string>
+    <string name="status_recent_none">아직 기록 없음</string>
     <string name="status_mark_good">○</string>
     <string name="status_mark_bad">×</string>
     <string name="mood_angel">천사</string>
@@ -108,7 +104,7 @@
     <string name="map_zone_b">B구역</string>
     <string name="map_window">창가</string>
     <string name="map_door">출입구</string>
-    <string name="map_hint">A구역의 색칠된 4자리를 누르면 자세히 볼 수 있어요</string>
+    <string name="map_hint">색칠된 자리를 눌러 보세요</string>
     <string name="legend_empty">빈 좌석</string>
     <string name="legend_using">사용 중</string>
     <string name="legend_away">비움·초과</string>
@@ -121,8 +117,8 @@
     <string name="seat_overtime_format">%1$s째 시간 초과</string>
     <string name="seat_end_format">~ %1$s까지</string>
     <string name="seat_ended_format">%1$s 종료</string>
-    <string name="seat_end_paused_format">사용 시간 멈춤 · %1$s 남음</string>
-    <string name="db_error_format">좌석 정보를 불러오지 못했습니다: %1$s</string>
+    <string name="seat_end_paused_format">멈춤 · %1$s 남음</string>
+    <string name="db_error_format">불러오지 못했어요: %1$s</string>
 
     <!-- 시간 표시 -->
     <string name="time_seconds">%1$d초</string>
@@ -136,63 +132,63 @@
     <string name="tag_processing">처리 중…</string>
     <string name="tag_invalid">등록되지 않은 스티커입니다</string>
     <string name="tag_need_login">로그인 후 다시 태그해 주세요</string>
-    <string name="tag_network_error">서버에 연결하지 못했습니다. 다시 태그해 주세요</string>
-    <string name="tag_suspended_format">이용 정지 중입니다\n남은 기간: %1$s</string>
-    <string name="tag_already_have_seat_format">이미 %1$s 좌석을 사용 중입니다.\n먼저 그 좌석에서 퇴실해 주세요</string>
+    <string name="tag_network_error">서버 연결 실패. 다시 태그해 주세요</string>
+    <string name="tag_suspended_format">이용 정지 중\n남은 기간 %1$s</string>
+    <string name="tag_already_have_seat_format">이미 %1$s 사용 중\n그 좌석에서 먼저 퇴실하세요</string>
     <string name="tag_seat_taken">다른 사람이 사용 중인 좌석입니다</string>
-    <string name="tag_checkin_done_format">체크인 완료!\n%1$s까지 이용할 수 있어요</string>
+    <string name="tag_checkin_done_format">체크인 완료\n%1$s까지</string>
     <string name="hours_option_format">%1$d시간</string>
     <string name="hours_option_demo_format">%1$s (시연 %2$s)</string>
-    <string name="tag_info_format">%1$s까지 이용 중\n연장은 %2$s부터 할 수 있어요</string>
-    <string name="tag_info_can_extend_format">%1$s까지 이용 중\n지금 연장할 수 있어요</string>
-    <string name="tag_info_overtime_format">사용 시간이 %1$s 지났어요\n%2$s 안에 퇴실하거나 연장하지 않으면 반납되고 위반이 기록돼요</string>
-    <string name="tag_info_out_format">외출 중이에요 (사용 시간 멈춤, %1$s 남음)</string>
-    <string name="tag_hours_message_format">몇 시간 이용할까요?\n현재 시각 %1$s 기준</string>
-    <string name="tag_extend_message_format">몇 시간 연장할까요?\n원래 종료 시각 %1$s 기준 · 횟수 제한 없음</string>
+    <string name="tag_info_format">%1$s까지 이용 중\n연장은 %2$s부터</string>
+    <string name="tag_info_can_extend_format">%1$s까지 · 지금 연장 가능</string>
+    <string name="tag_info_overtime_format">%1$s 초과\n%2$s 안에 퇴실·연장하지 않으면 위반</string>
+    <string name="tag_info_out_format">외출 중 · %1$s 남음</string>
+    <string name="tag_hours_message">몇 시간 이용할까요?</string>
+    <string name="tag_extend_message">몇 시간 연장할까요?</string>
     <string name="hours_choice_format">%1$s · %2$s 종료</string>
-    <string name="tag_hours_label">사용 시간 (눌러서 바꾸기)</string>
-    <string name="tag_extend_label">연장 시간 (눌러서 바꾸기)</string>
-    <string name="btn_check_in_hours">이 시간으로 체크인</string>
-    <string name="btn_extend_hours">이 시간만큼 연장</string>
-    <string name="tag_extend_done_format">연장되었습니다\n%1$s까지 이용할 수 있어요</string>
-    <string name="tag_extend_failed">연장하지 못했습니다. 다시 태그해 주세요</string>
+    <string name="tag_hours_label">사용 시간</string>
+    <string name="tag_extend_label">연장 시간</string>
+    <string name="btn_check_in_hours">체크인</string>
+    <string name="btn_extend_hours">연장하기</string>
+    <string name="tag_extend_done_format">연장 완료\n%1$s까지</string>
+    <string name="tag_extend_failed">연장 실패. 다시 태그해 주세요</string>
     <string name="action_extend">연장</string>
     <string name="tag_choose_action">무엇을 할까요?</string>
     <string name="action_go_out">외출</string>
     <string name="action_come_back">복귀</string>
     <string name="action_check_out">퇴실</string>
-    <string name="tag_go_out_done">외출 처리되었습니다.\n2시간 안에 돌아오세요! (외출 중에는 사용 시간이 멈춰요)</string>
-    <string name="tag_come_back_done">복귀 처리되었습니다</string>
-    <string name="tag_check_out_done">퇴실 처리되었습니다. 수고했어요!</string>
-    <string name="tag_failed">처리하지 못했습니다. 다시 태그해 주세요</string>
+    <string name="tag_go_out_done">외출 처리됨\n2시간 안에 돌아오세요</string>
+    <string name="tag_come_back_done">복귀 완료</string>
+    <string name="tag_check_out_done">퇴실 완료. 수고했어요!</string>
+    <string name="tag_failed">처리 실패. 다시 태그해 주세요</string>
 
     <!-- NFC 스티커 쓰기 (관리자) -->
     <string name="nfc_write_title">NFC 스티커 등록 (관리자)</string>
     <string name="nfc_write_select_seat">스티커에 기록할 좌석</string>
     <string name="nfc_write_ready_format">%1$s 스티커를 휴대폰 뒷면에 대세요</string>
-    <string name="nfc_write_done_format">%1$s 기록 완료!\n다른 좌석을 선택해 계속 등록할 수 있습니다</string>
+    <string name="nfc_write_done_format">%1$s 기록 완료!</string>
     <string name="nfc_write_readonly">쓰기 금지된 스티커입니다</string>
     <string name="nfc_write_too_small">스티커 용량이 부족합니다</string>
     <string name="nfc_write_unsupported">지원하지 않는 스티커입니다</string>
-    <string name="nfc_write_failed">기록하지 못했습니다. 스티커를 떼지 말고 다시 대 주세요</string>
+    <string name="nfc_write_failed">기록 실패. 스티커를 다시 대 주세요</string>
     <string name="nfc_not_supported">이 기기는 NFC를 지원하지 않습니다</string>
     <string name="nfc_disabled">NFC가 꺼져 있습니다. 설정에서 켜 주세요</string>
     <string name="btn_nfc_settings">NFC 설정 열기</string>
 
     <!-- 비콘 / 권한 -->
     <string name="perm_title">권한이 필요해요</string>
-    <string name="perm_message">자리에 있는지 확인하려면 열람실 비콘을 찾아야 해요.\n\n• 근처 기기: 비콘 검색\n• 위치: 안드로이드는 비콘 신호를 위치 정보로 취급해요 (위치를 저장하지 않아요)\n• 알림: 자리 확인 상태와 경고 알림</string>
+    <string name="perm_message">자리 확인에 열람실 비콘을 써요.\n\n• 근처 기기: 비콘 검색\n• 위치: 비콘 수신에 필요 (저장 안 함)\n• 알림: 자리 비움 경고</string>
     <string name="perm_allow">허용하러 가기</string>
     <string name="warn_permission">비콘 감지 권한이 없어요. 눌러서 허용해 주세요</string>
     <string name="warn_bluetooth">블루투스가 꺼져 있어요. 눌러서 켜 주세요</string>
-    <string name="warn_location">위치가 꺼져 있어요. 비콘 감지를 위해 눌러서 켜 주세요</string>
+    <string name="warn_location">위치가 꺼져 있어요. 눌러서 켜 주세요</string>
     <string name="beacon_channel_name">좌석 이용 상태</string>
     <string name="beacon_notif_preparing">자리 확인 준비 중…</string>
     <string name="beacon_notif_present_format">%1$s 이용 중 · 자리 확인됨</string>
-    <string name="beacon_notif_searching_format">%1$s 이용 중 · 열람실 비콘을 찾는 중</string>
+    <string name="beacon_notif_searching_format">%1$s 이용 중 · 비콘 찾는 중</string>
     <string name="beacon_notif_out_format">%1$s 외출 중 · 사용 시간 멈춤</string>
-    <string name="beacon_notif_overtime_format">%1$s 사용 시간 초과! NFC로 퇴실하거나 연장하세요</string>
-    <string name="beacon_notif_bt_off">블루투스가 꺼져 있어 자리를 확인할 수 없어요</string>
+    <string name="beacon_notif_overtime_format">%1$s 시간 초과! 퇴실하거나 연장하세요</string>
+    <string name="beacon_notif_bt_off">블루투스가 꺼져 자리를 확인할 수 없어요</string>
 
     <!-- 엉덩이 랭킹 -->
     <string name="ranking_title">엉덩이 랭킹</string>
@@ -200,7 +196,7 @@
     <string name="ranking_empty">아직 이 달의 기록이 없어요</string>
     <!-- 랭킹 인트로 -->
     <string name="ranking_intro_loading">순위 집계 중…</string>
-    <string name="ranking_intro_skip">화면을 누르면 바로 넘어가요</string>
+    <string name="ranking_intro_skip">누르면 넘어가요</string>
     <string name="ranking_intro_first">🥇 이번 달 1위!</string>
     <string name="ranking_intro_second">🥈 이번 달 2위!</string>
     <string name="ranking_intro_third">🥉 이번 달 3위!</string>
