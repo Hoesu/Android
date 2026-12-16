@@ -24,6 +24,11 @@
     <color name="seat_using">#FFDCE3F0</color>  <!-- 사용 중: 연한 파랑 -->
     <color name="seat_away">#FFFFE1C2</color>   <!-- 자리 비움: 연한 주황 -->
     <color name="seat_text">#FF1F1F1F</color>
+    <!-- 좌석 배치도 -->
+    <color name="seat_dummy">#FFE2DDD0</color>  <!-- 미운영 좌석 (그림만) -->
+    <color name="floor">#FFF6F2E8</color>       <!-- 열람실 바닥 -->
+    <color name="desk">#FFD9C7A7</color>        <!-- 책상 -->
+    <color name="window">#FF9CC9E8</color>      <!-- 창가 -->
     <color name="warning_bg">#FFFFF3B0</color>
     <color name="ranking_row">#FFF1EEE5</color>  <!-- 목록 한 줄, 상태 카드 -->
     <color name="ranking_me">#FFFFF0AC</color>   <!-- 랭킹에서 내 줄 -->

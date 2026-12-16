@@ -28,6 +28,17 @@
 
     <style name="Theme.Project" parent="Base.Theme.Project" />
 
+    <!-- 좌석 배치도 범례 한 칸 -->
+    <style name="LegendItem">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/text_sub</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
     <!-- 동그란 프로필 사진 (ShapeableImageView) -->
     <style name="ShapeAppearance.App.Circle" parent="">
         <item name="cornerFamily">rounded</item>

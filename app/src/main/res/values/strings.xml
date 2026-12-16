@@ -88,6 +88,18 @@
     <string name="preview_source_format">대사: %1$s · 그림: %2$s</string>
     <string name="preview_missing">(대사 없음)</string>
     <string name="my_suspended_format">이용 정지 중 · 남은 기간 %1$s</string>
+    <!-- 좌석 배치도 -->
+    <string name="map_desc">열람실 좌석 배치도</string>
+    <string name="map_zone_a">A구역</string>
+    <string name="map_zone_b">B구역</string>
+    <string name="map_window">창가</string>
+    <string name="map_door">출입구</string>
+    <string name="map_hint">A구역의 색칠된 4자리를 누르면 자세히 볼 수 있어요</string>
+    <string name="legend_empty">빈 좌석</string>
+    <string name="legend_using">사용 중</string>
+    <string name="legend_away">비움·초과</string>
+    <string name="legend_mine">내 좌석</string>
+    <string name="legend_dummy">미운영</string>
     <string name="seat_empty">빈 좌석</string>
     <string name="seat_using">사용 중</string>
     <string name="seat_away_format">%1$s째 자리 비움</string>

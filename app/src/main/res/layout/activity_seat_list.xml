@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -10,8 +11,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:title="@string/seat_list_title"
-        xmlns:app="http://schemas.android.com/apk/res-auto" />
+        app:title="@string/seat_list_title" />
 
     <!-- 비콘 감지 문제 경고 (권한 / 블루투스 / 위치). 누르면 설정으로 이동 -->
     <TextView
@@ -32,14 +32,72 @@
         android:id="@+id/character"
         layout="@layout/view_character" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvSeats"
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:padding="8dp"
-        tools:itemCount="4"
-        tools:listitem="@layout/item_seat" />
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp">
+
+            <!-- 열람실 배치도 (30석 중 A구역 4석만 실제 좌석) -->
+            <com.libraryseat.app.SeatMapView
+                android:id="@+id/seatMap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <!-- 범례 -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/LegendItem"
+                    app:drawableStartCompat="@drawable/legend_dot"
+                    app:drawableTint="@color/seat_empty"
+                    android:text="@string/legend_empty" />
+                <TextView
+                    style="@style/LegendItem"
+                    app:drawableStartCompat="@drawable/legend_dot"
+                    app:drawableTint="@color/seat_using"
+                    android:text="@string/legend_using" />
+                <TextView
+                    style="@style/LegendItem"
+                    app:drawableStartCompat="@drawable/legend_dot"
+                    app:drawableTint="@color/seat_away"
+                    android:text="@string/legend_away" />
+                <TextView
+                    style="@style/LegendItem"
+                    app:drawableStartCompat="@drawable/legend_mine"
+                    android:text="@string/legend_mine" />
+                <TextView
+                    style="@style/LegendItem"
+                    app:drawableStartCompat="@drawable/legend_dot"
+                    app:drawableTint="@color/seat_dummy"
+                    android:text="@string/legend_dummy" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="@string/map_hint"
+                android:textColor="@color/text_sub"
+                android:textSize="12sp" />
+
+            <!-- 고른 좌석의 자세한 상태 (처음에는 내 좌석, 없으면 A-01) -->
+            <include
+                android:id="@+id/seatDetail"
+                layout="@layout/item_seat" />
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>
