@@ -1,10 +1,8 @@
 package com.libraryseat.app;
 
-import android.app.ActivityOptions;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.transition.TransitionManager;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,7 +21,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.firebase.database.DataSnapshot;
 import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.character.CharacterMood;
-import com.libraryseat.app.character.CheckInCelebration;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.data.FirebaseRefs;
@@ -315,12 +312,6 @@ public class NfcTagActivity extends AppCompatActivity {
         return new SeatRepository.Callback() {
             @Override
             public void onSuccess() {
-                if (successScene == Scene.CHECKIN && !isFinishing() && !isDestroyed()) {
-                    // 체크인: 강아지가 다가와 쪽! 한 뒤 홈으로 쉭 넘어간다 (lineArgs = 좌석, 종료 시각)
-                    afterSuccess.run();
-                    celebrateCheckIn(String.valueOf(lineArgs[1]));
-                    return;
-                }
                 showResult(successMsg);
                 say(mood, successScene,
                         lineArgs.length == 0 ? new Object[]{seatId} : lineArgs);
@@ -337,20 +328,6 @@ public class NfcTagActivity extends AppCompatActivity {
     }
 
     // ===== 화면 =====
-
-    /** 체크인 성공 연출 → 홈으로 (오른쪽에서 들어오는 전환) */
-    private void celebrateCheckIn(String end) {
-        binding.progress.hide();
-        CheckInCelebration.play(this, Mascot.image(this, mood, Scene.CHECKIN),
-                getString(R.string.celebrate_caption_format, seatId, end), () -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    Intent home = new Intent(this, HomeActivity.class)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    startActivity(home, ActivityOptions.makeCustomAnimation(this,
-                            R.anim.slide_in_right, R.anim.slide_out_left).toBundle());
-                    finish();
-                });
-    }
 
     /** 고른 시간으로 할 일 */
     private interface HoursAction {
@@ -396,9 +373,8 @@ public class NfcTagActivity extends AppCompatActivity {
 
     /** 스크롤 휠 펼치기 / 접기 (화살표도 위아래로 돌린다) */
     private void setHourWheelOpen(boolean open) {
-        TransitionManager.beginDelayedTransition(binding.getRoot());
         binding.npHours.setVisibility(open ? View.VISIBLE : View.GONE);
-        binding.ivHourArrow.animate().rotation(open ? 180 : 0).setDuration(200).start();
+        binding.ivHourArrow.setRotation(open ? 180 : 0);
     }
 
     /**

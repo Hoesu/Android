@@ -71,6 +71,7 @@ public class CharacterPreviewActivity extends AppCompatActivity {
         binding.btnReroll.setOnClickListener(v -> adapter.notifyDataSetChanged());
 
         binding.rvPreview.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvPreview.setItemAnimator(null);
         binding.rvPreview.setAdapter(adapter);
     }
 

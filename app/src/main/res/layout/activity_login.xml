@@ -33,7 +33,7 @@
                 android:paddingTop="20dp"
                 android:paddingBottom="24dp">
 
-                <com.libraryseat.app.character.MotionView
+                <ImageView
                     android:id="@+id/ivCharacter"
                     android:layout_width="150dp"
                     android:layout_height="150dp"

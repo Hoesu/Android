@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- 큰 캐릭터 영역 (CharacterReaction): 크기 맞춤 연결 여부 -->
-    <item name="tag_reaction_fit" type="id" />
-</resources>

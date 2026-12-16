@@ -33,7 +33,6 @@
     <!-- 화면 공통 (UI 개편) -->
     <color name="card_white">#FFFFFFFF</color>     <!-- 흰 카드, 입력칸 -->
     <color name="card_stroke">#FFECE4D6</color>    <!-- 흰 카드 테두리 -->
-    <color name="kiss">#FFF0567A</color>           <!-- 체크인 연출: 쪽! 과 하트 -->
     <color name="tile_icon_bg">#FFF6EEDF</color>   <!-- 홈 타일 아이콘 동그라미 (크림) -->
     <color name="hero_bad">#FF8E3426</color>       <!-- 악마 모드 큰 카드 -->
     <color name="on_hero_soft">#CCFFFFFF</color>   <!-- 짙은 카드 위 보조 글씨 -->

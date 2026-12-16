@@ -2,8 +2,6 @@ package com.libraryseat.app;
 
 import android.os.Bundle;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -35,8 +33,8 @@ import java.util.Map;
  * - 이전 달 / 다음 달 버튼으로 다른 달의 순위도 볼 수 있다.
  * - 긍정적인 랭킹만 운영한다: 위반 기록은 보여주지 않는다.
  * - 닉네임으로 표시한다. 닉네임이 없으면 학번 가운데를 가려서 보여준다.
- * - 처음 들어오면 인트로: 내 이번 달 등수에 맞는 강아지 애니메이션을 크게 보여준 뒤(누르면 건너뜀) 랭킹으로 넘어간다.
- *   1~3위는 금·은·동 애니메이션 + 칭찬, 4위 아래는 박수, 기록이 없으면 기본 모습.
+ * - 처음 들어오면 인트로: 내 이번 달 등수에 맞는 강아지 이미지을 크게 보여준 뒤(누르면 건너뜀) 랭킹으로 넘어간다.
+ *   1~3위는 금·은·동 이미지 + 칭찬, 4위 이하는 운동, 기록이 없으면 유령.
  */
 public class RankingActivity extends AppCompatActivity {
 
@@ -59,7 +57,7 @@ public class RankingActivity extends AppCompatActivity {
     private ValueEventListener photosListener;
     /** 내 캐릭터 모드 (기획서 4-7) */
     private CharacterMood mood = CharacterMood.ANGEL;
-    /** 인트로 상태: 아직 순위를 못 받음 → 애니메이션 재생 중 → 끝 */
+    /** 인트로 상태: 아직 순위를 못 받음 → 이미지 표시 중 → 끝 */
     private boolean introPlaying;
     private boolean introDone;
     private final Runnable closeIntro = this::closeIntro;
@@ -82,6 +80,7 @@ public class RankingActivity extends AppCompatActivity {
         myStudentId = FirebaseRefs.currentStudentId();
         adapter = new RankingAdapter(myStudentId);
         binding.rvRanking.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvRanking.setItemAnimator(null);
         binding.rvRanking.setAdapter(adapter);
 
         FirebaseRefs.startServerTimeSync();
@@ -208,14 +207,7 @@ public class RankingActivity extends AppCompatActivity {
         binding.introProgress.setVisibility(View.GONE);
         binding.tvIntroRank.setText(rankTitle(myRank));
         binding.tvIntroLine.setText(Mascot.line(this, mood, scene, myRank, time));
-        binding.ivIntro.play(Mascot.image(this, mood, scene, 0, myRank));
-
-        // 크게 튀어나오듯 등장
-        binding.ivIntro.setScaleX(0.6f);
-        binding.ivIntro.setScaleY(0.6f);
-        binding.ivIntro.setAlpha(0f);
-        binding.ivIntro.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(450)
-                .setInterpolator(new OvershootInterpolator()).start();
+        binding.ivIntro.setImageResource(Mascot.image(this, mood, scene, 0, myRank));
 
         binding.getRoot().removeCallbacks(closeIntro);
         binding.getRoot().postDelayed(closeIntro, INTRO_MS);
@@ -231,16 +223,12 @@ public class RankingActivity extends AppCompatActivity {
         }
     }
 
-    /** 인트로를 서서히 지우고, 랭킹 목록을 아래에서 살짝 올라오게 보여준다 */
+    /** 랭킹 목록을 바로 표시한다 */
     private void closeIntro() {
         if (introDone) return;
         introDone = true;
         binding.getRoot().removeCallbacks(closeIntro);
         binding.introOverlay.setClickable(false);
-        binding.introOverlay.animate().alpha(0f).setDuration(350)
-                .withEndAction(() -> binding.introOverlay.setVisibility(View.GONE)).start();
-        binding.rvRanking.setTranslationY(60f * getResources().getDisplayMetrics().density);
-        binding.rvRanking.animate().translationY(0f).setDuration(450)
-                .setInterpolator(new DecelerateInterpolator()).start();
+        binding.introOverlay.setVisibility(View.GONE);
     }
 }

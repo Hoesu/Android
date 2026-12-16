@@ -1,7 +1,7 @@
 # 캐릭터 작업 가이드 (윤지현)
 
 캐릭터의 그림과 대사는 **코드를 고치지 않고 파일만 추가하거나 바꾸면** 앱 전체에 반영된다.
-그림은 치와와 애니메이션 17종(`res/drawable-nodpi/chi_*.webp`)이 들어 있고, 대사는 아직 **임시**다.
+앱은 정적 PNG를 사용한다. 원본 37종은 `assets/chihuahua/`에 모아 두었다.
 
 ## 1. 핵심 규칙: 상황 × 모드
 캐릭터가 나올 때 앱은 **지금 상황**(예: 체크인 완료)과 **사용자의 모드**(천사/의심/잔소리/악마)를 알고 있다.
@@ -10,11 +10,11 @@
 | | 1순위: 상황 + 모드 | 2순위: 상황만 | 3순위: 기본 |
 |---|---|---|---|
 | **대사** (`res/values/character.xml`) | `char_{상황}_{모드}` | `char_{상황}` | — |
-| **그림** (`res/drawable/`) | `character_{상황}_{모드}` | `character_{상황}` | 상황별 치와와 애니메이션 (아래 표) |
+| **그림** (`res/drawable-nodpi/`) | `character_{상황}_{모드}` | `character_{상황}` | 상황별 치와와 정적 그림 (아래 표) |
 
-**상황별 치와와 애니메이션** (`character/Mascot.java`의 `motion()`): `character_*` 파일이 없을 때 쓰인다.
+**상황별 치와와 정적 그림** (`character/Mascot.java`의 `fallbackImage()`): `character_*` 파일이 없을 때 쓰인다.
 
-| 상황 | 애니메이션 |
+| 상황 | 정적 그림 |
 |---|---|
 | 가입 환영, 체크인, 복귀 | `chi_joy` (기쁨) |
 | 퇴실 | `chi_gratitude` (감사) |
@@ -30,11 +30,6 @@
 
 - 시간에 따라 바뀌는 시점은 알림이 가는 시점과 같다 (`AppConfig`의 `OUT_ALERT_TIMES`, `AWAY_ALERT_TIMES`, `TIME_ALERT_TIMES`). 시연 모드에서는 함께 줄어든다.
 - 미리보기 화면에서는 시간이 0인 기준(첫 단계)의 그림이 나온다.
-
-**체크인 연출** (`character/CheckInCelebration.java`, v0.7)
-- 체크인에 성공하면 한 번만: 강아지가 통 튀어 들어와 → 화면 쪽으로 다가오고(얼굴 기준으로 2.5배) → "쪽!" + 하트 → 홈으로 쉭 넘어간다. 화면을 누르면 건너뛴다.
-- 그림은 `Scene.CHECKIN` 규칙을 따른다: `drawable/character_checkin.webp`(뽀뽀하는 그림 등)를 넣으면 그 그림, 없으면 `chi_joy`.
-- 얼굴 위치 기준(`FACE_Y`, 그림 위에서 32%)이 새 그림과 다르면 이 값만 바꾸면 된다.
 
 - 모드 이름: `angel`(천사, 최근 5회 중 위반 0~1회) / `suspicious`(의심, 2회) / `nagging`(잔소리, 3회) / `devil`(악마, 4~5회 또는 정지 중)
 - 모드 이름("천사 모드" 등)은 사용자 화면에 **글자로 표시하지 않는다.** 그림과 말투로만 드러난다.
@@ -92,17 +87,16 @@
 | `alert_title_*`, `char_morning_title` | 알림 제목 |
 | `alert_returned_format`, `alert_suspended_format` | 자동 반납, 이용 정지 |
 
-## 4. 그림 넣는 법 — `app/src/main/res/drawable/`
-- PNG나 WebP 파일을 위 이름 규칙대로 넣는다. 이름은 **영문 소문자, 숫자, `_`만** 쓸 수 있다.
+## 4. 그림 넣는 법 — `app/src/main/res/drawable-nodpi/`
+- 정적 PNG 파일을 위 이름 규칙대로 넣는다. 이름은 **영문 소문자, 숫자, `_`만** 쓸 수 있다.
 - 같은 이름의 임시 그림(`.xml`)이 있으면 지운다. (같은 이름이 두 개면 빌드 오류)
-- 움직이는 그림은 `drawable-nodpi/`에 `chi_` 이름으로 넣는다. `chi_`로 시작하는 그림만 반복 재생된다 (`character/MotionView.java`).
-  - 움직이는 그림은 백그라운드에서 연 뒤 표시하고, 화면에 보일 때만 재생한다.
-  - 지금 17개 합계 약 17MB(432×432, 48프레임). 새로 넣을 때도 비슷한 크기로 맞출 것.
+- 앱에 쓰는 정적 PNG는 `app/src/main/res/drawable-nodpi/`에 넣는다.
+  - 1024×1024 PNG 34종을 사용한다. 광각 2종과 선글라스 1종은 원본 폴더에만 보관한다.
 - `character_angel` 등 `drawable/`의 `.xml` 임시 그림 4개는 지금 쓰이지 않는다 (모드 기본 그림이 `chi_*`로 바뀜).
 - 투명 배경 정사각형을 추천한다. 크기는 화면마다 다르다.
   - 작게(72dp, `view_character.xml`): 닉네임 설정 (좌석 현황·내 프로필·랭킹 위쪽 캐릭터는 v0.7에서 뺌)
-  - 랭킹 인트로(`activity_ranking.xml`의 `ivIntro`, 320dp): 들어갈 때 한 번, `rank_top` / `rank_normal` / `rank_none` 대사와 금·은·동 / 박수 / 기본 애니메이션
-  - 크게: 홈(큰 초록 카드 안, 남는 높이만큼), NFC 태그 결과(`view_character_large.xml`, 말풍선 아래 남는 높이만큼. 시간 휠을 펼치면 줄어듦)
+  - 랭킹 인트로(`activity_ranking.xml`의 `ivIntro`, 320dp): 들어갈 때 한 번, `rank_top` / `rank_normal` / `rank_none` 대사와 금·은·동 / 운동 / 유령 이미지
+  - 크게: 홈(큰 네이비 카드 안, 남는 높이만큼), NFC 태그 결과(`view_character_large.xml`, 말풍선 아래 남는 높이만큼. 시간 휠을 펼치면 줄어듦)
   - 큰 화면에서도 깨지지 않도록 512px 이상으로 만들 것
 
 ## 5. 확인 방법: 캐릭터 미리보기 화면

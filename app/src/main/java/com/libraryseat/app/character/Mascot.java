@@ -31,7 +31,7 @@ import java.util.Random;
  *   그림 (res/drawable):
  *     1) character_{상황}_{모드}   예) character_idle_away_devil
  *     2) character_{상황}          예) character_idle_away   ← 그 상황 전용 그림
- *     3) 상황별 애니메이션, 없으면 character_{모드}          예) character_devil       ← 기본 (모드 그림)
+ *     3) 상황별 정적 그림 또는 모드 기본 그림
  * 그래서 파일만 추가하면 코드를 고치지 않아도 반영된다.
  *
  * 대사는 배열에서 무작위로 하나를 고르고, %1$s 같은 빈칸에 값을 채운다.
@@ -84,11 +84,11 @@ public final class Mascot {
         String key = "character_" + scene.key;
         int id = find(ctx, key + "_" + mood.key, "drawable");
         if (id == 0) id = find(ctx, key, "drawable");
-        return id != 0 ? id : motion(mood, scene, elapsed, rank);
+        return id != 0 ? id : fallbackImage(mood, scene, elapsed, rank);
     }
 
     @DrawableRes
-    static int motion(CharacterMood mood, Scene scene, long elapsed, int rank) {
+    static int fallbackImage(CharacterMood mood, Scene scene, long elapsed, int rank) {
         switch (scene) {
             case WELCOME: case CHECKIN: case COME_BACK: return R.drawable.chi_joy;
             case CHECK_OUT: return R.drawable.chi_gratitude;
@@ -178,17 +178,14 @@ public final class Mascot {
         Context ctx = view.getRoot().getContext();
         apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, mood, image(ctx, mood, scene),
                 line(ctx, mood, scene, formatArgs));
-        // 말풍선과 강아지를 한 덩어리로 맞추고, 대사가 나올 때마다 말풍선이 튀어나온다 (CharacterReaction)
-        CharacterReaction.fit(view);
-        CharacterReaction.play(view);
     }
 
     /** 그림과 대사를 넣고, 악마 모드면 말풍선을 붉은색으로 (윤지현 시안) */
-    private static void apply(View root, MotionView iv, TextView tv, @Nullable ImageView tail,
+    private static void apply(View root, ImageView iv, TextView tv, @Nullable ImageView tail,
                               CharacterMood mood, @DrawableRes int image, String line) {
         Context ctx = root.getContext();
         root.setVisibility(View.VISIBLE);
-        iv.play(image);
+        iv.setImageResource(image);
         tv.setText(line);
 
         boolean bad = mood == CharacterMood.DEVIL;

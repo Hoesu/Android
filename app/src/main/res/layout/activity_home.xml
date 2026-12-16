@@ -134,8 +134,8 @@
                 android:textStyle="bold"
                 tools:text="반가워요, 열공러!\n오늘도 자리 지키러 왔군요" />
 
-            <!-- 큰 캐릭터 그림 (상황·모드별 애니메이션) -->
-            <com.libraryseat.app.character.MotionView
+            <!-- 큰 캐릭터 그림 (상황·모드별 이미지) -->
+            <ImageView
                 android:id="@+id/ivCharacter"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"

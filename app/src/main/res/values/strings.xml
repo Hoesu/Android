@@ -129,9 +129,6 @@
     <!-- NFC 태그 처리 (사실 안내 문구. 캐릭터 대사는 character.xml) -->
     <string name="btn_seat_list">좌석 현황 보기</string>
     <string name="tag_seat_label">열람실 좌석</string>
-    <!-- 체크인 연출 -->
-    <string name="celebrate_kiss">쪽!</string>
-    <string name="celebrate_caption_format">%1$s · %2$s까지</string>
     <string name="tag_processing">처리 중…</string>
     <string name="tag_invalid">등록되지 않은 스티커입니다</string>
     <string name="tag_need_login">로그인 후 다시 태그해 주세요</string>
