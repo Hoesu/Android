@@ -19,6 +19,7 @@ import java.util.List;
  * 좌석 현황 RecyclerView 어댑터 (수업 5.3 RecyclerView.Adapter&lt;ViewHolder&gt; 패턴).
  * 데이터 소스: 좌석 ID 목록 + 각 좌석의 Seat 데이터.
  * 다른 사용자의 이름·학번은 표시하지 않는다 (기획서 4-4). 내 좌석만 "내 좌석"으로 강조한다.
+ * 사용 중인 좌석에는 종료 시각을 보여준다 (v0.5: 다른 사람도 언제 자리가 비는지 알 수 있게).
  */
 public class SeatAdapter extends RecyclerView.Adapter<SeatAdapter.SeatViewHolder> {
 
@@ -86,6 +87,9 @@ public class SeatAdapter extends RecyclerView.Adapter<SeatAdapter.SeatViewHolder
 
             b.tvSeatId.setText(item.seatId);
             b.tvStatus.setText(statusText(ctx, item.seat, state, now));
+            String end = endText(ctx, item.seat, state, now);
+            b.tvEnd.setText(end);
+            b.tvEnd.setVisibility(end == null ? android.view.View.GONE : android.view.View.VISIBLE);
 
             int colorRes;
             switch (state) {
@@ -95,7 +99,7 @@ public class SeatAdapter extends RecyclerView.Adapter<SeatAdapter.SeatViewHolder
                 case USING:
                     colorRes = R.color.seat_using;
                     break;
-                default: // OUT, AWAY 모두 '자리 비움'으로 같은 색 (기획서 4-4: 구분 없이 표시)
+                default: // OUT, AWAY, OVERTIME 모두 주의 색 (기획서 4-4: 외출·무단 구분 없이 표시)
                     colorRes = R.color.seat_away;
                     break;
             }
@@ -111,9 +115,26 @@ public class SeatAdapter extends RecyclerView.Adapter<SeatAdapter.SeatViewHolder
                     return ctx.getString(R.string.seat_empty);
                 case USING:
                     return ctx.getString(R.string.seat_using);
+                case OVERTIME:
+                    return ctx.getString(R.string.seat_overtime_format,
+                            TimeFormat.elapsed(ctx, Math.max(0, now - seat.endAt)));
                 default:
                     long elapsed = Math.max(0, now - SeatState.awaySince(seat));
                     return ctx.getString(R.string.seat_away_format, TimeFormat.elapsed(ctx, elapsed));
+            }
+        }
+
+        /** 사용 시간 줄: "~ 15:30까지" / 외출 중이면 "사용 시간 멈춤 · N 남음" / 시간 초과면 "15:30 종료" */
+        static String endText(Context ctx, Seat seat, SeatState state, long now) {
+            if (state == SeatState.EMPTY || !SeatState.hasTimeLimit(seat)) return null;
+            switch (state) {
+                case OUT:
+                    return ctx.getString(R.string.seat_end_paused_format,
+                            TimeFormat.elapsed(ctx, Math.max(0, SeatState.remainingUseMs(seat, now))));
+                case OVERTIME:
+                    return ctx.getString(R.string.seat_ended_format, TimeFormat.clock(seat.endAt));
+                default:
+                    return ctx.getString(R.string.seat_end_format, TimeFormat.clock(seat.endAt));
             }
         }
     }

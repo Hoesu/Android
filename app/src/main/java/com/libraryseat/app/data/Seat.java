@@ -14,6 +14,7 @@ public class Seat {
     public String status = STATUS_EMPTY;
     public String userId = "";
     public long checkInAt;   // 체크인 시각 (서버 시각, ms)
+    public long endAt;       // 사용 종료 시각 (연장·외출 복귀 때 뒤로 밀림. 0이면 시간 제한 없음 = v0.4 이전 데이터)
     public long outAt;       // 외출 태그 시각 (외출 중이 아니면 0)
     public long lastSeen;    // 비콘 마지막 감지 시각
 

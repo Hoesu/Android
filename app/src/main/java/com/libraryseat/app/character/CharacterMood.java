@@ -23,13 +23,14 @@ public enum CharacterMood {
     }
 
     /**
-     * 현재 판정 규칙: 이용 정지 중이거나, 지금 무단으로 자리를 비운 상태면 악마. 그 외에는 천사.
+     * 현재 판정 규칙: 이용 정지 중이거나, 지금 무단으로 자리를 비웠거나 사용 시간을 넘긴 상태면 악마. 그 외에는 천사.
+     * (10단계에서 최근 이용 기록 기준 4단계 모드로 바뀔 예정)
      *
      * @param suspended 이용 정지 중인지
      * @param myState   내 좌석 상태 (좌석이 없으면 EMPTY)
      */
     public static CharacterMood of(boolean suspended, SeatState myState) {
-        if (suspended || myState == SeatState.AWAY) return DEVIL;
+        if (suspended || myState == SeatState.AWAY || myState == SeatState.OVERTIME) return DEVIL;
         return ANGEL;
     }
 }

@@ -37,6 +37,10 @@
     <string name="seat_using">사용 중</string>
     <string name="seat_away_format">%1$s째 자리 비움</string>
     <string name="seat_mine">내 좌석</string>
+    <string name="seat_overtime_format">%1$s째 시간 초과</string>
+    <string name="seat_end_format">~ %1$s까지</string>
+    <string name="seat_ended_format">%1$s 종료</string>
+    <string name="seat_end_paused_format">사용 시간 멈춤 · %1$s 남음</string>
     <string name="db_error_format">좌석 정보를 불러오지 못했습니다: %1$s</string>
 
     <!-- 시간 표시 -->
@@ -54,13 +58,25 @@
     <string name="tag_suspended_format">이용 정지 중입니다\n남은 기간: %1$s</string>
     <string name="tag_already_have_seat_format">이미 %1$s 좌석을 사용 중입니다.\n먼저 그 좌석에서 퇴실해 주세요</string>
     <string name="tag_seat_taken">다른 사람이 사용 중인 좌석입니다</string>
-    <string name="tag_checkin_done">체크인 완료!</string>
+    <string name="tag_checkin_done_format">체크인 완료!\n%1$s까지 이용할 수 있어요</string>
+    <string name="tag_choose_hours">몇 시간 이용할까요?</string>
+    <string name="tag_hours_title_format">%1$s 사용 시간 선택</string>
+    <string name="hours_option_format">%1$d시간</string>
+    <string name="hours_option_demo_format">%1$s (시연 %2$s)</string>
+    <string name="tag_info_format">%1$s까지 이용 중\n연장은 %2$s부터 할 수 있어요</string>
+    <string name="tag_info_can_extend_format">%1$s까지 이용 중\n지금 연장할 수 있어요</string>
+    <string name="tag_info_overtime_format">사용 시간이 %1$s 지났어요\n%2$s 안에 퇴실하거나 연장하지 않으면 반납되고 위반이 기록돼요</string>
+    <string name="tag_info_out_format">외출 중이에요 (사용 시간 멈춤, %1$s 남음)</string>
+    <string name="tag_extend_title">몇 시간 연장할까요?</string>
+    <string name="tag_extend_done_format">연장되었습니다\n%1$s까지 이용할 수 있어요</string>
+    <string name="tag_extend_failed">연장하지 못했습니다. 다시 태그해 주세요</string>
+    <string name="action_extend">연장</string>
     <string name="tag_choose_action">무엇을 할까요?</string>
     <string name="tag_my_seat_title_format">내 좌석 %1$s</string>
     <string name="action_go_out">외출</string>
     <string name="action_come_back">복귀</string>
     <string name="action_check_out">퇴실</string>
-    <string name="tag_go_out_done">외출 처리되었습니다.\n2시간 안에 돌아오세요!</string>
+    <string name="tag_go_out_done">외출 처리되었습니다.\n2시간 안에 돌아오세요! (외출 중에는 사용 시간이 멈춰요)</string>
     <string name="tag_come_back_done">복귀 처리되었습니다</string>
     <string name="tag_check_out_done">퇴실 처리되었습니다. 수고했어요!</string>
     <string name="tag_failed">처리하지 못했습니다. 다시 태그해 주세요</string>
@@ -89,7 +105,8 @@
     <string name="beacon_notif_preparing">자리 확인 준비 중…</string>
     <string name="beacon_notif_present_format">%1$s 이용 중 · 자리 확인됨</string>
     <string name="beacon_notif_searching_format">%1$s 이용 중 · 열람실 비콘을 찾는 중</string>
-    <string name="beacon_notif_out_format">%1$s 외출 중</string>
+    <string name="beacon_notif_out_format">%1$s 외출 중 · 사용 시간 멈춤</string>
+    <string name="beacon_notif_overtime_format">%1$s 사용 시간 초과! NFC로 퇴실하거나 연장하세요</string>
     <string name="beacon_notif_bt_off">블루투스가 꺼져 있어 자리를 확인할 수 없어요</string>
 
     <!-- 엉덩이 랭킹 -->

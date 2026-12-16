@@ -29,6 +29,8 @@
 | `char_morning` | 이용 정지 기간에 매일 아침 8시 푸시 알림 |
 | `alert_out_*` | 외출 중 알림 (회유형): 태그 직후, 1시간 30분, 1시간 50분 |
 | `alert_away_*` | 무단 자리 비움 알림 (경고형): 감지 즉시, 30분, 1시간, 1시간 30분, 1시간 50분 최종 |
+| `alert_time_soon`, `alert_overtime_*` | 사용 시간 알림: 종료 10분 전, 종료, 10분 초과, 20분 초과 최종 (v0.5) |
+| `char_choose_hours`, `char_extend`, `char_idle_overtime` 등 | 사용 시간 선택, 연장, 시간 초과 (v0.5) |
 | `alert_returned_format` | 자동 반납 알림 |
 
 ## 3. 천사/악마 판정 규칙 — `app/src/main/java/com/libraryseat/app/character/CharacterMood.java`

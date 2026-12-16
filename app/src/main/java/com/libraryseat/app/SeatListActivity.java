@@ -207,6 +207,12 @@ public class SeatListActivity extends AppCompatActivity {
         } else if (state == SeatState.USING) {
             situation = "using";
             lines = R.array.char_idle_using;
+        } else if (state == SeatState.OVERTIME) {
+            // 사용 시간 초과: 자동 반납까지 남은 시간
+            situation = "overtime";
+            lines = R.array.char_idle_overtime;
+            long over = now - mySeat.endAt;
+            timeArg = TimeFormat.elapsed(this, Math.max(0, AppConfig.OVERTIME_LIMIT_MS - over));
         } else {
             boolean out = state == SeatState.OUT;
             situation = out ? "out" : "away";

@@ -20,7 +20,11 @@ import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
+import com.libraryseat.app.data.SeatState;
 import com.libraryseat.app.databinding.ActivityNfcTagBinding;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 좌석 NFC 스티커를 태그했을 때 열리는 화면 (기획서 4-2).
@@ -33,6 +37,10 @@ import com.libraryseat.app.databinding.ActivityNfcTagBinding;
  * [처리 순서]
  * 1) 로그인 확인 → 2) 반납 기준 시간이 지난 좌석 정리(자동 반납 + 위반 기록)
  * → 3) 이용 정지 확인 → 4) 내 좌석 / 태그한 좌석 상태에 따라 분기
+ *
+ * [사용 시간 (기획서 4-10)]
+ * - 빈 좌석: 사용 시간(1~4시간)을 고른 뒤 체크인
+ * - 내 좌석: 상황에 따라 [외출 / 연장 / 퇴실], [연장 / 퇴실](시간 초과 중), [복귀 / 퇴실](외출 중)
  */
 public class NfcTagActivity extends AppCompatActivity {
 
@@ -136,8 +144,8 @@ public class NfcTagActivity extends AppCompatActivity {
         if (tagged == null) tagged = Seat.empty();
 
         if (seatId.equals(mySeatId)) {
-            // 내 좌석을 태그함 → 외출/퇴실 (외출 중이었다면 복귀/퇴실)
-            askMySeatAction(Seat.STATUS_OUT.equals(tagged.status));
+            // 내 좌석을 태그함 → 상황에 맞는 선택지
+            askMySeatAction(tagged);
         } else if (mySeatId != null) {
             // 다른 좌석을 이미 사용 중
             showResult(getString(R.string.tag_already_have_seat_format, mySeatId));
@@ -147,66 +155,157 @@ public class NfcTagActivity extends AppCompatActivity {
             showResult(getString(R.string.tag_seat_taken));
             say(CharacterMood.ANGEL, R.array.char_seat_taken);
         } else {
-            doCheckIn();
+            askCheckInHours();
         }
     }
 
     // ===== 좌석 작업 =====
 
-    private void doCheckIn() {
-        SeatRepository.checkIn(seatId, studentId, callback(
-                getString(R.string.tag_checkin_done),
-                getString(R.string.tag_seat_taken),
-                R.array.char_checkin,
-                () -> BeaconService.start(this)));
-    }
-
-    /** 내 좌석을 태그했을 때 선택 다이얼로그 (수업 6.2 AlertDialog) */
-    private void askMySeatAction(boolean isOut) {
+    /** 빈 좌석: 사용 시간을 고른 뒤 체크인 (수업 6.2 AlertDialog 목록) */
+    private void askCheckInHours() {
         binding.progress.hide();
-        binding.tvMessage.setText(R.string.tag_choose_action);
-        say(CharacterMood.ANGEL, R.array.char_choose_action);
-
-        String first = getString(isOut ? R.string.action_come_back : R.string.action_go_out);
-        String[] choices = {first, getString(R.string.action_check_out)};
+        binding.tvMessage.setText(R.string.tag_choose_hours);
+        say(CharacterMood.ANGEL, R.array.char_choose_hours);
 
         new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.tag_my_seat_title_format, seatId))
-                .setItems(choices, (dialog, which) -> {
+                .setTitle(getString(R.string.tag_hours_title_format, seatId))
+                .setItems(hourOptions(AppConfig.MAX_CHECKIN_HOURS), (dialog, which) -> {
+                    int hours = which + 1;
+                    String end = TimeFormat.clock(FirebaseRefs.serverNow() + hours * AppConfig.USE_HOUR_MS);
                     showLoading();
-                    if (which == 0 && isOut) {
-                        SeatRepository.comeBack(seatId, studentId, callback(
-                                getString(R.string.tag_come_back_done), getString(R.string.tag_failed),
-                                R.array.char_come_back,
-                                () -> BeaconService.start(this)));
-                    } else if (which == 0) {
-                        SeatRepository.goOut(seatId, studentId, callback(
-                                getString(R.string.tag_go_out_done), getString(R.string.tag_failed),
-                                R.array.char_go_out,
-                                () -> BeaconService.start(this)));
-                    } else {
-                        SeatRepository.checkOut(seatId, studentId, callback(
-                                getString(R.string.tag_check_out_done), getString(R.string.tag_failed),
-                                R.array.char_check_out,
-                                () -> BeaconService.stop(this)));
-                    }
+                    SeatRepository.checkIn(seatId, studentId, hours, callback(
+                            getString(R.string.tag_checkin_done_format, end),
+                            getString(R.string.tag_seat_taken),
+                            R.array.char_checkin,
+                            () -> BeaconService.start(this),
+                            seatId, end));
                 })
                 .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
                 .setOnCancelListener(d -> goToSeatList())
                 .show();
     }
 
+    /** "1시간", "2시간" … 선택지 */
+    private String[] hourOptions(int max) {
+        String[] options = new String[max];
+        for (int i = 0; i < max; i++) options[i] = TimeFormat.hoursOption(this, i + 1);
+        return options;
+    }
+
+    /** 내 좌석을 태그했을 때: 상황에 맞는 선택지를 보여준다 (기획서 4-2, 4-10) */
+    private void askMySeatAction(Seat seat) {
+        long now = FirebaseRefs.serverNow();
+        boolean out = Seat.STATUS_OUT.equals(seat.status);
+        boolean overtime = SeatState.isOvertime(seat, now);
+        boolean canExtend = SeatState.canExtend(seat, now);
+
+        binding.progress.hide();
+        binding.tvMessage.setText(mySeatInfo(seat, now, out, overtime, canExtend));
+        say(overtime ? CharacterMood.DEVIL : CharacterMood.ANGEL,
+                overtime ? R.array.char_choose_action_overtime : R.array.char_choose_action);
+
+        // 선택지와 그때 할 일을 같은 순서로 담는다
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (out) {
+            labels.add(getString(R.string.action_come_back));
+            actions.add(this::doComeBack);
+        } else if (!overtime) {
+            labels.add(getString(R.string.action_go_out));
+            actions.add(this::doGoOut);
+        }
+        if (canExtend) {
+            labels.add(getString(R.string.action_extend));
+            actions.add(() -> askExtendHours(seat));
+        }
+        labels.add(getString(R.string.action_check_out));
+        actions.add(this::doCheckOut);
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.tag_my_seat_title_format, seatId))
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
+                .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
+                .setOnCancelListener(d -> goToSeatList())
+                .show();
+    }
+
+    /** 내 좌석 태그 화면의 안내 문구: 종료 시각과 연장 가능 여부 */
+    private String mySeatInfo(Seat seat, long now, boolean out, boolean overtime, boolean canExtend) {
+        if (!SeatState.hasTimeLimit(seat)) return getString(R.string.tag_choose_action);
+        if (out) {
+            return getString(R.string.tag_info_out_format,
+                    TimeFormat.elapsed(this, Math.max(0, SeatState.remainingUseMs(seat, now))));
+        }
+        if (overtime) {
+            long over = now - seat.endAt;
+            return getString(R.string.tag_info_overtime_format, TimeFormat.elapsed(this, over),
+                    TimeFormat.elapsed(this, Math.max(0, AppConfig.OVERTIME_LIMIT_MS - over)));
+        }
+        if (canExtend) {
+            return getString(R.string.tag_info_can_extend_format, TimeFormat.clock(seat.endAt));
+        }
+        return getString(R.string.tag_info_format, TimeFormat.clock(seat.endAt),
+                TimeFormat.clock(seat.endAt - AppConfig.EXTEND_WINDOW_MS));
+    }
+
+    /** 연장할 시간(1~2시간)을 고른다 */
+    private void askExtendHours(Seat seat) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.tag_extend_title)
+                .setItems(hourOptions(AppConfig.MAX_EXTEND_HOURS), (dialog, which) -> {
+                    int hours = which + 1;
+                    String end = TimeFormat.clock(seat.endAt + hours * AppConfig.USE_HOUR_MS);
+                    showLoading();
+                    SeatRepository.extend(seatId, studentId, hours, callback(
+                            getString(R.string.tag_extend_done_format, end),
+                            getString(R.string.tag_extend_failed),
+                            R.array.char_extend,
+                            () -> BeaconService.start(this),
+                            end));
+                })
+                .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
+                .setOnCancelListener(d -> goToSeatList())
+                .show();
+    }
+
+    private void doGoOut() {
+        showLoading();
+        SeatRepository.goOut(seatId, studentId, callback(
+                getString(R.string.tag_go_out_done), getString(R.string.tag_failed),
+                R.array.char_go_out,
+                () -> BeaconService.start(this)));
+    }
+
+    private void doComeBack() {
+        showLoading();
+        SeatRepository.comeBack(seatId, studentId, callback(
+                getString(R.string.tag_come_back_done), getString(R.string.tag_failed),
+                R.array.char_come_back,
+                () -> BeaconService.start(this)));
+    }
+
+    private void doCheckOut() {
+        showLoading();
+        SeatRepository.checkOut(seatId, studentId, callback(
+                getString(R.string.tag_check_out_done), getString(R.string.tag_failed),
+                R.array.char_check_out,
+                () -> BeaconService.stop(this)));
+    }
+
     /**
      * 작업 결과를 화면에 표시하고, 성공하면 캐릭터 대사(successLines)를 보여준 뒤
-     * afterSuccess(비콘 서비스 시작/종료)를 실행한다
+     * afterSuccess(비콘 서비스 시작/종료)를 실행한다.
+     * lineArgs: 대사 빈칸에 넣을 값 (생략하면 좌석 번호)
      */
     private SeatRepository.Callback callback(String successMsg, String failMsg,
-                                             @ArrayRes int successLines, Runnable afterSuccess) {
+                                             @ArrayRes int successLines, Runnable afterSuccess,
+                                             Object... lineArgs) {
         return new SeatRepository.Callback() {
             @Override
             public void onSuccess() {
                 showResult(successMsg);
-                say(CharacterMood.ANGEL, successLines, seatId);
+                say(CharacterMood.ANGEL, successLines,
+                        lineArgs.length == 0 ? new Object[]{seatId} : lineArgs);
                 // 화면이 보이는 동안에만 Foreground Service를 시작할 수 있다
                 if (!isFinishing() && !isDestroyed()) afterSuccess.run();
             }

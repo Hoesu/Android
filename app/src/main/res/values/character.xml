@@ -32,6 +32,10 @@
     <string-array name="char_idle_away">
         <item>지금 자리에 없죠? %1$s 뒤에 자리 없어진다?</item>
     </string-array>
+    <!-- 사용 시간 초과 (악마). %1$s=자동 반납까지 남은 시간 -->
+    <string-array name="char_idle_overtime">
+        <item>시간 다 됐어! %1$s 안에 NFC로 퇴실하든 연장하든 해</item>
+    </string-array>
     <!-- 이용 정지 중 (악마). %1$s=남은 정지 기간 -->
     <string-array name="char_idle_suspended">
         <item>정지 %1$s 남았어. 반성은 하고 있지?</item>
@@ -40,14 +44,22 @@
 
     <!-- ===== NFC 태그 결과 화면 ===== -->
 
-    <!-- 체크인 (천사). %1$s=좌석 -->
+    <!-- 빈 좌석 태그 → 사용 시간 선택 (천사) -->
+    <string-array name="char_choose_hours">
+        <item>오늘은 몇 시간 달려볼까요? 최대 4시간!</item>
+    </string-array>
+    <!-- 체크인 (천사). %1$s=좌석, %2$s=종료 시각 -->
     <string-array name="char_checkin">
-        <item>%1$s 자리 접수 완료! 오늘도 화이팅</item>
+        <item>%1$s 자리 접수 완료! %2$s까지 화이팅</item>
         <item>어서 와요! 집중 모드 시작</item>
+    </string-array>
+    <!-- 연장 (천사). %1$s=새 종료 시각 -->
+    <string-array name="char_extend">
+        <item>%1$s까지 연장 완료! 그 엉덩이 칭찬해</item>
     </string-array>
     <!-- 외출 태그 (천사) -->
     <string-array name="char_go_out">
-        <item>다녀와~ 2시간 안에만 와!</item>
+        <item>다녀와~ 2시간 안에만 와! 사용 시간은 멈춰 둘게</item>
     </string-array>
     <!-- 외출 후 복귀 (천사) -->
     <string-array name="char_come_back">
@@ -57,9 +69,13 @@
     <string-array name="char_check_out">
         <item>오늘도 수고했어요! 짐 잘 챙겼죠?</item>
     </string-array>
-    <!-- 내 좌석 태그 → 외출/퇴실 선택 (천사) -->
+    <!-- 내 좌석 태그 → 외출/연장/퇴실 선택 (천사) -->
     <string-array name="char_choose_action">
         <item>잠깐 나가요, 아니면 오늘은 끝?</item>
+    </string-array>
+    <!-- 사용 시간 초과 중 내 좌석 태그 → 연장/퇴실 선택 (악마) -->
+    <string-array name="char_choose_action_overtime">
+        <item>이제 왔어? 연장할 거야, 집에 갈 거야?</item>
     </string-array>
     <!-- 신규 회원 프로필 설정 화면 (천사): 환영 + 규칙 소개 -->
     <string-array name="char_welcome">
@@ -122,6 +138,15 @@
     <string name="alert_away_2" tools:ignore="StringFormatCount">%3$s째 자리 비움. 다른 사람들 화면에도 다 보이고 있어요</string>
     <string name="alert_away_3" tools:ignore="StringFormatCount">%3$s째… 이러다 반납돼요. 남은 시간 %2$s</string>
     <string name="alert_away_final" tools:ignore="StringFormatCount">최종 경고! %2$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
+    <!-- ===== 사용 시간 알림 (v0.5, 기획서 4-10) ===== -->
+    <!-- 공통 빈칸: %1$s=좌석, %2$s=종료 시각, %3$s=초과한 시간, %4$s=자동 반납까지 남은 시간 -->
+    <string name="alert_title_time_soon">곧 사용 시간이 끝나요</string>
+    <string name="alert_title_overtime">사용 시간 초과</string>
+    <string name="alert_time_soon" tools:ignore="StringFormatCount">%1$s 사용 시간이 %2$s에 끝나요. NFC로 퇴실하거나 연장해 주세요</string>
+    <string name="alert_overtime_0" tools:ignore="StringFormatCount">사용 시간이 끝났어요! %4$s 안에 NFC로 퇴실하거나 연장하지 않으면 위반이에요</string>
+    <string name="alert_overtime_1" tools:ignore="StringFormatCount">%3$s째 초과 중. 짐 챙겨서 퇴실 태그해요</string>
+    <string name="alert_overtime_final" tools:ignore="StringFormatCount">최종 경고! %4$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
+
     <!-- 자동 반납 -->
     <string name="alert_returned_format">%1$s 자리가 자동 반납되고 위반이 기록됐어요 (누적 %2$d회)</string>
     <string name="alert_suspended_format">이용 정지 · 남은 기간 %1$s</string>

@@ -33,9 +33,11 @@ import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.AppConfig;
 import com.libraryseat.app.R;
 import com.libraryseat.app.SeatListActivity;
+import com.libraryseat.app.TimeFormat;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
+import com.libraryseat.app.data.SeatState;
 import com.libraryseat.app.data.UserRepository;
 
 import java.nio.ByteBuffer;
@@ -55,7 +57,8 @@ import java.util.UUID;
  *    이때 직전 신고 이후 시간을 이번 달 착석 시간에 더한다. (엉덩이 랭킹)
  *    → 비콘이 안 잡히거나, 블루투스를 끄거나, 앱이 종료되면 갱신이 멈추고, 5분 뒤 '자리 비움'으로 판정된다.
  * 3) 외출 중에 비콘이 한동안 안 잡히다가 다시 잡히면 '사용 중'으로 자동 복귀한다.
- * 4) 내 좌석이 자리 비움 2시간을 넘으면 스스로 반납한다 (기획서 6-3: 본인 앱도 같은 검사 수행).
+ * 4) 내 좌석이 자리 비움 2시간 또는 사용 시간 30분 초과를 넘으면 스스로 반납한다 (기획서 6-3: 본인 앱도 같은 검사 수행).
+ *    자리 비움·사용 시간 단계별 알림도 여기서 보낸다 (Alerts).
  * 5) 내 좌석이 없어지면(퇴실·자동 반납) 스스로 종료한다.
  */
 public class BeaconService extends Service {
@@ -334,15 +337,22 @@ public class BeaconService extends Service {
     private void updateNotification() {
         if (mySeatId == null) return;
         String text;
+        long now = FirebaseRefs.serverNow();
         if (!BeaconPermissions.isBluetoothOn(this)) {
             text = getString(R.string.beacon_notif_bt_off);
         } else if (Seat.STATUS_OUT.equals(mySeat.status)) {
             text = getString(R.string.beacon_notif_out_format, mySeatId);
-        } else if (lastDetectedElapsed != 0
-                && SystemClock.elapsedRealtime() - lastDetectedElapsed <= AppConfig.AWAY_THRESHOLD_MS) {
-            text = getString(R.string.beacon_notif_present_format, mySeatId);
+        } else if (SeatState.isOvertime(mySeat, now)) {
+            text = getString(R.string.beacon_notif_overtime_format, mySeatId);
         } else {
-            text = getString(R.string.beacon_notif_searching_format, mySeatId);
+            boolean present = lastDetectedElapsed != 0
+                    && SystemClock.elapsedRealtime() - lastDetectedElapsed <= AppConfig.AWAY_THRESHOLD_MS;
+            text = getString(present ? R.string.beacon_notif_present_format
+                    : R.string.beacon_notif_searching_format, mySeatId);
+            // 사용 종료 시각 함께 표시
+            if (SeatState.hasTimeLimit(mySeat)) {
+                text += " · " + getString(R.string.seat_end_format, TimeFormat.clock(mySeat.endAt));
+            }
         }
         getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification(text));
     }

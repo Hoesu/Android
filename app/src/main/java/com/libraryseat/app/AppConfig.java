@@ -72,6 +72,27 @@ public final class AppConfig {
         return DEMO_MODE ? realMs * MINUTE / (2 * HOUR) : realMs;
     }
 
+    // ===== 사용 시간 (기획서 v0.5, 4-10) =====
+    /** 사용 시간 1시간. 시연 모드에서는 1분 */
+    public static final long USE_HOUR_MS = DEMO_MODE ? MINUTE : HOUR;
+
+    /** 사용 시간 기준의 1분 (시연 모드에서는 1초). 종료 전 알림·초과 경고 시점 계산용 */
+    private static final long USE_MINUTE_MS = USE_HOUR_MS / 60;
+
+    /** 체크인 때 고를 수 있는 최대 사용 시간(시간), 한 번에 연장할 수 있는 최대 시간(시간) */
+    public static final int MAX_CHECKIN_HOURS = 4;
+    public static final int MAX_EXTEND_HOURS = 2;
+
+    /** 종료 몇 분 전부터 연장할 수 있는지 (30분) */
+    public static final long EXTEND_WINDOW_MS = 30 * USE_MINUTE_MS;
+
+    /** 사용 시간이 끝나고 이만큼 지나도 퇴실·연장하지 않으면 자동 반납 + 위반 (30분) */
+    public static final long OVERTIME_LIMIT_MS = 30 * USE_MINUTE_MS;
+
+    /** 사용 시간 알림 시점 (종료 시각 기준): 10분 전 / 종료 / 10분 초과 / 20분 초과(최종 경고) */
+    public static final long[] TIME_ALERT_TIMES = {
+            -10 * USE_MINUTE_MS, 0, 10 * USE_MINUTE_MS, 20 * USE_MINUTE_MS};
+
     // ===== 패널티 (기획서 4-6) =====
     /** 이 횟수마다 이용 정지 */
     public static final int VIOLATIONS_PER_SUSPENSION = 3;

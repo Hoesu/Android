@@ -27,6 +27,8 @@ import com.libraryseat.app.data.SeatState;
  * - 외출(NFC 외출 태그): 회유형. 진동 없는 일반 알림. 태그 직후 / 1시간 30분 / 1시간 50분
  * - 무단 자리 비움(비콘 끊김): 경고형. 화면 위로 뜨는 알림 + 진동.
  *   판정 즉시 / 30분 / 1시간 / 1시간 30분 / 1시간 50분(최종 경고, 강한 진동)
+ * - 사용 시간 (v0.5, 기획서 4-10): 종료 10분 전 / 종료 / 10분 초과 / 20분 초과(최종 경고, 강한 진동).
+ *   30분 초과 시 자동 반납. 외출 중에는 사용 시간이 멈추므로 알리지 않는다.
  * - 자동 반납: 반납 사실과 현재 위반 횟수·정지 정보를 알린다.
  *
  * BeaconService가 주기적으로 onTick()을 호출한다. 같은 자리 비움(같은 시작 시각) 동안
@@ -39,6 +41,7 @@ public class Alerts {
     private static final String CHANNEL_WARNING = "warning";  // 무단 자리 비움·반납 알림 (팝업 + 진동)
 
     private static final int ALERT_NOTIFICATION_ID = 2;       // 새 알림이 이전 알림을 대체한다
+    private static final int TIME_NOTIFICATION_ID = 4;        // 사용 시간 알림 (자리 비움 알림과 따로)
 
     // 알림 문구는 res/values/character.xml의 alert_* 항목 (윤지현 담당)
     private static final int[] OUT_TEXTS = {
@@ -46,12 +49,18 @@ public class Alerts {
     private static final int[] AWAY_TEXTS = {
             R.string.alert_away_0, R.string.alert_away_1, R.string.alert_away_2,
             R.string.alert_away_3, R.string.alert_away_final};
+    private static final int[] TIME_TEXTS = {
+            R.string.alert_time_soon, R.string.alert_overtime_0, R.string.alert_overtime_1,
+            R.string.alert_overtime_final};
 
     private final Context ctx;
     /** 지금 진행 중인 자리 비움을 구분하는 값 (상태 + 시작 시각) */
     private String episodeKey = null;
     /** 이번 자리 비움에서 마지막으로 보낸 단계 (-1이면 아직 없음) */
     private int sentStage = -1;
+    /** 사용 시간 알림: 지금 기준인 종료 시각(연장·복귀로 바뀌면 처음부터)과 마지막으로 보낸 단계 */
+    private long timeEpisodeEnd = -1;
+    private int timeSentStage = -1;
 
     public Alerts(Context ctx) {
         this.ctx = ctx;
@@ -77,7 +86,11 @@ public class Alerts {
 
     /** 내 좌석 상태를 보고 보낼 알림이 있으면 보낸다 */
     public void onTick(String seatId, Seat seat, long now) {
-        SeatState state = SeatState.of(seat, now);
+        onTimeTick(seatId, seat, now);
+
+        // 시간 초과와 무단 자리 비움은 겹칠 수 있어서 SeatState.of() 대신 따로 판단한다
+        SeatState state = Seat.STATUS_OUT.equals(seat.status) ? SeatState.OUT
+                : SeatState.isAway(seat, now) ? SeatState.AWAY : SeatState.USING;
         if (state != SeatState.OUT && state != SeatState.AWAY) {
             // 자리에 돌아옴 → 다음 자리 비움을 위해 초기화
             episodeKey = null;
@@ -112,6 +125,35 @@ public class Alerts {
                 ctx.getString(out ? R.string.alert_title_out : R.string.alert_title_away),
                 text);
         if (isFinal) strongVibrate();
+    }
+
+    /** 사용 시간 알림 (기획서 4-10) */
+    private void onTimeTick(String seatId, Seat seat, long now) {
+        // 외출 중에는 사용 시간이 멈춰 있고, 시간 제한이 없는 좌석(v0.4 이전 데이터)은 해당 없음
+        if (!Seat.STATUS_USING.equals(seat.status) || !SeatState.hasTimeLimit(seat)) return;
+        if (seat.endAt != timeEpisodeEnd) {
+            // 연장하거나 외출에서 돌아와 종료 시각이 바뀜 → 이전 알림을 지우고 처음부터
+            if (timeSentStage >= 0) NotificationManagerCompat.from(ctx).cancel(TIME_NOTIFICATION_ID);
+            timeEpisodeEnd = seat.endAt;
+            timeSentStage = -1;
+        }
+
+        long sinceEnd = now - seat.endAt;
+        long[] times = AppConfig.TIME_ALERT_TIMES;
+        int reached = -1;
+        for (int i = 0; i < times.length; i++) {
+            if (sinceEnd >= times[i]) reached = i;
+        }
+        if (reached <= timeSentStage) return;
+        timeSentStage = reached;
+
+        String text = ctx.getString(TIME_TEXTS[reached], seatId, TimeFormat.clock(seat.endAt),
+                TimeFormat.elapsed(ctx, Math.max(0, sinceEnd)),
+                TimeFormat.elapsed(ctx, Math.max(0, AppConfig.OVERTIME_LIMIT_MS - sinceEnd)));
+        boolean soon = reached == 0;
+        show(ctx, soon ? CHANNEL_GENTLE : CHANNEL_WARNING, TIME_NOTIFICATION_ID,
+                ctx.getString(soon ? R.string.alert_title_time_soon : R.string.alert_title_overtime), text);
+        if (reached == times.length - 1) strongVibrate();
     }
 
     /** 자동 반납되었을 때 */

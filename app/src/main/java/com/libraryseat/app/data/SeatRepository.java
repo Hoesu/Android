@@ -10,7 +10,7 @@ import com.google.firebase.database.Transaction;
 import com.libraryseat.app.AppConfig;
 
 /**
- * 좌석 상태를 바꾸는 작업(체크인 / 외출 / 복귀 / 퇴실 / 자동 반납)을 모아둔 클래스.
+ * 좌석 상태를 바꾸는 작업(체크인 / 외출 / 복귀 / 연장 / 퇴실 / 자동 반납)을 모아둔 클래스.
  *
  * 모든 작업은 Firebase 트랜잭션(runTransaction)으로 처리한다.
  * 트랜잭션은 "현재 값을 읽고 → 조건을 확인하고 → 새 값을 쓰는" 과정을 한 번에 처리해서,
@@ -27,8 +27,8 @@ public final class SeatRepository {
     private SeatRepository() {
     }
 
-    /** 빈 좌석에 체크인. 이미 누가 쓰고 있으면 실패 */
-    public static void checkIn(String seatId, String studentId, Callback cb) {
+    /** 빈 좌석에 체크인. 사용 시간(hours)을 정한다. 이미 누가 쓰고 있으면 실패 */
+    public static void checkIn(String seatId, String studentId, int hours, Callback cb) {
         final long now = FirebaseRefs.serverNow();
         run(seatId, cb, current -> {
             if (current != null && !Seat.STATUS_EMPTY.equals(current.status)) {
@@ -38,30 +38,52 @@ public final class SeatRepository {
             seat.status = Seat.STATUS_USING;
             seat.userId = studentId;
             seat.checkInAt = now;
+            seat.endAt = now + hours * AppConfig.USE_HOUR_MS;
             seat.lastSeen = now;
             seat.outAt = 0;
             return seat;
         }, result -> isMine(result, studentId) && Seat.STATUS_USING.equals(result.status));
     }
 
-    /** 외출 처리. 내 좌석이고 사용 중일 때만 */
+    /** 외출 처리. 내 좌석이고 사용 중일 때만 (시간 초과 중에는 외출 불가: 퇴실이나 연장만) */
     public static void goOut(String seatId, String studentId, Callback cb) {
         final long now = FirebaseRefs.serverNow();
         run(seatId, cb, current -> {
             if (!isMine(current, studentId) || !Seat.STATUS_USING.equals(current.status)) return null;
+            if (SeatState.isOvertime(current, now)) return null;
             current.status = Seat.STATUS_OUT;
             current.outAt = now;
             return current;
         }, result -> isMine(result, studentId) && Seat.STATUS_OUT.equals(result.status));
     }
 
-    /** 외출에서 복귀. 자기 좌석 NFC를 태그했다는 것 자체가 자리에 돌아왔다는 증거 */
+    /**
+     * 외출에서 복귀. 자기 좌석 NFC를 태그했다는 것 자체가 자리에 돌아왔다는 증거.
+     * 외출 중에는 사용 시간이 멈추므로, 외출한 시간만큼 종료 시각을 뒤로 민다 (기획서 4-10).
+     */
     public static void comeBack(String seatId, String studentId, Callback cb) {
         final long now = FirebaseRefs.serverNow();
         run(seatId, cb, current -> {
             if (!isMine(current, studentId)) return null;
+            if (Seat.STATUS_OUT.equals(current.status) && current.endAt > 0 && current.outAt > 0) {
+                current.endAt += Math.max(0, now - current.outAt);
+            }
             current.status = Seat.STATUS_USING;
             current.outAt = 0;
+            current.lastSeen = now;
+            return current;
+        }, result -> isMine(result, studentId) && Seat.STATUS_USING.equals(result.status));
+    }
+
+    /**
+     * 사용 시간 연장 (기획서 4-10). 종료 30분 전부터(시간 초과 중 포함) 가능하고, 횟수 제한은 없다.
+     * 연장 시간은 원래 종료 시각에 더한다. 자기 좌석에서 태그했으므로 자리에 있는 것으로 본다(lastSeen 갱신).
+     */
+    public static void extend(String seatId, String studentId, int hours, Callback cb) {
+        final long now = FirebaseRefs.serverNow();
+        run(seatId, cb, current -> {
+            if (!isMine(current, studentId) || !SeatState.canExtend(current, now)) return null;
+            current.endAt += hours * AppConfig.USE_HOUR_MS;
             current.lastSeen = now;
             return current;
         }, result -> isMine(result, studentId) && Seat.STATUS_USING.equals(result.status));
@@ -77,11 +99,20 @@ public final class SeatRepository {
 
     // ===== 자동 반납 (기획서 4-5, 6-3) =====
 
-    /** 자리 비움(외출·무단)이 반납 기준 시간을 넘었는지 */
+    /**
+     * 반납 대상인지. 아래 중 하나라도 해당하면 반납한다 (먼저 도달한 쪽, 한 번의 이용에 위반은 1회).
+     * - 외출 2시간 초과
+     * - 무단 자리 비움 2시간 초과
+     * - 사용 시간 30분 초과 (v0.5)
+     */
     public static boolean isExpired(@Nullable Seat seat, long now) {
-        SeatState state = SeatState.of(seat, now);
-        if (state != SeatState.OUT && state != SeatState.AWAY) return false;
-        return now - SeatState.awaySince(seat) > AppConfig.RETURN_LIMIT_MS;
+        if (seat == null) return false;
+        if (Seat.STATUS_OUT.equals(seat.status)) {
+            return now - seat.outAt > AppConfig.RETURN_LIMIT_MS;
+        }
+        if (!Seat.STATUS_USING.equals(seat.status)) return false;
+        if (now - seat.lastSeen > AppConfig.RETURN_LIMIT_MS) return true;
+        return SeatState.isOvertime(seat, now) && now - seat.endAt > AppConfig.OVERTIME_LIMIT_MS;
     }
 
     /**

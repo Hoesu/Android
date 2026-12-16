@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card"
     android:layout_width="match_parent"
-    android:layout_height="140dp"
+    android:layout_height="150dp"
     android:layout_margin="8dp"
     app:cardCornerRadius="16dp"
     app:strokeWidth="0dp">
@@ -35,11 +35,24 @@
             android:textColor="@color/seat_text"
             tools:text="12분째 자리 비움" />
 
+        <!-- 사용 시간 (v0.5): ~ 15:30까지 -->
+        <TextView
+            android:id="@+id/tvEnd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/seat_text"
+            android:visibility="gone"
+            tools:text="~ 15:30까지"
+            tools:visibility="visible" />
+
         <TextView
             android:id="@+id/tvMine"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:text="@string/seat_mine"
             android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textColor="@color/seat_text"

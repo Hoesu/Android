@@ -2,6 +2,9 @@ package com.libraryseat.app;
 
 import android.content.Context;
 
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+
 /** 경과 시간을 "N분", "N시간 M분" 형태의 문자열로 바꾼다. 시연 모드에서는 초 단위로 보여준다. */
 public final class TimeFormat {
 
@@ -20,6 +23,19 @@ public final class TimeFormat {
             return ctx.getString(R.string.time_hours_minutes, hours, minutes);
         }
         return ctx.getString(R.string.time_minutes, minutes);
+    }
+
+    /** 시각 표시 (예: 15:30). 시연 모드에서는 초까지 (15:30:12) */
+    public static String clock(long timeMs) {
+        return new SimpleDateFormat(AppConfig.DEMO_MODE ? "HH:mm:ss" : "HH:mm", Locale.KOREA).format(timeMs);
+    }
+
+    /** 사용 시간 선택지 문구 (예: 2시간). 시연 모드에서는 실제 길이도 함께 (2시간 (시연 2분)) */
+    public static String hoursOption(Context ctx, int hours) {
+        String label = ctx.getString(R.string.hours_option_format, hours);
+        if (!AppConfig.DEMO_MODE) return label;
+        return ctx.getString(R.string.hours_option_demo_format, label,
+                elapsed(ctx, hours * AppConfig.USE_HOUR_MS));
     }
 
     /** 남은 기간 표시 (이용 정지). 하루 이상이면 "N일", 그보다 짧으면 시간/분(시연 모드는 초) */
