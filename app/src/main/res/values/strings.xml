@@ -194,6 +194,14 @@
     <string name="ranking_title">엉덩이 랭킹</string>
     <string name="ranking_me_format">%1$s (나)</string>
     <string name="ranking_empty">아직 이 달의 기록이 없어요</string>
+    <!-- 랭킹 인트로 -->
+    <string name="ranking_intro_loading">순위 집계 중…</string>
+    <string name="ranking_intro_skip">화면을 누르면 바로 넘어가요</string>
+    <string name="ranking_intro_first">🥇 이번 달 1위!</string>
+    <string name="ranking_intro_second">🥈 이번 달 2위!</string>
+    <string name="ranking_intro_third">🥉 이번 달 3위!</string>
+    <string name="ranking_intro_rank_format">이번 달 %1$d위</string>
+    <string name="ranking_intro_none">아직 기록이 없어요</string>
     <string name="ranking_prev_month">이전 달</string>
     <string name="ranking_next_month">다음 달</string>
 

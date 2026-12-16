@@ -29,9 +29,6 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
-            <include
-                android:id="@+id/character"
-                layout="@layout/view_character" />
 
             <include
                 android:id="@+id/statusCard"

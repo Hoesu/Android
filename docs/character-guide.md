@@ -48,7 +48,7 @@
 | 상황 이름 | 언제 | 대사 빈칸 |
 |---|---|---|
 | `home_no_seat` / `home_using` / `home_out` / `home_away` / `home_overtime` / `home_suspended` | 홈 화면 인사말 (큰 글씨) · 좌석 없음 / 사용 중 / 외출 / 무단 자리 비움 / 시간 초과 / 정지 중 | `%1$s` 닉네임 |
-| `idle_no_seat` | 좌석 현황·내 프로필 · 좌석 없음 | |
+| `idle_no_seat` | (현재 화면에서 안 씀, 미리보기만) 좌석 없음 | |
 | `idle_using` | 좌석 현황 · 사용 중 | |
 | `idle_out` | 좌석 현황 · 외출 중 | `%1$s` 반납까지 남은 시간 |
 | `idle_away` | 좌석 현황 · 무단 자리 비움 | `%1$s` 반납까지 남은 시간 |
@@ -95,7 +95,8 @@
   - 지금 17개 합계 약 17MB(432×432, 48프레임). 새로 넣을 때도 비슷한 크기로 맞출 것.
 - `character_angel` 등 `drawable/`의 `.xml` 임시 그림 4개는 지금 쓰이지 않는다 (모드 기본 그림이 `chi_*`로 바뀜).
 - 투명 배경 정사각형을 추천한다. 크기는 화면마다 다르다.
-  - 작게(72dp, `view_character.xml`): 좌석 현황, 내 프로필, 랭킹, 회원가입
+  - 작게(72dp, `view_character.xml`): 닉네임 설정 (좌석 현황·내 프로필·랭킹 위쪽 캐릭터는 v0.7에서 뺌)
+  - 랭킹 인트로(`activity_ranking.xml`의 `ivIntro`, 320dp): 들어갈 때 한 번, `rank_top` / `rank_normal` / `rank_none` 대사와 금·은·동 / 박수 / 기본 애니메이션
   - 크게(높이 220dp, `values/dimens.xml`의 `character_large`): 홈, NFC 태그 결과 (`view_character_large.xml`)
   - 큰 화면에서도 깨지지 않도록 512px 이상으로 만들 것
 

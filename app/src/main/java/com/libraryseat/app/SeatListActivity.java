@@ -12,10 +12,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.libraryseat.app.character.CharacterMood;
-import com.libraryseat.app.character.Mascot;
-import com.libraryseat.app.character.MyScene;
-import com.libraryseat.app.character.SceneLine;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.databinding.ActivitySeatListBinding;
@@ -28,7 +24,7 @@ import java.util.Map;
  * - 30석 열람실 배치도(SeatMapView)에 실제 좌석 4개의 상태를 색으로 보여준다. 나머지 26석은 그림(미운영).
  * - 좌석을 누르면 아래 카드에 자세한 상태("N분째 자리 비움", 종료 시각)를 보여준다. 처음에는 내 좌석, 없으면 A-01.
  * - 경과 시간은 일정 주기마다 다시 계산한다.
- * - 위쪽에 캐릭터와 대사만 보여준다. 내 정보(위반, 최근 기록)는 내 프로필 화면에서 본다.
+ * - 좌석 배치도만 보여준다. 캐릭터는 홈, 내 정보(위반, 최근 기록)는 내 프로필 화면에서 본다.
  * - 내 상태 구독, 자동 반납, 비콘 권한·서비스는 부모 StatusActivity / MyStatus가 맡는다.
  */
 public class SeatListActivity extends StatusActivity {
@@ -37,8 +33,6 @@ public class SeatListActivity extends StatusActivity {
     /** 아래 카드에 보여줄 좌석 (사용자가 누르기 전에는 null = 내 좌석 또는 A-01) */
     @Nullable
     private String selectedSeatId;
-    /** 같은 상황이 이어지는 동안 캐릭터 대사를 유지한다 */
-    private final SceneLine sceneLine = new SceneLine();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,11 +76,6 @@ public class SeatListActivity extends StatusActivity {
             binding.seatMap.setSelectedSeat(shown);
             SeatCard.bind(binding.seatDetail, shown, seats.get(shown), now, status.studentId);
         }
-
-        // 캐릭터: 내 상황(정지 / 좌석 상태)과 모드에 맞는 그림·대사 (기획서 4-7)
-        CharacterMood mood = status.mood(now);
-        MyScene my = MyScene.of(this, status, now);
-        Mascot.showLine(binding.character, mood, my.idle, sceneLine.line(this, mood, my.idle, my.timeArg), my.elapsedMs);
     }
 
     /** 홈으로 돌아간다 (알림에서 바로 들어와서 뒤에 홈이 없을 때도) */

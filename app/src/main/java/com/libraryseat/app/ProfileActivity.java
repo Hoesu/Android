@@ -22,10 +22,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
-import com.libraryseat.app.character.CharacterMood;
-import com.libraryseat.app.character.Mascot;
-import com.libraryseat.app.character.MyScene;
-import com.libraryseat.app.character.SceneLine;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.MonthKey;
 import com.libraryseat.app.data.PhotoRepository;
@@ -34,14 +30,13 @@ import com.libraryseat.app.databinding.ActivityProfileBinding;
 
 /**
  * 내 프로필 화면 (윤지현 시안).
- * - 캐릭터 + 내 상태 카드 (최근 5회 이용 결과 포함). 동그라미를 누르면 프로필 사진 고르기 / 지우기
+ * - 내 상태 카드 (최근 5회 이용 결과 포함). 동그라미를 누르면 프로필 사진 고르기 / 지우기
  * - 내 정보: 학번 / 내 좌석 / 이용 상태 / 이번 달 랭킹 순위와 착석 시간 (누르면 랭킹 화면)
  * - 로그아웃
  */
 public class ProfileActivity extends StatusActivity {
 
     private ActivityProfileBinding binding;
-    private final SceneLine sceneLine = new SceneLine();
 
     /** 갤러리에서 사진 고르기 (Android Photo Picker: 권한 없이 사진 한 장을 고른다) */
     private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
@@ -148,10 +143,6 @@ public class ProfileActivity extends StatusActivity {
     protected void render() {
         if (binding == null) return;
         long now = FirebaseRefs.serverNow();
-
-        CharacterMood mood = status.mood(now);
-        MyScene my = MyScene.of(this, status, now);
-        Mascot.showLine(binding.character, mood, my.idle, sceneLine.line(this, mood, my.idle, my.timeArg), my.elapsedMs);
 
         StatusCard.bind(binding.statusCard, status);
 
