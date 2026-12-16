@@ -56,6 +56,16 @@
     <string name="profile_state_away">자리 비움</string>
     <string name="profile_state_overtime">시간 초과</string>
     <string name="profile_section_info">내 정보</string>
+
+    <!-- 프로필 사진 -->
+    <string name="photo_title">프로필 사진</string>
+    <string name="photo_hint">동그라미를 누르면 프로필 사진을 바꿀 수 있어요. 사진은 랭킹에서 다른 사람에게도 보여요.</string>
+    <string name="photo_pick">사진 고르기</string>
+    <string name="photo_delete">사진 지우기</string>
+    <string name="photo_saving">사진을 저장하는 중…</string>
+    <string name="photo_saved">프로필 사진을 바꿨어요</string>
+    <string name="photo_deleted">프로필 사진을 지웠어요</string>
+    <string name="photo_failed">사진을 저장하지 못했어요. 다시 시도해 주세요</string>
     <string name="profile_month_none">이번 달 기록 없음</string>
 
     <!-- 상태 카드 (v0.5) -->

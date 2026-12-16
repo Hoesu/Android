@@ -22,7 +22,8 @@ import java.util.Set;
  * '나'의 현재 상태를 실시간으로 모아 두는 클래스.
  * 홈·좌석 현황·프로필 화면이 같은 정보를 쓰므로 한곳에서 구독한다.
  *
- * 구독하는 것: seats(내 좌석 + 전체 좌석), users/{학번}(닉네임·위반·정지·이번 달 착석), 최근 5회 이용 기록
+ * 구독하는 것: seats(내 좌석 + 전체 좌석), users/{학번}(닉네임·위반·정지·이번 달 착석), 최근 5회 이용 기록,
+ *             photos/{학번}(프로필 사진)
  * 함께 하는 일:
  * - 좌석 데이터가 바뀌거나 refresh()가 불릴 때, 반납 기준을 넘긴 좌석을 반납한다 (기획서 6-3)
  * - 정지 상태가 바뀌면 정지 중 아침 알림을 예약/취소한다 (기획서 4-7)
@@ -44,6 +45,9 @@ public class MyStatus {
     public long suspendedUntil = 0;
     /** 이번 달 누적 착석 시간(초) */
     public long monthSeconds = 0;
+    /** 프로필 사진 (Base64 JPEG, 없으면 null) */
+    @Nullable
+    public String photo;
     /** 최근 이용 결과 (오래된 것 → 최근 것) */
     public List<String> recent = new ArrayList<>();
     /** 내 좌석 (없으면 null) */
@@ -60,6 +64,7 @@ public class MyStatus {
     private ValueEventListener seatsListener;
     private ValueEventListener userListener;
     private ValueEventListener recentListener;
+    private ValueEventListener photoListener;
     private Query recentQuery;
     /** 지금 반납 처리 중인 좌석 (같은 좌석을 중복으로 처리하지 않도록) */
     private final Set<String> releasing = new HashSet<>();
@@ -159,12 +164,26 @@ public class MyStatus {
             }
         };
         recentQuery.addValueEventListener(recentListener);
+
+        photoListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                photo = snapshot.getValue(String.class);
+                listener.onMyStatusChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        };
+        FirebaseRefs.photos().child(studentId).addValueEventListener(photoListener);
     }
 
     public void stop() {
         if (seatsListener != null) FirebaseRefs.seats().removeEventListener(seatsListener);
         if (userListener != null) FirebaseRefs.users().child(studentId).removeEventListener(userListener);
         if (recentListener != null) recentQuery.removeEventListener(recentListener);
+        if (photoListener != null) FirebaseRefs.photos().child(studentId).removeEventListener(photoListener);
     }
 
     // ===== 자동 반납 =====

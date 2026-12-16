@@ -4,6 +4,7 @@
     받침 높이와 색은 RankingAdapter가 순위별로 정한다 (1위가 가장 높다).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
@@ -20,18 +21,34 @@
         android:textSize="26sp"
         tools:text="🥇" />
 
-    <TextView
-        android:id="@+id/tvAvatar"
+    <FrameLayout
+        android:id="@+id/avatarBox"
         android:layout_width="52dp"
         android:layout_height="52dp"
-        android:layout_marginTop="2dp"
-        android:background="@drawable/bg_avatar"
-        android:gravity="center"
-        android:importantForAccessibility="no"
-        android:textColor="@android:color/white"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        tools:text="도" />
+        android:layout_marginTop="2dp">
+
+        <TextView
+            android:id="@+id/tvAvatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_avatar"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:textColor="@android:color/white"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            tools:text="도" />
+
+        <!-- 프로필 사진 (있을 때만 첫 글자 위에 겹쳐 보인다) -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvName"

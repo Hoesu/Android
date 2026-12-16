@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 랭킹 4위 이하 한 줄: 순위 동그라미 / 이름 + 1위 대비 막대 / 착석 시간. 내 줄은 노란색 -->
+<!-- 랭킹 4위 이하 한 줄: 순위 / 프로필 동그라미 / 이름 + 1위 대비 막대 / 착석 시간. 내 줄은 노란색 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -31,6 +31,35 @@
             android:textSize="15sp"
             android:textStyle="bold"
             tools:text="4" />
+
+        <!-- 동그라미 프로필: 사진이 있으면 사진, 없으면 첫 글자 -->
+        <FrameLayout
+            android:id="@+id/avatarBox"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="10dp">
+
+            <TextView
+                android:id="@+id/tvAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="딴" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"

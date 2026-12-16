@@ -18,8 +18,9 @@ import com.libraryseat.app.databinding.ItemRankingPodiumBinding;
 import com.libraryseat.app.databinding.ViewPodiumPlaceBinding;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 
 /**
  * 엉덩이 랭킹 목록 어댑터 (수업 5.3 RecyclerView.Adapter&lt;ViewHolder&gt; 패턴).
@@ -54,6 +55,8 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private static final int PODIUM_SIZE = 3;
 
     private final List<Entry> entries = new ArrayList<>();
+    /** 학번 → 프로필 사진 (Base64). 없으면 첫 글자 */
+    private Map<String, String> photos = new HashMap<>();
     private final String myStudentId;
 
     public RankingAdapter(String myStudentId) {
@@ -65,6 +68,13 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     public void setEntries(List<Entry> sorted) {
         entries.clear();
         entries.addAll(sorted);
+        notifyDataSetChanged();
+    }
+
+    /** 프로필 사진이 바뀌면 다시 그린다 */
+    @SuppressLint("NotifyDataSetChanged")
+    public void setPhotos(Map<String, String> photos) {
+        this.photos = photos;
         notifyDataSetChanged();
     }
 
@@ -144,8 +154,7 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             p.getRoot().setVisibility(View.VISIBLE);
 
             p.tvMedal.setText(medal);
-            String name = e.displayName();
-            p.tvAvatar.setText(name.isEmpty() ? "" : name.substring(0, 1).toUpperCase(Locale.ROOT));
+            Avatar.bind(p.tvAvatar, p.ivPhoto, e.displayName(), photos.get(e.studentId));
             p.tvAvatar.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, medalColor)));
             p.tvName.setText(nameOf(ctx, e));
             p.tvName.setTextColor(ContextCompat.getColor(ctx, isMine(e) ? R.color.brand : R.color.text_main));
@@ -176,6 +185,7 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             boolean mine = isMine(e);
 
             b.tvRank.setText(String.valueOf(rank));
+            Avatar.bind(b.tvAvatar, b.ivPhoto, e.displayName(), photos.get(e.studentId));
             b.tvName.setText(nameOf(ctx, e));
             b.tvName.setTypeface(null, mine ? Typeface.BOLD : Typeface.NORMAL);
             b.tvTime.setText(TimeFormat.duration(ctx, e.seconds * 1000));

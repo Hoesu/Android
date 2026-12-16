@@ -23,7 +23,9 @@ import com.libraryseat.app.data.MonthKey;
 import com.libraryseat.app.databinding.ActivityRankingBinding;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 엉덩이 랭킹 화면 (기획서 4-8).
@@ -46,6 +48,8 @@ public class RankingActivity extends AppCompatActivity {
     private String shownMonth;     // 화면에 보여주는 달
     private DataSnapshot lastUsers;
     private ValueEventListener usersListener;
+    /** 프로필 사진 전체 구독 (학번 → 사진) */
+    private ValueEventListener photosListener;
     /** 내 캐릭터 모드 (기획서 4-7) */
     private CharacterMood mood = CharacterMood.ANGEL;
 
@@ -94,6 +98,7 @@ public class RankingActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (usersListener != null) FirebaseRefs.users().removeEventListener(usersListener);
+        if (photosListener != null) FirebaseRefs.photos().removeEventListener(photosListener);
     }
 
     /** users 노드 전체를 실시간 구독: 누군가의 착석 시간이 늘면 순위가 바로 갱신된다 */
@@ -112,6 +117,23 @@ public class RankingActivity extends AppCompatActivity {
             }
         };
         FirebaseRefs.users().addValueEventListener(usersListener);
+
+        photosListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                Map<String, String> photos = new HashMap<>();
+                for (DataSnapshot p : snapshot.getChildren()) {
+                    String data = p.getValue(String.class);
+                    if (data != null) photos.put(p.getKey(), data);
+                }
+                adapter.setPhotos(photos);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        };
+        FirebaseRefs.photos().addValueEventListener(photosListener);
     }
 
     private void changeMonth(int delta) {

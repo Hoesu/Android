@@ -2,9 +2,18 @@ package com.libraryseat.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.net.Uri;
 import android.view.View;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -19,12 +28,13 @@ import com.libraryseat.app.character.MyScene;
 import com.libraryseat.app.character.SceneLine;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.MonthKey;
+import com.libraryseat.app.data.PhotoRepository;
 import com.libraryseat.app.data.SeatState;
 import com.libraryseat.app.databinding.ActivityProfileBinding;
 
 /**
  * 내 프로필 화면 (윤지현 시안).
- * - 캐릭터 + 내 상태 카드 (최근 5회 이용 결과 포함)
+ * - 캐릭터 + 내 상태 카드 (최근 5회 이용 결과 포함). 동그라미를 누르면 프로필 사진 고르기 / 지우기
  * - 내 정보: 학번 / 내 좌석 / 이용 상태 / 이번 달 랭킹 순위와 착석 시간 (누르면 랭킹 화면)
  * - 로그아웃
  */
@@ -32,6 +42,10 @@ public class ProfileActivity extends StatusActivity {
 
     private ActivityProfileBinding binding;
     private final SceneLine sceneLine = new SceneLine();
+
+    /** 갤러리에서 사진 고르기 (Android Photo Picker: 권한 없이 사진 한 장을 고른다) */
+    private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), this::onPhotoPicked);
 
     /** 전체 사용자 (이번 달 순위 계산용) */
     private ValueEventListener usersListener;
@@ -61,8 +75,46 @@ public class ProfileActivity extends StatusActivity {
         binding.rowMonth.ivArrow.setVisibility(View.VISIBLE);
         binding.rowMonth.getRoot().setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
 
+        // 상태 카드의 동그라미를 누르면 프로필 사진 고르기 / 지우기
+        binding.statusCard.avatarBox.setOnClickListener(v -> askPhotoAction());
+
         startStatus(null, false);
         listenUsers();
+    }
+
+    // ===== 프로필 사진 =====
+
+    private void askPhotoAction() {
+        boolean hasPhoto = status.photo != null;
+        String[] items = hasPhoto
+                ? new String[]{getString(R.string.photo_pick), getString(R.string.photo_delete)}
+                : new String[]{getString(R.string.photo_pick)};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.photo_title)
+                .setItems(items, (d, which) -> {
+                    if (which == 0) {
+                        photoPicker.launch(new PickVisualMediaRequest.Builder()
+                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build());
+                    } else {
+                        PhotoRepository.delete(status.studentId, ok -> toast(ok
+                                ? R.string.photo_deleted : R.string.photo_failed));
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** 고른 사진을 줄여서 저장한다 (고르지 않고 닫으면 uri가 null) */
+    private void onPhotoPicked(@Nullable Uri uri) {
+        if (uri == null) return;
+        toast(R.string.photo_saving);
+        PhotoRepository.save(getContentResolver(), uri, status.studentId,
+                ok -> toast(ok ? R.string.photo_saved : R.string.photo_failed));
+    }
+
+    private void toast(@StringRes int msg) {
+        if (!isFinishing() && !isDestroyed()) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
     }
 
     /** 전체 사용자: 이번 달 내 순위 = 나보다 많이 앉은 사람 수 + 1 */
