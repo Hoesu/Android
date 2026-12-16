@@ -6,4 +6,18 @@
     </style>
 
     <style name="Theme.Project" parent="Base.Theme.Project" />
+
+    <!-- 홈 화면의 화면 이동 버튼 (윤지현 시안: 연한 초록, 둥근 모서리, 왼쪽 정렬) -->
+    <style name="HomeNavButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginVertical">4dp</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="icon">@drawable/ic_arrow_forward</item>
+        <item name="iconGravity">end</item>
+    </style>
 </resources>

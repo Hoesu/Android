@@ -31,6 +31,40 @@
 
     <!-- 좌석 현황 -->
     <string name="seat_list_title">열람실 좌석 현황</string>
+
+    <!-- 홈 화면 (인사말은 캐릭터 대사: character.xml의 char_home_*) -->
+    <string name="home_seats">좌석 현황</string>
+    <string name="home_profile">내 프로필</string>
+    <string name="home_sub_no_seat">빈 좌석의 NFC 스티커를 태그하면 이용을 시작해요</string>
+    <string name="home_sub_using">%1$s · %2$s까지 이용 중</string>
+    <string name="home_sub_using_nolimit">%1$s · 이용 중</string>
+    <string name="home_sub_out">%1$s · 외출 중 (사용 시간 %2$s 남음, 멈춤)</string>
+    <string name="home_sub_away">%1$s · %2$s째 자리 비움</string>
+    <string name="home_sub_overtime">%1$s · %2$s째 시간 초과</string>
+    <string name="home_sub_suspended">이용 정지 중 · 남은 기간 %1$s</string>
+
+    <!-- 내 프로필 화면 -->
+    <string name="my_profile_title">내 프로필</string>
+    <string name="profile_student_id">학번</string>
+    <string name="profile_my_seat">내 좌석</string>
+    <string name="profile_my_state">이용 상태</string>
+    <string name="profile_month">이번 달 착석</string>
+    <string name="profile_no_seat">없음</string>
+    <string name="profile_state_none">이용 안 함</string>
+    <string name="profile_state_out">외출 중</string>
+    <string name="profile_state_away">자리 비움</string>
+    <string name="profile_state_overtime">시간 초과</string>
+    <string name="btn_history">이용 기록 보기</string>
+
+    <!-- 이용 기록 화면 -->
+    <string name="history_title">이용 기록</string>
+    <string name="history_heading">최근 이용 내역</string>
+    <string name="history_legend">최근 5회의 결과가 캐릭터의 태도를 정해요</string>
+    <string name="history_empty">첫 이용을 마치면 여기에 기록돼요</string>
+    <string name="history_time_format">%1$s – %2$s</string>
+    <string name="history_result_checkout">정상 퇴실</string>
+    <string name="history_result_away">자리 비움 반납</string>
+    <string name="history_result_overtime">시간 초과 반납</string>
     <!-- 상태 카드 (v0.5) -->
     <string name="status_name_format">%1$s (%2$s)</string>
     <string name="status_violations_format">누적 위반 %1$d회</string>

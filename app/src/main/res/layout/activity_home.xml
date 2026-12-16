@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    홈 화면 (윤지현 시안): 큰 인사말(캐릭터 대사) + 지금 상태 한 줄 + 화면 이동 버튼 + 아래쪽 큰 캐릭터 그림
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    tools:context=".HomeActivity">
+
+    <!-- 비콘 감지 문제 경고 (권한 / 블루투스 / 위치). 누르면 설정으로 이동 -->
+    <TextView
+    android:id="@+id/tvWarning"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@color/warning_bg"
+    android:padding="12dp"
+    android:textColor="@color/seat_text"
+    android:visibility="gone"
+    tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
+    tools:visibility="visible" />
+
+    <!-- 캐릭터의 인사말 (상황·모드별 대사: char_home_*) -->
+    <TextView
+        android:id="@+id/tvHeadline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceHeadlineMedium"
+        android:textStyle="bold"
+        tools:text="반가워요, 열공러!" />
+
+    <!-- 지금 상태 한 줄 -->
+    <TextView
+        android:id="@+id/tvSubline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        tools:text="A-02 · 15:30까지 이용 중" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSeats"
+        style="@style/HomeNavButton"
+        android:text="@string/home_seats" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRanking"
+        style="@style/HomeNavButton"
+        android:text="@string/ranking_title" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnProfile"
+        style="@style/HomeNavButton"
+        android:text="@string/home_profile" />
+
+    <!-- 남는 공간을 채워서 캐릭터를 아래쪽에 붙인다 -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- 큰 캐릭터 그림 (상황·모드별: character_home_* → character_{모드}) -->
+    <ImageView
+        android:id="@+id/ivCharacter"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/character_large"
+        android:contentDescription="@string/character_desc"
+        android:scaleType="fitCenter"
+        tools:src="@drawable/character_angel" />
+
+</LinearLayout>

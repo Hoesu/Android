@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    큰 캐릭터 영역: 위에 말풍선, 아래에 큰 그림 (NFC 태그 결과 화면처럼 캐릭터가 주인공인 화면용).
+    작은 영역(view_character.xml, 72dp)과 id가 같아서 Mascot이 똑같이 채운다.
+    TODO(지현): 크기·배치·말풍선 모양을 자유롭게 바꿔도 된다. 단 id(ivCharacter, tvLine)는 유지할 것.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <TextView
+        android:id="@+id/tvLine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_speech_bubble"
+        android:gravity="center"
+        android:padding="14dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="@color/seat_text"
+        tools:text="자리 접수 완료! 오늘도 화이팅" />
+
+    <ImageView
+        android:id="@+id/ivCharacter"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/character_large"
+        android:layout_marginTop="8dp"
+        android:contentDescription="@string/character_desc"
+        android:scaleType="fitCenter"
+        tools:src="@drawable/character_angel" />
+</LinearLayout>

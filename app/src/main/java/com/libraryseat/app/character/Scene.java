@@ -13,7 +13,15 @@ package com.libraryseat.app.character;
  * label과 sampleArgs는 '캐릭터 미리보기' 화면에서 쓴다. (sampleArgs = 대사 빈칸 %1$s, %2$s에 넣어 볼 예시 값)
  */
 public enum Scene {
-    // ===== 좌석 현황 화면 =====
+    // ===== 홈 화면 (큰 인사말. %1$s=닉네임) =====
+    HOME_NO_SEAT("home_no_seat", "홈 · 좌석 없음", "열공러"),
+    HOME_USING("home_using", "홈 · 사용 중", "열공러"),
+    HOME_OUT("home_out", "홈 · 외출 중", "열공러"),
+    HOME_AWAY("home_away", "홈 · 무단 자리 비움", "열공러"),
+    HOME_OVERTIME("home_overtime", "홈 · 사용 시간 초과", "열공러"),
+    HOME_SUSPENDED("home_suspended", "홈 · 이용 정지 중", "열공러"),
+
+    // ===== 좌석 현황·프로필 화면 (말풍선) =====
     IDLE_NO_SEAT("idle_no_seat", "좌석 현황 · 좌석 없음"),
     IDLE_USING("idle_using", "좌석 현황 · 사용 중"),
     IDLE_OUT("idle_out", "좌석 현황 · 외출 중", "1시간 30분"),

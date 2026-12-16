@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 이용 기록: 정상 퇴실 표시 배경 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/seat_empty" />
+    <corners android:radius="999dp" />
+</shape>

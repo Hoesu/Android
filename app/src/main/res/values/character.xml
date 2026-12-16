@@ -15,7 +15,55 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- ===== 좌석 현황 화면 (앱을 열었을 때) ===== -->
+    <!-- ===== 홈 화면 인사말 (큰 글씨. %1$s = 닉네임) ===== -->
+    <!-- 그림: character_home_{상황}(_{모드}) 파일을 넣으면 그 그림, 없으면 모드 기본 그림 -->
+
+    <!-- 좌석 없음: 천사 / 의심 / 잔소리 / 악마 -->
+    <string-array name="char_home_no_seat">
+        <item>반가워요, %1$s!</item>
+        <item>%1$s, 오늘도 같이 집중해 봐요</item>
+    </string-array>
+    <string-array name="char_home_no_seat_suspicious">
+        <item>오늘은 믿어도 되지?</item>
+    </string-array>
+    <string-array name="char_home_no_seat_nagging">
+        <item>또 짐만 두고 가려고?</item>
+    </string-array>
+    <string-array name="char_home_no_seat_devil">
+        <item>양심도 두고 갔냐?</item>
+    </string-array>
+
+    <!-- 사용 중 -->
+    <string-array name="char_home_using">
+        <item>%1$s, 집중 모드 ON!</item>
+        <item>오늘도 엉덩이 무겁게!</item>
+    </string-array>
+    <string-array name="char_home_using_devil">
+        <item>이번엔 끝까지 앉아 있어</item>
+    </string-array>
+
+    <!-- 외출 중 -->
+    <string-array name="char_home_out">
+        <item>잠깐 쉬는 중이죠?</item>
+    </string-array>
+
+    <!-- 무단 자리 비움 -->
+    <string-array name="char_home_away">
+        <item>짐만 공부 중이야?</item>
+        <item>%1$s, 지금 어디야?</item>
+    </string-array>
+
+    <!-- 사용 시간 초과 -->
+    <string-array name="char_home_overtime">
+        <item>시간 넘겼어!</item>
+    </string-array>
+
+    <!-- 이용 정지 중 -->
+    <string-array name="char_home_suspended">
+        <item>오늘은 반성하는 날!</item>
+    </string-array>
+
+    <!-- ===== 좌석 현황 · 내 프로필 화면 (말풍선) ===== -->
 
     <!--
         캐릭터 모드 4단계 (기획서 4-7): 최근 5회 이용 중 위반으로 끝난 횟수로 정해진다.

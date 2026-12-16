@@ -3,10 +3,13 @@ package com.libraryseat.app.character;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 
 import com.libraryseat.app.databinding.ViewCharacterBinding;
+import com.libraryseat.app.databinding.ViewCharacterLargeBinding;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -113,9 +116,20 @@ public final class Mascot {
 
     /** 대사를 직접 정해서 표시 (이미 골라 둔 대사를 다시 쓸 때) */
     public static void showLine(ViewCharacterBinding view, CharacterMood mood, Scene scene, String line) {
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, mood, scene, line);
+    }
+
+    /** 큰 캐릭터 영역(view_character_large.xml: 말풍선 + 큰 그림)에 표시 */
+    public static void show(ViewCharacterLargeBinding view, CharacterMood mood, Scene scene,
+                            Object... formatArgs) {
         Context ctx = view.getRoot().getContext();
-        view.getRoot().setVisibility(View.VISIBLE);
-        view.ivCharacter.setImageResource(image(ctx, mood, scene));
-        view.tvLine.setText(line);
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, mood, scene, line(ctx, mood, scene, formatArgs));
+    }
+
+    private static void apply(View root, ImageView iv, TextView tv,
+                              CharacterMood mood, Scene scene, String line) {
+        root.setVisibility(View.VISIBLE);
+        iv.setImageResource(image(root.getContext(), mood, scene));
+        tv.setText(line);
     }
 }

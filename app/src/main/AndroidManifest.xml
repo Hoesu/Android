@@ -48,9 +48,18 @@
             </intent-filter>
         </activity>
 
-        <!-- 좌석 현황 -->
+        <!-- 홈 (로그인 후 첫 화면) / 좌석 현황 / 내 프로필 / 이용 기록 -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
         <activity
             android:name=".SeatListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HistoryActivity"
             android:exported="false" />
 
         <!--

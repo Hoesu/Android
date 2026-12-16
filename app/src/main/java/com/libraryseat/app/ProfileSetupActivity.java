@@ -56,7 +56,7 @@ public class ProfileSetupActivity extends AppCompatActivity {
             setLoading(false);
             switch (result) {
                 case OK:
-                    Intent intent = new Intent(this, SeatListActivity.class);
+                    Intent intent = new Intent(this, HomeActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     break;

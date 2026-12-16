@@ -77,15 +77,15 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     /**
-     * 닉네임이 있으면 좌석 현황 화면으로, 없으면(기존 계정) 닉네임 설정 화면으로 보낸다.
+     * 닉네임이 있으면 홈 화면으로, 없으면(기존 계정) 닉네임 설정 화면으로 보낸다.
      * 로그인 화면은 닫는다 (뒤로가기로 돌아오지 않게).
      */
     private void routeAfterLogin() {
         FirebaseRefs.users().child(FirebaseRefs.currentStudentId()).child("nickname").get()
                 .addOnSuccessListener(snapshot -> open(snapshot.getValue(String.class) == null
-                        ? ProfileSetupActivity.class : SeatListActivity.class))
-                // 네트워크 문제로 확인하지 못하면 일단 좌석 현황 화면으로
-                .addOnFailureListener(e -> open(SeatListActivity.class));
+                        ? ProfileSetupActivity.class : HomeActivity.class))
+                // 네트워크 문제로 확인하지 못하면 일단 홈 화면으로
+                .addOnFailureListener(e -> open(HomeActivity.class));
     }
 
     private void open(Class<?> screen) {
