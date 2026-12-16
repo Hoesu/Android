@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.beacon.BeaconPermissions;
 import com.libraryseat.app.character.CharacterMood;
@@ -31,6 +32,7 @@ import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.MorningReminder;
 import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.HistoryRepository;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
 import com.libraryseat.app.data.SeatState;
@@ -47,7 +49,7 @@ import java.util.Set;
  * - "N분째 자리 비움"의 경과 시간은 일정 주기마다 다시 계산해서 갱신한다.
  * - 비콘 감지에 필요한 권한을 요청하고, 내 좌석이 있으면 비콘 감시 서비스(BeaconService)를 시작한다.
  * - 화면을 보고 있는 동안 자리 비움 2시간이 지난 좌석을 찾아 자동 반납한다 (기획서 6-3).
- * - 내 위반 횟수와 이용 정지 상태를 보여준다.
+ * - 상태 카드: 내 누적 위반, 다음 정지까지 남은 횟수, 최근 5회 결과와 캐릭터 모드, 이용 정지 상태 (v0.5).
  */
 public class SeatListActivity extends AppCompatActivity {
 
@@ -58,6 +60,10 @@ public class SeatListActivity extends AppCompatActivity {
 
     private ValueEventListener seatsListener;
     private ValueEventListener myUserListener;
+    private ValueEventListener recentListener;
+    private Query recentQuery;
+    /** 최근 이용 결과 (오래된 것 → 최근 것) */
+    private List<String> myRecent = new ArrayList<>();
     private boolean hasMySeat = false;
     private List<SeatAdapter.SeatItem> latestItems = new ArrayList<>();
     /** 지금 반납 처리 중인 좌석 (같은 좌석을 중복으로 처리하지 않도록) */
@@ -115,6 +121,7 @@ public class SeatListActivity extends AppCompatActivity {
         FirebaseRefs.startServerTimeSync();
         listenSeats();
         listenMyUser();
+        listenRecentHistory();
 
         if (!BeaconPermissions.hasAll(this)) {
             askPermissions();
@@ -178,20 +185,72 @@ public class SeatListActivity extends AppCompatActivity {
         FirebaseRefs.users().child(myStudentId).addValueEventListener(myUserListener);
     }
 
-    private void updateMyInfo() {
-        updateCharacter();
-        String info = getString(R.string.my_info_format, myNickname, myStudentId, myViolations);
-        long remaining = mySuspendedUntil - FirebaseRefs.serverNow();
-        if (remaining > 0) {
-            info += "\n" + getString(R.string.my_suspended_format, TimeFormat.remaining(this, remaining));
-        }
-        binding.tvMyInfo.setText(info);
+    /** 최근 5회 이용 기록 구독: 이용이 끝날 때마다 캐릭터 모드가 바로 바뀐다 */
+    private void listenRecentHistory() {
+        recentQuery = HistoryRepository.recentQuery(myStudentId);
+        recentListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                myRecent = HistoryRepository.parse(snapshot);
+                updateMyInfo();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        };
+        recentQuery.addValueEventListener(recentListener);
     }
 
-    /** 내 상황(정지 / 좌석 상태)에 맞춰 캐릭터 기분과 대사를 표시한다 (기획서 4-7) */
+    /** 지금 캐릭터 모드: 정지 중이면 악마, 아니면 최근 5회 중 위반 횟수로 (기획서 4-7) */
+    private CharacterMood currentMood() {
+        boolean suspended = mySuspendedUntil > FirebaseRefs.serverNow();
+        return CharacterMood.of(suspended, HistoryRepository.countViolations(myRecent));
+    }
+
+    /** 상태 카드 갱신 */
+    private void updateMyInfo() {
+        updateCharacter();
+        CharacterMood mood = currentMood();
+
+        binding.tvMyName.setText(myNickname.isEmpty() ? myStudentId
+                : getString(R.string.status_name_format, myNickname, myStudentId));
+        binding.tvViolations.setText(getString(R.string.status_violations_format, myViolations));
+        // 위반 3회마다 정지: 다음 정지까지 남은 횟수
+        long toNext = AppConfig.VIOLATIONS_PER_SUSPENSION - myViolations % AppConfig.VIOLATIONS_PER_SUSPENSION;
+        binding.tvNextSuspension.setText(getString(R.string.status_next_suspension_format, toNext));
+
+        // 최근 5회: ⭕(정상 퇴실) ❌(위반으로 반납), 오래된 것부터
+        String modeName = getString(mood.label);
+        if (myRecent.isEmpty()) {
+            binding.tvRecent.setText(getString(R.string.status_recent_none_format, modeName));
+        } else {
+            StringBuilder marks = new StringBuilder();
+            for (String r : myRecent) {
+                marks.append(HistoryRepository.isViolation(r) ? "❌" : "⭕");
+            }
+            binding.tvRecent.setText(getString(R.string.status_recent_format,
+                    myRecent.size(), marks.toString(), modeName));
+        }
+
+        long remaining = mySuspendedUntil - FirebaseRefs.serverNow();
+        if (remaining > 0) {
+            binding.tvSuspended.setText(getString(R.string.my_suspended_format, TimeFormat.remaining(this, remaining)));
+            binding.tvSuspended.setVisibility(android.view.View.VISIBLE);
+        } else {
+            binding.tvSuspended.setVisibility(android.view.View.GONE);
+        }
+    }
+
+    /**
+     * 내 상황에 맞춰 캐릭터를 표시한다 (기획서 4-7).
+     * 이미지는 캐릭터 모드(천사/의심/잔소리/악마), 대사는 상황에 따라.
+     * 평상시(좌석 없음 / 사용 중)에는 모드별 대사, 자리 비움·시간 초과·정지 중에는 화난 대사.
+     */
     private void updateCharacter() {
         long now = FirebaseRefs.serverNow();
         boolean suspended = mySuspendedUntil > now;
+        CharacterMood mood = currentMood();
         SeatState state = mySeat == null ? SeatState.EMPTY : SeatState.of(mySeat, now);
 
         String situation;
@@ -202,11 +261,11 @@ public class SeatListActivity extends AppCompatActivity {
             lines = R.array.char_idle_suspended;
             timeArg = TimeFormat.remaining(this, mySuspendedUntil - now);
         } else if (state == SeatState.EMPTY) {
-            situation = "no_seat";
-            lines = R.array.char_idle_no_seat;
+            situation = "no_seat:" + mood; // 모드가 바뀌면 대사도 새로 고른다
+            lines = mood.idleNoSeatLines;
         } else if (state == SeatState.USING) {
-            situation = "using";
-            lines = R.array.char_idle_using;
+            situation = "using:" + mood;
+            lines = mood.idleUsingLines;
         } else if (state == SeatState.OVERTIME) {
             // 사용 시간 초과: 자동 반납까지 남은 시간
             situation = "overtime";
@@ -226,8 +285,7 @@ public class SeatListActivity extends AppCompatActivity {
             characterSituation = situation;
             characterTemplate = Mascot.pick(this, lines);
         }
-        Mascot.show(binding.character, CharacterMood.of(suspended, state),
-                Mascot.fill(characterTemplate, timeArg));
+        Mascot.show(binding.character, mood, Mascot.fill(characterTemplate, timeArg));
     }
 
     /** 자리 비움 2시간이 지난 좌석을 반납한다. 실제 반납·위반 기록은 트랜잭션이 한 번만 처리한다 */
@@ -317,6 +375,9 @@ public class SeatListActivity extends AppCompatActivity {
         }
         if (myUserListener != null) {
             FirebaseRefs.users().child(myStudentId).removeEventListener(myUserListener);
+        }
+        if (recentListener != null) {
+            recentQuery.removeEventListener(recentListener);
         }
     }
 

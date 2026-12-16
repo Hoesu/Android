@@ -6,14 +6,17 @@
 ## 1. 이미지 — `app/src/main/res/drawable/`
 | 파일 | 쓰이는 곳 |
 |---|---|
-| `character_angel.xml` | 천사 캐릭터 (평소, 체크인·외출·퇴실 등) |
-| `character_devil.xml` | 악마 캐릭터 (무단 자리 비움 중, 이용 정지 중) |
+| `character_angel.xml` | **천사** 모드: 최근 5회 중 위반 0~1회 |
+| `character_suspicious.xml` | **의심** 모드: 최근 5회 중 위반 2회 |
+| `character_nagging.xml` | **잔소리** 모드: 최근 5회 중 위반 3회 |
+| `character_devil.xml` | **악마** 모드: 최근 5회 중 위반 4~5회, 또는 이용 정지 중 |
 | `bg_speech_bubble.xml` | 말풍선 배경 |
 | `ic_notification.xml` | 상단 알림 아이콘 (흰색 단색 아이콘이어야 함) |
 
 - **교체 방법:** 같은 이름의 PNG나 WebP 파일을 `drawable/` 폴더에 넣고, 기존 `.xml` 파일은 지운다. 예: `character_angel.png`
   - 이름이 같으면 코드는 수정하지 않아도 된다. (영문 소문자, 숫자, `_`만 사용)
-- **캐릭터를 더 넣고 싶을 때:** 기분 단계를 늘리려면(예: 평범한 표정) `CharacterMood.java`에 항목을 추가해야 한다. 정회수에게 요청할 것.
+- 모드는 앱 어디서나(좌석 현황, 태그 결과, 랭킹) 그 사용자의 모드로 나온다. 화면마다 바뀌지 않는다.
+- **캐릭터를 더 넣고 싶을 때:** 모드 단계를 늘리려면 `CharacterMood.java`에 항목을 추가해야 한다. 정회수에게 요청할 것.
 
 ## 2. 대사 — `app/src/main/res/values/character.xml`
 - **앱의 모든 캐릭터 대사는 이 파일 하나에 있다.**
@@ -23,7 +26,8 @@
 
 | 구역 | 상황 |
 |---|---|
-| `char_idle_*` | 좌석 현황 화면을 열었을 때 (좌석 없음 / 사용 중 / 외출 중 / 무단 자리 비움 / 정지 중) |
+| `char_idle_no_seat_*`, `char_idle_using_*` | 좌석 현황 화면 평상시 대사. **모드별로 따로** (없음=천사, `_suspicious`, `_nagging`, `_devil`) |
+| `char_idle_out`, `_away`, `_overtime`, `_suspended` | 좌석 현황 화면: 외출 / 무단 자리 비움 / 시간 초과 / 정지 중 (모드와 상관없이 같은 대사) |
 | `char_checkin` 등 | NFC 태그 결과 화면 (체크인, 외출, 복귀, 퇴실, 정지 중 거부, 남의 자리 등) |
 | `char_rank_*` | 엉덩이 랭킹 화면 (이번 달 3위 안 / 그 외 / 기록 없음) |
 | `char_morning` | 이용 정지 기간에 매일 아침 8시 푸시 알림 |
@@ -33,9 +37,11 @@
 | `char_choose_hours`, `char_extend`, `char_idle_overtime` 등 | 사용 시간 선택, 연장, 시간 초과 (v0.5) |
 | `alert_returned_format` | 자동 반납 알림 |
 
-## 3. 천사/악마 판정 규칙 — `app/src/main/java/com/libraryseat/app/character/CharacterMood.java`
-- 현재 규칙: **이용 정지 중이거나 무단 자리 비움 중이면 악마, 그 외에는 천사**
-- 예를 들어 "위반이 1회라도 있으면 악마"처럼 바꾸고 싶으면 `of()` 메서드만 고치면 된다.
+## 3. 캐릭터 모드 규칙 — `app/src/main/java/com/libraryseat/app/character/CharacterMood.java`
+- 최근 5회 이용 중 **위반으로 끝난 횟수**: 0~1회 천사 / 2회 의심 / 3회 잔소리 / 4~5회 악마
+- **이용 정지 중이면 무조건 악마**
+- 무단 자리 비움·시간 초과 중에는 모드(이미지)는 그대로 두고 **화난 대사**만 나온다.
+- 기준을 바꾸고 싶으면 `of()` 메서드만 고치면 된다.
 
 ## 4. 그 밖의 캐릭터 자리
 - `activity_login.xml`: 로그인 화면 로고/캐릭터 자리 (`TODO(지현)` 주석)

@@ -18,6 +18,7 @@ import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.HistoryRepository;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
 import com.libraryseat.app.data.SeatState;
@@ -47,6 +48,8 @@ public class NfcTagActivity extends AppCompatActivity {
     private ActivityNfcTagBinding binding;
     private String studentId;
     private String seatId;
+    /** 내 캐릭터 모드 (정지 확인 후 최근 이용 기록으로 정해진다, 기획서 4-7) */
+    private CharacterMood mood = CharacterMood.ANGEL;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -115,10 +118,15 @@ public class NfcTagActivity extends AppCompatActivity {
                     long now = FirebaseRefs.serverNow();
                     if (until != null && until > now) {
                         String left = TimeFormat.remaining(this, until - now);
+                        mood = CharacterMood.DEVIL; // 정지 중이면 무조건 악마
                         showResult(getString(R.string.tag_suspended_format, left));
-                        say(CharacterMood.DEVIL, R.array.char_suspended, left);
+                        say(mood, R.array.char_suspended, left);
                     } else {
-                        loadSeatsAndDecide();
+                        // 최근 5회 이용 기록으로 캐릭터 모드를 정한 뒤 진행
+                        HistoryRepository.loadRecent(studentId, recent -> {
+                            mood = CharacterMood.of(false, HistoryRepository.countViolations(recent));
+                            loadSeatsAndDecide();
+                        });
                     }
                 })
                 .addOnFailureListener(e -> showResult(getString(R.string.tag_network_error)));
@@ -149,11 +157,11 @@ public class NfcTagActivity extends AppCompatActivity {
         } else if (mySeatId != null) {
             // 다른 좌석을 이미 사용 중
             showResult(getString(R.string.tag_already_have_seat_format, mySeatId));
-            say(CharacterMood.ANGEL, R.array.char_already_have_seat, mySeatId);
+            say(mood, R.array.char_already_have_seat, mySeatId);
         } else if (!Seat.STATUS_EMPTY.equals(tagged.status)) {
             // 다른 사람이 사용 중인 좌석 (만료된 좌석은 2)에서 이미 반납되었으므로 실제로 사용 중)
             showResult(getString(R.string.tag_seat_taken));
-            say(CharacterMood.ANGEL, R.array.char_seat_taken);
+            say(mood, R.array.char_seat_taken);
         } else {
             askCheckInHours();
         }
@@ -165,7 +173,7 @@ public class NfcTagActivity extends AppCompatActivity {
     private void askCheckInHours() {
         binding.progress.hide();
         binding.tvMessage.setText(R.string.tag_choose_hours);
-        say(CharacterMood.ANGEL, R.array.char_choose_hours);
+        say(mood, R.array.char_choose_hours);
 
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.tag_hours_title_format, seatId))
@@ -201,8 +209,8 @@ public class NfcTagActivity extends AppCompatActivity {
 
         binding.progress.hide();
         binding.tvMessage.setText(mySeatInfo(seat, now, out, overtime, canExtend));
-        say(overtime ? CharacterMood.DEVIL : CharacterMood.ANGEL,
-                overtime ? R.array.char_choose_action_overtime : R.array.char_choose_action);
+        // 시간 초과 중이면 모드는 그대로, 대사만 화난 대사
+        say(mood, overtime ? R.array.char_choose_action_overtime : R.array.char_choose_action);
 
         // 선택지와 그때 할 일을 같은 순서로 담는다
         List<String> labels = new ArrayList<>();
@@ -304,7 +312,7 @@ public class NfcTagActivity extends AppCompatActivity {
             @Override
             public void onSuccess() {
                 showResult(successMsg);
-                say(CharacterMood.ANGEL, successLines,
+                say(mood, successLines,
                         lineArgs.length == 0 ? new Object[]{seatId} : lineArgs);
                 // 화면이 보이는 동안에만 Foreground Service를 시작할 수 있다
                 if (!isFinishing() && !isDestroyed()) afterSuccess.run();
@@ -313,7 +321,7 @@ public class NfcTagActivity extends AppCompatActivity {
             @Override
             public void onFailure() {
                 showResult(failMsg);
-                say(CharacterMood.ANGEL, R.array.char_error);
+                say(mood, R.array.char_error);
             }
         };
     }

@@ -7,4 +7,5 @@
     <color name="seat_text">#FF1F1F1F</color>
     <color name="warning_bg">#FFFFF3B0</color>
     <color name="ranking_row">#FFF3F3F5</color>
+    <color name="violation_text">#FFC62828</color>
 </resources>

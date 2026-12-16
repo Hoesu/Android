@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 임시 '잔소리' 캐릭터 (찌푸린 얼굴 + 화난 표시). TODO(지현): 같은 이름(character_nagging)의 이미지로 교체 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <!-- 화난 표시 (#) -->
+    <path
+        android:pathData="M56,6 L58,16 M62,5 L64,15 M54,9 L66,8 M55,13 L67,12"
+        android:strokeWidth="2"
+        android:strokeColor="#FFD9480F"
+        android:strokeLineCap="round" />
+    <!-- 얼굴 -->
+    <path
+        android:fillColor="#FFFFC08A"
+        android:pathData="M36,42 m-24,0 a24,24 0,1 0,48 0 a24,24 0,1 0,-48 0" />
+    <!-- 찌푸린 눈썹 -->
+    <path
+        android:pathData="M22,32 L31,34 M50,32 L41,34"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FF3A2A1A"
+        android:strokeLineCap="round" />
+    <!-- 눈 -->
+    <path
+        android:fillColor="#FF3A2A1A"
+        android:pathData="M27,39 m-3,0 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 M45,39 m-3,0 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0" />
+    <!-- 잔소리하는 입 (벌린 입) -->
+    <path
+        android:fillColor="#FF7A2E1A"
+        android:pathData="M36,52 m-6,0 a6,4 0,1 0,12 0 a6,4 0,1 0,-12 0" />
+</vector>

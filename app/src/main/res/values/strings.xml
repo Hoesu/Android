@@ -31,7 +31,16 @@
 
     <!-- 좌석 현황 -->
     <string name="seat_list_title">열람실 좌석 현황</string>
-    <string name="my_info_format">%1$s (%2$s) · 위반 %3$d회</string>
+    <!-- 상태 카드 (v0.5) -->
+    <string name="status_name_format">%1$s (%2$s)</string>
+    <string name="status_violations_format">누적 위반 %1$d회</string>
+    <string name="status_next_suspension_format">다음 정지까지 %1$d회</string>
+    <string name="status_recent_format">최근 %1$d회: %2$s → %3$s 모드</string>
+    <string name="status_recent_none_format">아직 이용 기록이 없어요 → %1$s 모드</string>
+    <string name="mood_angel">천사</string>
+    <string name="mood_suspicious">의심</string>
+    <string name="mood_nagging">잔소리</string>
+    <string name="mood_devil">악마</string>
     <string name="my_suspended_format">이용 정지 중 · 남은 기간 %1$s</string>
     <string name="seat_empty">빈 좌석</string>
     <string name="seat_using">사용 중</string>

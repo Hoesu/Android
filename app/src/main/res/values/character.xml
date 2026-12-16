@@ -14,25 +14,57 @@
 
     <!-- ===== 좌석 현황 화면 (앱을 열었을 때) ===== -->
 
-    <!-- 좌석이 없을 때 (천사) -->
+    <!--
+        캐릭터 모드 4단계 (기획서 4-7): 최근 5회 이용 중 위반으로 끝난 횟수로 정해진다.
+        0~1회 천사 / 2회 의심 / 3회 잔소리 / 4~5회 악마. 이용 정지 중이면 무조건 악마.
+        평상시(좌석 없음 / 사용 중) 대사는 모드마다 따로 있다.
+        그 외 상황(외출, 자리 비움, 시간 초과, 태그 결과 등)은 모드와 상관없이 같은 대사를 쓰고 이미지만 모드를 따른다.
+    -->
+
+    <!-- 좌석이 없을 때: 천사 -->
     <string-array name="char_idle_no_seat">
         <item>오늘은 어디 앉을까요? 좌석 스티커를 태그해 봐요</item>
         <item>빈자리가 기다리고 있어요!</item>
     </string-array>
-    <!-- 사용 중 (천사) -->
+    <!-- 좌석이 없을 때: 의심 -->
+    <string-array name="char_idle_no_seat_suspicious">
+        <item>오늘은 짐만 두고 사라지지 않을 거죠…?</item>
+    </string-array>
+    <!-- 좌석이 없을 때: 잔소리 -->
+    <string-array name="char_idle_no_seat_nagging">
+        <item>또 자리 맡을 생각이지? 이번엔 제대로 쓰고 퇴실 태그까지 해!</item>
+    </string-array>
+    <!-- 좌석이 없을 때: 악마 -->
+    <string-array name="char_idle_no_seat_devil">
+        <item>상도덕은 어디 두고 왔니?</item>
+    </string-array>
+
+    <!-- 사용 중: 천사 -->
     <string-array name="char_idle_using">
         <item>자리 잘 지키는 중! 멋져요</item>
         <item>엉덩이 무거운 당신, 최고예요</item>
+    </string-array>
+    <!-- 사용 중: 의심 -->
+    <string-array name="char_idle_using_suspicious">
+        <item>오늘은 끝까지 앉아 있는 거 맞지? 지켜보고 있어</item>
+    </string-array>
+    <!-- 사용 중: 잔소리 -->
+    <string-array name="char_idle_using_nagging">
+        <item>자리 비우지 말고, 시간 되면 꼭 퇴실 태그해. 알았지?</item>
+    </string-array>
+    <!-- 사용 중: 악마 -->
+    <string-array name="char_idle_using_devil">
+        <item>이번에도 어기면… 알지?</item>
     </string-array>
     <!-- 외출 중 (천사). %1$s=반납까지 남은 시간 -->
     <string-array name="char_idle_out">
         <item>외출 중이에요. %1$s 안에만 돌아와요!</item>
     </string-array>
-    <!-- 무단 자리 비움 중 (악마). %1$s=반납까지 남은 시간 -->
+    <!-- 무단 자리 비움 중 (화난 대사). %1$s=반납까지 남은 시간 -->
     <string-array name="char_idle_away">
         <item>지금 자리에 없죠? %1$s 뒤에 자리 없어진다?</item>
     </string-array>
-    <!-- 사용 시간 초과 (악마). %1$s=자동 반납까지 남은 시간 -->
+    <!-- 사용 시간 초과 (화난 대사). %1$s=자동 반납까지 남은 시간 -->
     <string-array name="char_idle_overtime">
         <item>시간 다 됐어! %1$s 안에 NFC로 퇴실하든 연장하든 해</item>
     </string-array>

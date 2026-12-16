@@ -17,6 +17,7 @@ import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.HistoryRepository;
 import com.libraryseat.app.data.MonthKey;
 import com.libraryseat.app.databinding.ActivityRankingBinding;
 
@@ -44,6 +45,8 @@ public class RankingActivity extends AppCompatActivity {
     private String shownMonth;     // 화면에 보여주는 달
     private DataSnapshot lastUsers;
     private ValueEventListener usersListener;
+    /** 내 캐릭터 모드 (기획서 4-7) */
+    private CharacterMood mood = CharacterMood.ANGEL;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +77,10 @@ public class RankingActivity extends AppCompatActivity {
         updateMonthHeader();
 
         listenUsers();
+        HistoryRepository.loadMood(myStudentId, m -> {
+            mood = m;
+            render();
+        });
     }
 
     @Override
@@ -151,12 +158,12 @@ public class RankingActivity extends AppCompatActivity {
         }
         boolean thisMonth = shownMonth.equals(currentMonth);
         if (myRank == 0) {
-            Mascot.show(binding.character, CharacterMood.ANGEL, R.array.char_rank_none);
+            Mascot.show(binding.character, mood, R.array.char_rank_none);
         } else if (thisMonth && myRank <= PRAISE_RANK) {
-            Mascot.show(binding.character, CharacterMood.ANGEL, R.array.char_rank_top,
+            Mascot.show(binding.character, mood, R.array.char_rank_top,
                     myRank, TimeFormat.elapsed(this, mySeconds * 1000));
         } else {
-            Mascot.show(binding.character, CharacterMood.ANGEL, R.array.char_rank_normal,
+            Mascot.show(binding.character, mood, R.array.char_rank_normal,
                     myRank, TimeFormat.elapsed(this, mySeconds * 1000));
         }
     }

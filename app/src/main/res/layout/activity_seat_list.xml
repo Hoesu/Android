@@ -32,14 +32,77 @@
         android:id="@+id/character"
         layout="@layout/view_character" />
 
-    <TextView
-        android:id="@+id/tvMyInfo"
+    <!-- 내 상태 카드 (v0.5): 닉네임, 누적 위반, 다음 정지까지, 최근 5회 결과와 캐릭터 모드 -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/statusCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="8dp"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        tools:text="내 학번: 2019195061" />
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="4dp"
+        app:cardCornerRadius="12dp"
+        app:cardBackgroundColor="@color/ranking_row"
+        app:strokeWidth="0dp"
+        xmlns:app="http://schemas.android.com/apk/res-auto">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvMyName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                tools:text="열공러 (2019195061)" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:baselineAligned="true"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvViolations"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="@color/violation_text"
+                    android:textStyle="bold"
+                    tools:text="누적 위반 4회" />
+
+                <TextView
+                    android:id="@+id/tvNextSuspension"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    tools:text="다음 정지까지 2회" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvRecent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                tools:text="최근 5회: ⭕⭕❌⭕❌ → 의심 모드" />
+
+            <TextView
+                android:id="@+id/tvSuspended"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/violation_text"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="이용 정지 중 · 남은 기간 3일"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvSeats"
