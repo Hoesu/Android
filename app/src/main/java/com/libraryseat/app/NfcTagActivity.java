@@ -3,9 +3,11 @@ package com.libraryseat.app;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.widget.Button;
+import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -42,6 +44,7 @@ import java.util.List;
  * [사용 시간 (기획서 4-10)]
  * - 빈 좌석: 사용 시간(1~4시간)을 고른 뒤 체크인
  * - 내 좌석: 상황에 따라 [외출 / 연장 / 퇴실], [연장 / 퇴실](시간 초과 중), [복귀 / 퇴실](외출 중)
+ * 선택지는 팝업이 아니라 화면 안의 버튼으로 보여준다 (윤지현 시안).
  */
 public class NfcTagActivity extends AppCompatActivity {
 
@@ -169,35 +172,35 @@ public class NfcTagActivity extends AppCompatActivity {
 
     // ===== 좌석 작업 =====
 
-    /** 빈 좌석: 사용 시간을 고른 뒤 체크인 (수업 6.2 AlertDialog 목록) */
+    /** 빈 좌석: 사용 시간(1~4시간)을 고른 뒤 체크인. 선택지마다 종료 시각을 함께 보여준다 (윤지현 시안) */
     private void askCheckInHours() {
+        long now = FirebaseRefs.serverNow();
         binding.progress.hide();
-        binding.tvMessage.setText(R.string.tag_choose_hours);
+        binding.tvMessage.setText(getString(R.string.tag_hours_message_format, TimeFormat.clock(now)));
         say(mood, Scene.CHOOSE_HOURS);
 
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.tag_hours_title_format, seatId))
-                .setItems(hourOptions(AppConfig.MAX_CHECKIN_HOURS), (dialog, which) -> {
-                    int hours = which + 1;
-                    String end = TimeFormat.clock(FirebaseRefs.serverNow() + hours * AppConfig.USE_HOUR_MS);
-                    showLoading();
-                    SeatRepository.checkIn(seatId, studentId, hours, callback(
-                            getString(R.string.tag_checkin_done_format, end),
-                            getString(R.string.tag_seat_taken),
-                            Scene.CHECKIN,
-                            () -> BeaconService.start(this),
-                            seatId, end));
-                })
-                .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
-                .setOnCancelListener(d -> goToSeatList())
-                .show();
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        for (int h = 1; h <= AppConfig.MAX_CHECKIN_HOURS; h++) {
+            int hours = h;
+            labels.add(hoursChoice(hours, now + hours * AppConfig.USE_HOUR_MS));
+            actions.add(() -> {
+                String end = TimeFormat.clock(FirebaseRefs.serverNow() + hours * AppConfig.USE_HOUR_MS);
+                showLoading();
+                SeatRepository.checkIn(seatId, studentId, hours, callback(
+                        getString(R.string.tag_checkin_done_format, end),
+                        getString(R.string.tag_seat_taken),
+                        Scene.CHECKIN,
+                        () -> BeaconService.start(this),
+                        seatId, end));
+            });
+        }
+        showChoices(true, labels, actions, -1);
     }
 
-    /** "1시간", "2시간" … 선택지 */
-    private String[] hourOptions(int max) {
-        String[] options = new String[max];
-        for (int i = 0; i < max; i++) options[i] = TimeFormat.hoursOption(this, i + 1);
-        return options;
+    /** "2시간 · 16:00 종료" */
+    private String hoursChoice(int hours, long endAt) {
+        return getString(R.string.hours_choice_format, TimeFormat.hoursOption(this, hours), TimeFormat.clock(endAt));
     }
 
     /** 내 좌석을 태그했을 때: 상황에 맞는 선택지를 보여준다 (기획서 4-2, 4-10) */
@@ -229,12 +232,8 @@ public class NfcTagActivity extends AppCompatActivity {
         labels.add(getString(R.string.action_check_out));
         actions.add(this::doCheckOut);
 
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.tag_my_seat_title_format, seatId))
-                .setItems(labels.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
-                .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
-                .setOnCancelListener(d -> goToSeatList())
-                .show();
+        // 연장이 있으면 연장을 강조 (윤지현 시안)
+        showChoices(false, labels, actions, canExtend ? labels.indexOf(getString(R.string.action_extend)) : -1);
     }
 
     /** 내 좌석 태그 화면의 안내 문구: 종료 시각과 연장 가능 여부 */
@@ -256,24 +255,28 @@ public class NfcTagActivity extends AppCompatActivity {
                 TimeFormat.clock(seat.endAt - AppConfig.EXTEND_WINDOW_MS));
     }
 
-    /** 연장할 시간(1~2시간)을 고른다 */
+    /** 연장할 시간(1~2시간)을 고른다. 원래 종료 시각에 더한다 (기획서 4-10) */
     private void askExtendHours(Seat seat) {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.tag_extend_title)
-                .setItems(hourOptions(AppConfig.MAX_EXTEND_HOURS), (dialog, which) -> {
-                    int hours = which + 1;
-                    String end = TimeFormat.clock(seat.endAt + hours * AppConfig.USE_HOUR_MS);
-                    showLoading();
-                    SeatRepository.extend(seatId, studentId, hours, callback(
-                            getString(R.string.tag_extend_done_format, end),
-                            getString(R.string.tag_extend_failed),
-                            Scene.EXTEND,
-                            () -> BeaconService.start(this),
-                            end));
-                })
-                .setNegativeButton(R.string.cancel, (d, w) -> goToSeatList())
-                .setOnCancelListener(d -> goToSeatList())
-                .show();
+        binding.tvMessage.setText(getString(R.string.tag_extend_message_format, TimeFormat.clock(seat.endAt)));
+        say(mood, Scene.CHOOSE_HOURS);
+
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        for (int h = 1; h <= AppConfig.MAX_EXTEND_HOURS; h++) {
+            int hours = h;
+            String end = TimeFormat.clock(seat.endAt + hours * AppConfig.USE_HOUR_MS);
+            labels.add(hoursChoice(hours, seat.endAt + hours * AppConfig.USE_HOUR_MS));
+            actions.add(() -> {
+                showLoading();
+                SeatRepository.extend(seatId, studentId, hours, callback(
+                        getString(R.string.tag_extend_done_format, end),
+                        getString(R.string.tag_extend_failed),
+                        Scene.EXTEND,
+                        () -> BeaconService.start(this),
+                        end));
+            });
+        }
+        showChoices(true, labels, actions, -1);
     }
 
     private void doGoOut() {
@@ -328,7 +331,38 @@ public class NfcTagActivity extends AppCompatActivity {
 
     // ===== 화면 =====
 
+    /**
+     * 선택 버튼을 화면에 넣는다 (윤지현 시안: 팝업 대신 화면 안의 버튼).
+     * 누르면 버튼을 모두 치우고 해당 작업을 실행한다. 취소는 아래 '좌석 현황 보기'.
+     *
+     * @param vertical 세로로 쌓을지 (사용 시간 선택) / 가로 한 줄 (외출·연장·퇴실)
+     * @param primary  강조할 버튼 순서 (없으면 -1)
+     */
+    private void showChoices(boolean vertical, List<String> labels, List<Runnable> actions, int primary) {
+        LinearLayout box = binding.llChoices;
+        box.removeAllViews();
+        box.setOrientation(vertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        LayoutInflater inflater = getLayoutInflater();
+        for (int i = 0; i < labels.size(); i++) {
+            Button b = (Button) inflater.inflate(
+                    i == primary ? R.layout.item_choice_primary : R.layout.item_choice, box, false);
+            if (vertical) {
+                // 세로로 쌓을 때는 가로를 꽉 채운다 (레이아웃의 weight는 가로 한 줄용)
+                b.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            }
+            b.setText(labels.get(i));
+            Runnable action = actions.get(i);
+            b.setOnClickListener(v -> {
+                box.removeAllViews();
+                action.run();
+            });
+            box.addView(b);
+        }
+    }
+
     private void showLoading() {
+        binding.llChoices.removeAllViews();
         binding.progress.show();
         binding.tvMessage.setText(R.string.tag_processing);
     }
@@ -341,6 +375,7 @@ public class NfcTagActivity extends AppCompatActivity {
 
     private void showResult(@Nullable String message) {
         if (isFinishing() || isDestroyed()) return;
+        binding.llChoices.removeAllViews();
         binding.progress.hide();
         binding.tvMessage.setText(message);
     }

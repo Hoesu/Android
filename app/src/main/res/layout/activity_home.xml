@@ -50,16 +50,19 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSeats"
         style="@style/HomeNavButton"
+        android:backgroundTint="@color/home_btn_seats"
         android:text="@string/home_seats" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRanking"
         style="@style/HomeNavButton"
+        android:backgroundTint="@color/home_btn_ranking"
         android:text="@string/ranking_title" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnProfile"
         style="@style/HomeNavButton"
+        android:backgroundTint="@color/home_btn_profile"
         android:text="@string/home_profile" />
 
     <!-- 남는 공간을 채워서 캐릭터를 아래쪽에 붙인다 -->

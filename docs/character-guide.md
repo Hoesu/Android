@@ -86,7 +86,8 @@
 - 알림 문구는 미리보기에 없다. `AppConfig.java`의 `DEMO_MODE = true`로 하면 1분 안에 모든 단계를 볼 수 있다. 확인한 뒤에는 꼭 `false`로 되돌릴 것.
 
 ## 6. 그 밖의 캐릭터 자리
-- `view_character.xml`(작게), `view_character_large.xml`(크게): 캐릭터 영역 배치(그림 + 말풍선). 크기나 모양은 바꿔도 되지만, `ivCharacter`와 `tvLine` id는 유지할 것.
+- `view_character.xml`(작게), `view_character_large.xml`(크게): 캐릭터 영역 배치(그림 + 말풍선). 크기나 모양은 바꿔도 되지만, `ivCharacter`, `tvLine`, `ivTail`(큰 말풍선 꼬리) id는 유지할 것.
+- 말풍선 색: `values/colors.xml`의 `bubble`(평소), `bubble_bad`(악마 모드)
 - `activity_home.xml`: 홈 화면 (인사말, 버튼, 큰 캐릭터). 버튼 모양은 `values/themes.xml`의 `HomeNavButton`
 - `bg_speech_bubble.xml`: 말풍선 배경
 - `ic_notification.xml`: 상단 알림 아이콘 (흰색 단색 아이콘이어야 함)

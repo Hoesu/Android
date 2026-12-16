@@ -59,7 +59,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="최근 5회: ⭕⭕❌⭕❌" />
+            tools:text="최근 이용 5회 ○ ○ × ○ ×" />
 
         <TextView
             android:id="@+id/tvSuspended"

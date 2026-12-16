@@ -109,7 +109,7 @@ public class RankingAdapter extends RecyclerView.Adapter<RankingAdapter.RankView
                     : e.displayName());
             b.tvTime.setText(TimeFormat.duration(ctx, e.seconds * 1000));
             b.card.setCardBackgroundColor(ContextCompat.getColor(ctx,
-                    mine ? R.color.seat_using : R.color.ranking_row));
+                    mine ? R.color.ranking_me : R.color.ranking_row));
             b.tvName.setTypeface(null, mine ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             b.getRoot().setContentDescription(rank + " " + b.tvName.getText() + " " + b.tvTime.getText());
             b.tvRank.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

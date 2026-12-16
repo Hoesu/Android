@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    큰 캐릭터 영역: 위에 말풍선, 아래에 큰 그림 (NFC 태그 결과 화면처럼 캐릭터가 주인공인 화면용).
+    큰 캐릭터 영역: 위에 꼬리 달린 말풍선, 아래에 큰 그림 (윤지현 시안: NFC 태그 결과 화면).
     작은 영역(view_character.xml, 72dp)과 id가 같아서 Mascot이 똑같이 채운다.
-    TODO(지현): 크기·배치·말풍선 모양을 자유롭게 바꿔도 된다. 단 id(ivCharacter, tvLine)는 유지할 것.
+    TODO(지현): 크기·배치·말풍선 모양을 자유롭게 바꿔도 된다. 단 id(ivCharacter, tvLine, ivTail)는 유지할 것.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -17,18 +17,29 @@
         android:id="@+id/tvLine"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_speech_bubble"
+        android:background="@drawable/bg_speech_bubble_large"
         android:gravity="center"
-        android:padding="14dp"
+        android:paddingHorizontal="21dp"
+        android:paddingVertical="15dp"
         android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textColor="@color/seat_text"
+        android:textColor="@color/bubble_text"
+        android:textStyle="bold"
         tools:text="자리 접수 완료! 오늘도 화이팅" />
+
+    <!-- 말풍선 꼬리 -->
+    <ImageView
+        android:id="@+id/ivTail"
+        android:layout_width="26dp"
+        android:layout_height="16dp"
+        android:layout_marginTop="-1dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_bubble_tail" />
 
     <ImageView
         android:id="@+id/ivCharacter"
         android:layout_width="match_parent"
         android:layout_height="@dimen/character_large"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:contentDescription="@string/character_desc"
         android:scaleType="fitCenter"
         tools:src="@drawable/character_angel" />

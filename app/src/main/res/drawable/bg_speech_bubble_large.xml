@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 큰 말풍선 배경 (아래 꼬리는 ic_bubble_tail). 악마 모드에서는 Mascot이 bubble_bad 색으로 바꾼다 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/bubble" />
+    <corners android:radius="25dp" />
+</shape>

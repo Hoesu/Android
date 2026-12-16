@@ -1,52 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    NFC 태그 화면 (윤지현 시안): 큰 좌석 번호 → 안내 문구 → 선택 버튼 → 좌석 현황 보기 → 꼬리 달린 말풍선 + 큰 캐릭터.
+    선택 버튼(외출/연장/퇴실, 사용 시간)은 NfcTagActivity가 상황에 맞게 llChoices에 넣는다.
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="24dp"
+    android:fillViewport="true"
     tools:context=".NfcTagActivity">
 
-
-    <TextView
-        android:id="@+id/tvSeatId"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceHeadlineLarge"
-        android:textStyle="bold"
-        tools:text="A-01" />
-
-    <TextView
-        android:id="@+id/tvMessage"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        tools:text="체크인 완료!" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="24dp">
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progress"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:indeterminate="true"
-        android:visibility="gone" />
+        <TextView
+            android:id="@+id/tvSeatId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="40sp"
+            android:textStyle="bold"
+            tools:text="A-02" />
 
-    <Button
-        android:id="@+id/btnSeatList"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:text="@string/btn_seat_list" />
+        <TextView
+            android:id="@+id/tvMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textSize="18sp"
+            tools:text="16:00까지 이용 가능" />
 
-    <!-- 큰 캐릭터 영역(말풍선 + 큰 그림, 윤지현 시안). 내용은 NfcTagActivity에서 상황별로 표시 -->
-    <include
-        android:id="@+id/character"
-        layout="@layout/view_character_large"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp" />
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
 
-</LinearLayout>
+        <!-- 선택 버튼 자리 (외출 / 연장 / 퇴실, 또는 사용 시간 1~4시간) -->
+        <LinearLayout
+            android:id="@+id/llChoices"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal" />
+
+        <Button
+            android:id="@+id/btnSeatList"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/btn_seat_list" />
+
+        <!-- 남는 공간을 채워서 캐릭터를 아래쪽에 붙인다 -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- 큰 캐릭터 영역(꼬리 달린 말풍선 + 큰 그림). 내용은 NfcTagActivity에서 상황별로 표시 -->
+        <include
+            android:id="@+id/character"
+            layout="@layout/view_character_large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
+    </LinearLayout>
+</ScrollView>

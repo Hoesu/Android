@@ -33,6 +33,6 @@
         android:background="@drawable/bg_speech_bubble"
         android:padding="12dp"
         android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="@color/seat_text"
+        android:textColor="@color/bubble_text"
         tools:text="오늘도 자리 잘 지키는 중! 멋져요" />
 </LinearLayout>

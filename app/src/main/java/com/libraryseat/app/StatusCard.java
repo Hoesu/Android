@@ -1,7 +1,12 @@
 package com.libraryseat.app;
 
 import android.content.Context;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
+
+import androidx.core.content.ContextCompat;
 
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.HistoryRepository;
@@ -25,15 +30,23 @@ public final class StatusCard {
         b.tvViolations.setText(ctx.getString(R.string.status_violations_format, s.violations));
         b.tvNextSuspension.setText(ctx.getString(R.string.status_next_suspension_format, s.toNextSuspension()));
 
-        // 최근 5회: ⭕(정상 퇴실) ❌(위반으로 반납), 오래된 것부터
+        // 최근 5회: ○(정상 퇴실) ×(위반으로 반납, 빨간색), 오래된 것부터 (윤지현 시안)
         if (s.recent.isEmpty()) {
             b.tvRecent.setText(R.string.status_recent_none);
         } else {
-            StringBuilder marks = new StringBuilder();
+            SpannableStringBuilder text = new SpannableStringBuilder(
+                    ctx.getString(R.string.status_recent_format, s.recent.size(), ""));
+            int red = ContextCompat.getColor(ctx, R.color.violation_text);
             for (String r : s.recent) {
-                marks.append(HistoryRepository.isViolation(r) ? "❌" : "⭕");
+                boolean bad = HistoryRepository.isViolation(r);
+                int start = text.length();
+                text.append(bad ? " ×" : " ○");
+                if (bad) {
+                    text.setSpan(new ForegroundColorSpan(red), start, text.length(),
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
             }
-            b.tvRecent.setText(ctx.getString(R.string.status_recent_format, s.recent.size(), marks.toString()));
+            b.tvRecent.setText(text);
         }
 
         long remaining = s.suspendedUntil - FirebaseRefs.serverNow();

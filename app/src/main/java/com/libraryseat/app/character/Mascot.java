@@ -2,11 +2,16 @@ package com.libraryseat.app.character;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.libraryseat.app.R;
 
 import com.libraryseat.app.databinding.ViewCharacterBinding;
 import com.libraryseat.app.databinding.ViewCharacterLargeBinding;
@@ -116,20 +121,29 @@ public final class Mascot {
 
     /** 대사를 직접 정해서 표시 (이미 골라 둔 대사를 다시 쓸 때) */
     public static void showLine(ViewCharacterBinding view, CharacterMood mood, Scene scene, String line) {
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, mood, scene, line);
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, mood, scene, line);
     }
 
     /** 큰 캐릭터 영역(view_character_large.xml: 말풍선 + 큰 그림)에 표시 */
     public static void show(ViewCharacterLargeBinding view, CharacterMood mood, Scene scene,
                             Object... formatArgs) {
         Context ctx = view.getRoot().getContext();
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, mood, scene, line(ctx, mood, scene, formatArgs));
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, mood, scene,
+                line(ctx, mood, scene, formatArgs));
     }
 
-    private static void apply(View root, ImageView iv, TextView tv,
+    /** 그림과 대사를 넣고, 악마 모드면 말풍선을 붉은색으로 (윤지현 시안) */
+    private static void apply(View root, ImageView iv, TextView tv, @Nullable ImageView tail,
                               CharacterMood mood, Scene scene, String line) {
+        Context ctx = root.getContext();
         root.setVisibility(View.VISIBLE);
-        iv.setImageResource(image(root.getContext(), mood, scene));
+        iv.setImageResource(image(ctx, mood, scene));
         tv.setText(line);
+
+        boolean bad = mood == CharacterMood.DEVIL;
+        ColorStateList bubble = bad ? ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.bubble_bad)) : null;
+        tv.setBackgroundTintList(bubble);
+        tv.setTextColor(ContextCompat.getColor(ctx, bad ? R.color.bubble_bad_text : R.color.bubble_text));
+        if (tail != null) tail.setImageTintList(bubble);
     }
 }

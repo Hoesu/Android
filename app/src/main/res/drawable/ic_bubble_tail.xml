@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 큰 말풍선 아래 꼬리 (아래를 향한 삼각형) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="16dp"
+    android:viewportWidth="26"
+    android:viewportHeight="16">
+    <path
+        android:fillColor="@color/bubble"
+        android:pathData="M0,0L26,0L13,16Z" />
+</vector>

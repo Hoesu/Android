@@ -1,8 +1,29 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.Project" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!--
+        앱 테마: 윤지현 시안(docs/seat-preview.html)의 색. 시안이 밝은 화면 기준이라 다크 모드에서도 같은 색을 쓴다.
+        색 값은 values/colors.xml
+    -->
+    <style name="Base.Theme.Project" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/brand_soft</item>
+        <item name="colorOnPrimaryContainer">@color/text_main</item>
+        <item name="colorSecondaryContainer">@color/brand_soft</item>
+        <item name="colorOnSecondaryContainer">@color/text_main</item>
+        <item name="colorSurface">@color/app_bg</item>
+        <item name="colorSurfaceContainer">@color/app_bg</item>
+        <item name="colorOnSurface">@color/text_main</item>
+        <item name="colorOnSurfaceVariant">@color/text_sub</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="android:colorBackground">@color/app_bg</item>
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:textColorPrimary">@color/text_main</item>
+        <item name="android:textColorSecondary">@color/text_sub</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/app_bg</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <style name="Theme.Project" parent="Base.Theme.Project" />
@@ -16,6 +37,8 @@
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:paddingHorizontal">20dp</item>
         <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="iconTint">@color/text_main</item>
         <item name="cornerRadius">16dp</item>
         <item name="icon">@drawable/ic_arrow_forward</item>
         <item name="iconGravity">end</item>

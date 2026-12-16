@@ -59,7 +59,7 @@
     <!-- 이용 기록 화면 -->
     <string name="history_title">이용 기록</string>
     <string name="history_heading">최근 이용 내역</string>
-    <string name="history_legend">최근 5회의 결과가 캐릭터의 태도를 정해요</string>
+    <string name="history_legend">○ 정상 퇴실　× 위반으로 자동 반납</string>
     <string name="history_empty">첫 이용을 마치면 여기에 기록돼요</string>
     <string name="history_time_format">%1$s – %2$s</string>
     <string name="history_result_checkout">정상 퇴실</string>
@@ -69,7 +69,7 @@
     <string name="status_name_format">%1$s (%2$s)</string>
     <string name="status_violations_format">누적 위반 %1$d회</string>
     <string name="status_next_suspension_format">다음 정지까지 %1$d회</string>
-    <string name="status_recent_format">최근 %1$d회: %2$s</string>
+    <string name="status_recent_format">최근 이용 %1$d회%2$s</string>
     <string name="status_recent_none">아직 이용 기록이 없어요</string>
     <string name="mood_angel">천사</string>
     <string name="mood_suspicious">의심</string>
@@ -109,20 +109,19 @@
     <string name="tag_already_have_seat_format">이미 %1$s 좌석을 사용 중입니다.\n먼저 그 좌석에서 퇴실해 주세요</string>
     <string name="tag_seat_taken">다른 사람이 사용 중인 좌석입니다</string>
     <string name="tag_checkin_done_format">체크인 완료!\n%1$s까지 이용할 수 있어요</string>
-    <string name="tag_choose_hours">몇 시간 이용할까요?</string>
-    <string name="tag_hours_title_format">%1$s 사용 시간 선택</string>
     <string name="hours_option_format">%1$d시간</string>
     <string name="hours_option_demo_format">%1$s (시연 %2$s)</string>
     <string name="tag_info_format">%1$s까지 이용 중\n연장은 %2$s부터 할 수 있어요</string>
     <string name="tag_info_can_extend_format">%1$s까지 이용 중\n지금 연장할 수 있어요</string>
     <string name="tag_info_overtime_format">사용 시간이 %1$s 지났어요\n%2$s 안에 퇴실하거나 연장하지 않으면 반납되고 위반이 기록돼요</string>
     <string name="tag_info_out_format">외출 중이에요 (사용 시간 멈춤, %1$s 남음)</string>
-    <string name="tag_extend_title">몇 시간 연장할까요?</string>
+    <string name="tag_hours_message_format">몇 시간 이용할까요?\n현재 시각 %1$s 기준</string>
+    <string name="tag_extend_message_format">몇 시간 연장할까요?\n원래 종료 시각 %1$s 기준 · 횟수 제한 없음</string>
+    <string name="hours_choice_format">%1$s · %2$s 종료</string>
     <string name="tag_extend_done_format">연장되었습니다\n%1$s까지 이용할 수 있어요</string>
     <string name="tag_extend_failed">연장하지 못했습니다. 다시 태그해 주세요</string>
     <string name="action_extend">연장</string>
     <string name="tag_choose_action">무엇을 할까요?</string>
-    <string name="tag_my_seat_title_format">내 좌석 %1$s</string>
     <string name="action_go_out">외출</string>
     <string name="action_come_back">복귀</string>
     <string name="action_check_out">퇴실</string>
