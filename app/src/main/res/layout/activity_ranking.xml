@@ -25,7 +25,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_month_pill"
+        android:background="@drawable/bg_white_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="4dp">
@@ -77,8 +77,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingHorizontal="12dp"
-        android:paddingBottom="12dp"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp"
         tools:itemCount="4"
         tools:listitem="@layout/item_ranking" />
 

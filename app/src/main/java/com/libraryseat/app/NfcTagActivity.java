@@ -348,8 +348,11 @@ public class NfcTagActivity extends AppCompatActivity {
                     i == primary ? R.layout.item_choice_primary : R.layout.item_choice, box, false);
             if (vertical) {
                 // 세로로 쌓을 때는 가로를 꽉 채운다 (레이아웃의 weight는 가로 한 줄용)
-                b.setLayoutParams(new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                int gap = Math.round(4 * getResources().getDisplayMetrics().density);
+                lp.setMargins(gap, gap, gap, gap);
+                b.setLayoutParams(lp);
             }
             b.setText(labels.get(i));
             Runnable action = actions.get(i);

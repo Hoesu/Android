@@ -30,6 +30,12 @@
     <color name="desk">#FFD9C7A7</color>        <!-- 책상 -->
     <color name="window">#FF9CC9E8</color>      <!-- 창가 -->
     <color name="warning_bg">#FFFFF3B0</color>
+    <!-- 화면 공통 (UI 개편) -->
+    <color name="card_white">#FFFFFFFF</color>     <!-- 흰 카드, 입력칸 -->
+    <color name="card_stroke">#FFEAE4D6</color>    <!-- 흰 카드 테두리 -->
+    <color name="hero_bad">#FF9A3B26</color>       <!-- 악마 모드 큰 카드 -->
+    <color name="on_hero_soft">#CCFFFFFF</color>   <!-- 짙은 카드 위 보조 글씨 -->
+    <color name="hero_chip">#29FFFFFF</color>      <!-- 짙은 카드 위 알약 배경 -->
     <color name="ranking_row">#FFF1EEE5</color>  <!-- 목록 한 줄, 상태 카드 -->
     <color name="ranking_me">#FFFFF0AC</color>   <!-- 랭킹에서 내 줄 -->
     <!-- 랭킹 시상대: 받침 색 / 동그라미 색 (금 / 은 / 동) -->

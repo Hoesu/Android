@@ -1,35 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 닉네임 설정 (가입 직후 한 번): 단계 표시 → 큰 제목 → 캐릭터 환영 → 닉네임 입력 → 시작 버튼 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
     tools:context=".ProfileSetupActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="32dp">
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="28dp">
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/profile_title"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:background="@drawable/bg_pill_good"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:text="@string/profile_step"
+            android:textColor="@color/brand"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/profile_subtitle"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
+            style="@style/ScreenTitle"
+            android:layout_marginTop="14dp"
+            android:text="@string/profile_title" />
+
+        <TextView
+            style="@style/ScreenSubtitle"
+            android:text="@string/profile_subtitle" />
 
         <!-- 캐릭터 영역: 신규 회원 환영 + 규칙 소개 -->
         <include
             android:id="@+id/character"
-            layout="@layout/view_character" />
+            layout="@layout/view_character"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="-16dp"
+            android:layout_marginTop="16dp" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilNickname"
@@ -54,7 +67,7 @@
             android:id="@+id/btnDone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="28dp"
             android:text="@string/btn_profile_done" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator

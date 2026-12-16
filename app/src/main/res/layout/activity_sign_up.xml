@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 회원가입: 큰 제목 → 안내 카드 → 학번·비밀번호·비밀번호 확인 → 가입 버튼 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -21,11 +22,33 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="32dp">
+            android:paddingHorizontal="24dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                style="@style/ScreenTitle"
+                android:text="@string/signup_heading" />
+
+            <TextView
+                style="@style/ScreenSubtitle"
+                android:text="@string/signup_subtitle" />
+
+            <!-- 안내: 가입하면 어떻게 쓰는지 -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_card"
+                android:lineSpacingExtra="3dp"
+                android:padding="16dp"
+                android:text="@string/signup_info"
+                android:textColor="@color/text_main"
+                android:textSize="14sp" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
                 android:hint="@string/hint_student_id">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -73,7 +96,7 @@
                 android:id="@+id/btnSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="28dp"
                 android:text="@string/btn_sign_up" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator

@@ -190,7 +190,7 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             b.tvName.setTypeface(null, mine ? Typeface.BOLD : Typeface.NORMAL);
             b.tvTime.setText(TimeFormat.duration(ctx, e.seconds * 1000));
             b.card.setCardBackgroundColor(ContextCompat.getColor(ctx,
-                    mine ? R.color.ranking_me : R.color.ranking_row));
+                    mine ? R.color.ranking_me : R.color.card_white));
 
             // 1위 착석 시간 대비 비율 (조금이라도 있으면 막대가 보이게 최소 2%)
             long top = entries.get(0).seconds;

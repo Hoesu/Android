@@ -1,83 +1,281 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    홈 화면 (윤지현 시안): 큰 인사말(캐릭터 대사) + 지금 상태 한 줄 + 화면 이동 버튼 + 아래쪽 큰 캐릭터 그림
+    홈 화면:
+    위) 날짜 + 앱 이름, 오른쪽 프로필 사진(누르면 내 프로필)
+    가운데) 짙은 초록 큰 카드: 지금 상태 알약 + 캐릭터 인사말 + 큰 캐릭터 (악마 모드면 붉은 카드)
+    아래) 타일 3개: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석) / 내 프로필(누적 위반)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingHorizontal="24dp"
+    android:paddingHorizontal="20dp"
     tools:context=".HomeActivity">
 
     <!-- 비콘 감지 문제 경고 (권한 / 블루투스 / 위치). 누르면 설정으로 이동 -->
     <TextView
-    android:id="@+id/tvWarning"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
-    android:background="@color/warning_bg"
-    android:padding="12dp"
-    android:textColor="@color/seat_text"
-    android:visibility="gone"
-    tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
-    tools:visibility="visible" />
-
-    <!-- 캐릭터의 인사말 (상황·모드별 대사: char_home_*) -->
-    <TextView
-        android:id="@+id/tvHeadline"
+        android:id="@+id/tvWarning"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceHeadlineMedium"
-        android:textStyle="bold"
-        tools:text="반가워요, 열공러!" />
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_warning"
+        android:padding="12dp"
+        android:textColor="@color/seat_text"
+        android:visibility="gone"
+        tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
+        tools:visibility="visible" />
 
-    <!-- 지금 상태 한 줄 -->
-    <TextView
-        android:id="@+id/tvSubline"
+    <!-- 위: 날짜 + 앱 이름 / 프로필 사진 -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="16dp"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        tools:text="A-02 · 15:30까지 이용 중" />
+        android:layout_marginTop="16dp"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSeats"
-        style="@style/HomeNavButton"
-        android:backgroundTint="@color/home_btn_seats"
-        android:text="@string/home_seats" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnRanking"
-        style="@style/HomeNavButton"
-        android:backgroundTint="@color/home_btn_ranking"
-        android:text="@string/ranking_title" />
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_sub"
+                android:textSize="14sp"
+                tools:text="12월 16일 수요일" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnProfile"
-        style="@style/HomeNavButton"
-        android:backgroundTint="@color/home_btn_profile"
-        android:text="@string/home_profile" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="@color/text_main"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-    <!-- 남는 공간을 채워서 캐릭터를 아래쪽에 붙인다 -->
-    <Space
+        <!-- 프로필 사진 (없으면 첫 글자). 누르면 내 프로필 -->
+        <FrameLayout
+            android:id="@+id/avatarBox"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/home_profile"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <TextView
+                android:id="@+id/tvAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textColor="@android:color/white"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                tools:text="회" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- 큰 캐릭터 카드 (남는 높이를 모두 쓴다) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/heroCard"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        app:cardBackgroundColor="@color/brand"
+        app:cardCornerRadius="28dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
 
-    <!-- 큰 캐릭터 그림 (상황·모드별: character_home_* → character_{모드}) -->
-    <com.libraryseat.app.character.MotionView
-        android:id="@+id/ivCharacter"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="22dp">
+
+            <!-- 지금 상태 한 줄 -->
+            <TextView
+                android:id="@+id/tvSubline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_hero_chip"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:textColor="@android:color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="A-02 · 15:30까지 이용 중" />
+
+            <!-- 캐릭터의 인사말 (상황·모드별 대사: char_home_*) -->
+            <TextView
+                android:id="@+id/tvHeadline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@android:color/white"
+                android:textSize="23sp"
+                android:textStyle="bold"
+                tools:text="반가워요, 열공러!\n오늘도 자리 지키러 왔군요" />
+
+            <!-- 큰 캐릭터 그림 (상황·모드별 애니메이션) -->
+            <com.libraryseat.app.character.MotionView
+                android:id="@+id/ivCharacter"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/character_desc"
+                android:minHeight="120dp"
+                android:scaleType="fitEnd"
+                tools:src="@drawable/character_angel" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 좌석 현황 (가로로 긴 타일) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/tileSeats"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/character_large"
-        android:contentDescription="@string/character_desc"
-        android:scaleType="fitCenter"
-        tools:src="@drawable/character_angel" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="@color/home_btn_seats"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/HomeTileIcon"
+                android:text="@string/home_icon_seats" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/HomeTileTitle"
+                    android:text="@string/home_seats" />
+
+                <TextView
+                    android:id="@+id/tvSeatsSub"
+                    style="@style/HomeTileSub"
+                    tools:text="지금 빈 좌석 2 / 4" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_arrow_forward"
+                app:tint="@color/text_main" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 엉덩이 랭킹 / 내 프로필 (반씩) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="16dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/tileRanking"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/home_btn_ranking"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/HomeTileIcon"
+                    android:text="@string/home_icon_ranking" />
+
+                <TextView
+                    style="@style/HomeTileTitle"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/ranking_title" />
+
+                <TextView
+                    android:id="@+id/tvRankingSub"
+                    style="@style/HomeTileSub"
+                    tools:text="이번 달 12시간 30분" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/tileProfile"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/home_btn_profile"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/HomeTileIcon"
+                    android:text="@string/home_icon_profile" />
+
+                <TextView
+                    style="@style/HomeTileTitle"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/home_profile" />
+
+                <TextView
+                    android:id="@+id/tvProfileSub"
+                    style="@style/HomeTileSub"
+                    tools:text="위반 기록 없음" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 
 </LinearLayout>

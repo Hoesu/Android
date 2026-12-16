@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    NFC 태그 화면 (윤지현 시안): 큰 좌석 번호 → 안내 문구 → 선택 버튼 → 좌석 현황 보기 → 꼬리 달린 말풍선 + 큰 캐릭터.
+    NFC 태그 화면: 짙은 초록 좌석 카드(좌석 번호 + 안내 문구) → 선택 버튼 → 좌석 현황 보기 → 말풍선 + 큰 캐릭터.
     선택 버튼(외출/연장/퇴실, 사용 시간)은 NfcTagActivity가 상황에 맞게 llChoices에 넣는다.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -16,40 +17,74 @@
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingVertical="24dp">
+        android:paddingVertical="20dp">
 
-        <TextView
-            android:id="@+id/tvSeatId"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="40sp"
-            android:textStyle="bold"
-            tools:text="A-02" />
-
-        <TextView
-            android:id="@+id/tvMessage"
+        <!-- 좌석 카드 -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textSize="18sp"
-            tools:text="16:00까지 이용 가능" />
+            app:cardBackgroundColor="@color/brand"
+            app:cardCornerRadius="28dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
-        <com.google.android.material.progressindicator.CircularProgressIndicator
-            android:id="@+id/progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:indeterminate="true"
-            android:visibility="gone" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_hero_chip"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="@string/tag_seat_label"
+                    android:textColor="@android:color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvSeatId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="48sp"
+                    android:textStyle="bold"
+                    tools:text="A-02" />
+
+                <TextView
+                    android:id="@+id/tvMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/on_hero_soft"
+                    android:textSize="16sp"
+                    tools:text="몇 시간 이용할까요?\n현재 시각 14:00 기준" />
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:indeterminate="true"
+                    android:visibility="gone"
+                    app:indicatorColor="@android:color/white" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- 선택 버튼 자리 (외출 / 연장 / 퇴실, 또는 사용 시간 1~4시간) -->
         <LinearLayout
             android:id="@+id/llChoices"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginHorizontal="-4dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal" />
 
         <Button
@@ -58,7 +93,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="@string/btn_seat_list" />
+            android:text="@string/btn_seat_list"
+            android:textColor="@color/text_sub" />
 
         <!-- 남는 공간을 채워서 캐릭터를 아래쪽에 붙인다 -->
         <Space

@@ -2,7 +2,9 @@ package com.libraryseat.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.format.DateFormat;
 
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -13,13 +15,15 @@ import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.MyScene;
 import com.libraryseat.app.character.SceneLine;
 import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatState;
 import com.libraryseat.app.databinding.ActivityHomeBinding;
 
 /**
- * 홈 화면 (윤지현 시안). 로그인하면 처음 보는 화면.
- * - 캐릭터가 큰 글씨로 인사하고(상황·모드별 대사 char_home_*), 아래에 큰 캐릭터 그림을 보여준다.
- * - 지금 내 상태를 한 줄로 보여주고, 좌석 현황 / 엉덩이 랭킹 / 내 프로필로 이동한다.
+ * 홈 화면. 로그인하면 처음 보는 화면.
+ * - 위: 오늘 날짜, 앱 이름, 프로필 사진(누르면 내 프로필)
+ * - 큰 카드: 지금 상태 한 줄 + 캐릭터 인사말(상황·모드별 대사 char_home_*) + 큰 캐릭터. 악마 모드면 붉은 카드
+ * - 타일: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석 시간) / 내 프로필(누적 위반)
  */
 public class HomeActivity extends StatusActivity {
 
@@ -40,9 +44,10 @@ public class HomeActivity extends StatusActivity {
             return insets;
         });
 
-        binding.btnSeats.setOnClickListener(v -> startActivity(new Intent(this, SeatListActivity.class)));
-        binding.btnRanking.setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
-        binding.btnProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+        binding.tileSeats.setOnClickListener(v -> startActivity(new Intent(this, SeatListActivity.class)));
+        binding.tileRanking.setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
+        binding.tileProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+        binding.avatarBox.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
 
         startStatus(binding.tvWarning, true);
     }
@@ -58,6 +63,28 @@ public class HomeActivity extends StatusActivity {
         binding.tvHeadline.setText(sceneLine.line(this, mood, my.home, name));
         binding.ivCharacter.play(Mascot.image(this, mood, my.home, my.elapsedMs, 0));
         binding.tvSubline.setText(subline(now));
+        binding.heroCard.setCardBackgroundColor(ContextCompat.getColor(this,
+                mood == CharacterMood.DEVIL ? R.color.hero_bad : R.color.brand));
+
+        binding.tvDate.setText(DateFormat.format(getString(R.string.home_date_format), System.currentTimeMillis()));
+        Avatar.bind(binding.tvAvatar, binding.ivPhoto, name, status.photo);
+        binding.tvSeatsSub.setText(getString(R.string.home_seats_sub_format, emptySeats(now), AppConfig.SEAT_IDS.length));
+        binding.tvRankingSub.setText(status.monthSeconds > 0
+                ? getString(R.string.home_ranking_sub_format, TimeFormat.duration(this, status.monthSeconds * 1000L))
+                : getString(R.string.home_ranking_sub_none));
+        binding.tvProfileSub.setText(status.violations > 0
+                ? getString(R.string.home_profile_sub_format, (int) status.violations)
+                : getString(R.string.home_profile_sub_clean));
+    }
+
+    /** 지금 비어 있는 실제 좌석 수 */
+    private int emptySeats(long now) {
+        int count = 0;
+        for (String id : AppConfig.SEAT_IDS) {
+            Seat seat = status.seats == null ? null : status.seats.child(id).getValue(Seat.class);
+            if (seat == null || SeatState.of(seat, now) == SeatState.EMPTY) count++;
+        }
+        return count;
     }
 
     /** 지금 상태 한 줄 */
