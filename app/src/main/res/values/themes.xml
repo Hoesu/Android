@@ -28,6 +28,35 @@
 
     <style name="Theme.Project" parent="Base.Theme.Project" />
 
+    <!-- 상태 카드: 왼쪽 항목 이름 ("다음 정지까지", "최근 이용") -->
+    <style name="StatusCardLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/text_sub</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- 상태 카드: 정지 게이지 한 칸 -->
+    <style name="StatusStrike">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">10dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:background">@drawable/bg_dot_off</item>
+    </style>
+
+    <!-- 상태 카드: 최근 이용 한 칸 (○ 정상 퇴실 / × 위반 / 점선 = 아직 없음) -->
+    <style name="StatusSlot">
+        <item name="android:layout_width">28dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:layout_marginStart">5dp</item>
+        <item name="android:background">@drawable/bg_slot_empty</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
     <!-- 화면 안의 구역 제목 (예: 프로필의 "이용 통계", "내 정보") -->
     <style name="SectionTitle">
         <item name="android:layout_width">match_parent</item>

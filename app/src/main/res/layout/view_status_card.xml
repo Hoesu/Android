@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    내 상태 카드: 닉네임(학번), 누적 위반, 다음 정지까지 남은 횟수, 최근 5회 결과, 정지 중이면 남은 기간.
-    좌석 현황 / 내 프로필 / 이용 기록 화면에서 <include>로 함께 쓴다. 내용은 StatusCard.bind()가 채운다.
+    내 상태 카드. 좌석 현황 / 내 프로필 / 이용 기록 화면에서 <include>로 함께 쓴다. 내용은 StatusCard.bind()가 채운다.
+
+    ┌──────────────────────────────────────┐
+    │ (열)  열공러                [위반 4회] │  ← 닉네임 첫 글자, 닉네임, 학번, 누적 위반
+    │       2019195061                     │
+    │ ──────────────────────────────────── │
+    │ 다음 정지까지        ▮▮▯  1회 남음     │  ← 위반 3회마다 정지: 이번 주기에 쌓인 위반
+    │ 최근 이용            ○ × ○ ◌ ◌        │  ← 최근 5회 (오래된 것 → 최근 것), 빈 칸은 점선
+    │ [ 이용 정지 중 · 남은 기간 3일 ]        │  ← 정지 중일 때만
+    └──────────────────────────────────────┘
     (캐릭터 모드 이름은 보여주지 않는다)
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -11,68 +19,175 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginBottom="4dp"
-    app:cardCornerRadius="12dp"
     app:cardBackgroundColor="@color/ranking_row"
+    app:cardCornerRadius="18dp"
     app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="16dp">
 
-        <TextView
-            android:id="@+id/tvMyName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="@color/text_main"
-            android:textStyle="bold"
-            tools:text="열공러 (2019195061)" />
-
+        <!-- 머리: 첫 글자 동그라미 + 닉네임/학번 + 누적 위반 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:baselineAligned="true"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvAvatar"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_avatar"
+                android:gravity="center"
+                android:textColor="@android:color/white"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                tools:text="열" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvMyName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textColor="@color/text_main"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    tools:text="열공러" />
+
+                <TextView
+                    android:id="@+id/tvStudentId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_sub"
+                    android:textSize="13sp"
+                    tools:text="2019195061" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvViolations"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:background="@drawable/bg_pill_bad"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
                 android:textColor="@color/violation_text"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="누적 위반 4회" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="14dp"
+            android:background="#FFE4E0D5" />
+
+        <!-- 다음 정지까지: 3칸 게이지 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/StatusCardLabel"
+                android:text="@string/status_next_label" />
+
+            <View
+                android:id="@+id/strike1"
+                style="@style/StatusStrike" />
+
+            <View
+                android:id="@+id/strike2"
+                style="@style/StatusStrike" />
+
+            <View
+                android:id="@+id/strike3"
+                style="@style/StatusStrike" />
 
             <TextView
                 android:id="@+id/tvNextSuspension"
-                android:textColor="@color/text_sub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                tools:text="다음 정지까지 2회" />
+                android:layout_marginStart="10dp"
+                android:minWidth="56dp"
+                android:gravity="end"
+                android:textColor="@color/text_main"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="1회 남음" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvRecent"
-            android:textColor="@color/text_main"
-            android:textSize="15sp"
-            android:layout_width="wrap_content"
+        <!-- 최근 이용 5회 -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="최근 이용 5회 ○ ○ × ○ ×" />
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
+            <TextView
+                style="@style/StatusCardLabel"
+                android:text="@string/status_recent_label" />
+
+            <TextView
+                android:id="@+id/slot1"
+                style="@style/StatusSlot"
+                tools:background="@drawable/bg_slot_good"
+                tools:text="○" />
+
+            <TextView
+                android:id="@+id/slot2"
+                style="@style/StatusSlot"
+                tools:background="@drawable/bg_slot_bad"
+                tools:text="×" />
+
+            <TextView
+                android:id="@+id/slot3"
+                style="@style/StatusSlot" />
+
+            <TextView
+                android:id="@+id/slot4"
+                style="@style/StatusSlot" />
+
+            <TextView
+                android:id="@+id/slot5"
+                style="@style/StatusSlot" />
+        </LinearLayout>
+
+        <!-- 기록이 없을 때 안내 -->
+        <TextView
+            android:id="@+id/tvRecentHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="end"
+            android:text="@string/status_recent_none"
+            android:textColor="@color/text_sub"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- 이용 정지 중일 때만 -->
         <TextView
             android:id="@+id/tvSuspended"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_banner_bad"
+            android:gravity="center"
+            android:padding="10dp"
             android:textColor="@color/violation_text"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:visibility="gone"
             tools:text="이용 정지 중 · 남은 기간 3일"

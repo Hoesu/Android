@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 상태 카드 최근 이용 칸: 아직 기록 없음 (점선 동그라미) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/outline"
+        android:dashWidth="3dp"
+        android:dashGap="3dp" />
+</shape>

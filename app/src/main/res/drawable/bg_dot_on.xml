@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 상태 카드 정지 게이지: 채워진 칸 (이번 정지 주기에 쌓인 위반) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/violation_text" />
+    <corners android:radius="4dp" />
+</shape>

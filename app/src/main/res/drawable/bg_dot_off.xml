@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 상태 카드 정지 게이지: 빈 칸 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFE4E0D5" />
+    <corners android:radius="4dp" />
+</shape>

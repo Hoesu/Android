@@ -78,11 +78,13 @@
     <string name="history_result_away">자리 비움 반납</string>
     <string name="history_result_overtime">시간 초과 반납</string>
     <!-- 상태 카드 (v0.5) -->
-    <string name="status_name_format">%1$s (%2$s)</string>
     <string name="status_violations_format">누적 위반 %1$d회</string>
-    <string name="status_next_suspension_format">다음 정지까지 %1$d회</string>
-    <string name="status_recent_format">최근 이용 %1$d회%2$s</string>
-    <string name="status_recent_none">아직 이용 기록이 없어요</string>
+    <string name="status_next_label">다음 정지까지</string>
+    <string name="status_next_count_format">%1$d회 남음</string>
+    <string name="status_recent_label">최근 이용</string>
+    <string name="status_recent_none">첫 이용을 마치면 여기에 채워져요</string>
+    <string name="status_mark_good">○</string>
+    <string name="status_mark_bad">×</string>
     <string name="mood_angel">천사</string>
     <string name="mood_suspicious">의심</string>
     <string name="mood_nagging">잔소리</string>
