@@ -126,61 +126,86 @@
     </string-array>
 
     <!-- ===== NFC 태그 결과 화면 ===== -->
+    <!-- 말풍선은 7자 이내 한마디 (docs/character-dialogue.md). 좌석·시간 같은 정보는 화면 위쪽 띠에 따로 나온다 -->
 
     <!-- 빈 좌석 태그 → 사용 시간 선택 (천사) -->
     <string-array name="char_choose_hours">
-        <item>오늘은 몇 시간 달려볼까요? 최대 4시간!</item>
+        <item>몇 시간?</item>
+        <item>얼마나?</item>
+        <item>자신 있어?</item>
     </string-array>
-    <!-- 체크인 (천사). %1$s=좌석, %2$s=종료 시각 -->
+    <!-- 체크인 (천사) -->
     <string-array name="char_checkin">
-        <item>%1$s 자리 접수 완료! %2$s까지 화이팅</item>
-        <item>어서 와요! 집중 모드 시작</item>
+        <item>앉아!</item>
+        <item>옳지</item>
+        <item>착석.</item>
     </string-array>
-    <!-- 연장 (천사). %1$s=새 종료 시각 -->
+    <!-- 연장 (천사) -->
     <string-array name="char_extend">
-        <item>%1$s까지 연장 완료! 그 엉덩이 칭찬해</item>
+        <item>독하다</item>
+        <item>또?</item>
+        <item>인정</item>
     </string-array>
     <!-- 외출 태그 (천사) -->
     <string-array name="char_go_out">
-        <item>다녀와~ 2시간 안에만 와! 사용 시간은 멈춰 둘게</item>
+        <item>어디 가</item>
+        <item>나도!</item>
+        <item>간식은?</item>
     </string-array>
     <!-- 외출 후 복귀 (천사) -->
     <string-array name="char_come_back">
-        <item>돌아왔구나! 다시 집중해 볼까요</item>
+        <item>왔냐?</item>
+        <item>살았네</item>
+        <item>늦었어</item>
     </string-array>
     <!-- 퇴실 (천사) -->
     <string-array name="char_check_out">
-        <item>오늘도 수고했어요! 짐 잘 챙겼죠?</item>
+        <item>고생했다</item>
+        <item>해방이다</item>
+        <item>내일 봐</item>
     </string-array>
     <!-- 내 좌석 태그 → 외출/연장/퇴실 선택 (천사) -->
     <string-array name="char_choose_action">
-        <item>잠깐 나가요, 아니면 오늘은 끝?</item>
+        <item>왜 불러?</item>
+        <item>뭐 할래?</item>
+        <item>무슨 일?</item>
     </string-array>
     <!-- 사용 시간 초과 중 내 좌석 태그 → 연장/퇴실 선택 (악마) -->
     <string-array name="char_choose_action_overtime">
-        <item>이제 왔어? 연장할 거야, 집에 갈 거야?</item>
+        <item>이제야?</item>
+        <item>빨리 골라</item>
+        <item>늦었다</item>
     </string-array>
     <!-- 신규 회원 프로필 설정 화면 (천사): 환영 + 규칙 소개 -->
     <string-array name="char_welcome">
-        <item>어서 와요! NFC로 앉고, 2시간 넘게 비우면 자리는 반납이에요</item>
-        <item>반가워요! 규칙만 잘 지키면 저는 계속 천사랍니다</item>
+        <item>넌 뭐야?</item>
+        <item>신입인가?</item>
+        <item>반갑개</item>
     </string-array>
 
-    <!-- 이용 정지 중 체크인 시도 (악마). %1$s=남은 정지 기간 -->
+    <!-- 이용 정지 중 체크인 시도 (악마) -->
     <string-array name="char_suspended">
-        <item>어딜 앉으려고? 정지 %1$s 남았거든</item>
+        <item>꿈 깨</item>
+        <item>어딜</item>
+        <item>안 돼</item>
     </string-array>
-    <!-- 이미 다른 좌석 사용 중 (천사). %1$s=내 좌석 -->
+    <!-- 이미 다른 좌석 사용 중 (천사) -->
     <string-array name="char_already_have_seat">
-        <item>자리 두 개는 욕심이에요. %1$s부터 퇴실해요</item>
+        <item>욕심쟁이</item>
+        <item>분신술?</item>
+        <item>하나만 해</item>
     </string-array>
     <!-- 남이 쓰는 좌석 (천사) -->
     <string-array name="char_seat_taken">
-        <item>여긴 주인이 있어요. 다른 자리를 찾아봐요</item>
+        <item>임자 있음</item>
+        <item>눈치 챙겨</item>
+        <item>남의 거야</item>
     </string-array>
     <!-- 오류·로그인 필요 등 (천사) -->
     <string-array name="char_error">
-        <item>앗, 잠깐 문제가 생겼어요</item>
+        <item>어라?</item>
+        <item>멍…</item>
+        <item>내 탓 아님</item>
     </string-array>
 
     <!-- ===== 엉덩이 랭킹 화면 (기획서 4-8) ===== -->

@@ -21,9 +21,9 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_seat_header"
         android:gravity="center_vertical"
-        android:minHeight="84dp"
+        android:minHeight="96dp"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/tvSeatId"
@@ -33,7 +33,7 @@
             android:paddingHorizontal="14dp"
             android:paddingVertical="10dp"
             android:textColor="@android:color/white"
-            android:textSize="22sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             tools:text="A-02" />
 
@@ -49,15 +49,16 @@
                 android:layout_height="wrap_content"
                 android:text="@string/tag_seat_label"
                 android:textColor="@color/on_hero_soft"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:lineSpacingExtra="2dp"
                 android:textColor="@android:color/white"
-                android:textSize="16sp"
+                android:textSize="21sp"
                 android:textStyle="bold"
                 tools:text="몇 시간 이용할까요?" />
         </LinearLayout>

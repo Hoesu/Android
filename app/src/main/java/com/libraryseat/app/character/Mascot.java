@@ -178,6 +178,9 @@ public final class Mascot {
         Context ctx = view.getRoot().getContext();
         apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, mood, image(ctx, mood, scene),
                 line(ctx, mood, scene, formatArgs));
+        // 말풍선과 강아지를 한 덩어리로 맞추고, 대사가 나올 때마다 말풍선이 튀어나온다 (CharacterReaction)
+        CharacterReaction.fit(view);
+        CharacterReaction.play(view);
     }
 
     /** 그림과 대사를 넣고, 악마 모드면 말풍선을 붉은색으로 (윤지현 시안) */
