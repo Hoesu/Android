@@ -1,16 +1,35 @@
 # 캐릭터 작업 가이드 (윤지현)
 
 캐릭터의 그림과 대사는 **코드를 고치지 않고 파일만 추가하거나 바꾸면** 앱 전체에 반영된다.
-현재 들어 있는 그림과 대사는 모두 **임시**다.
+그림은 치와와 애니메이션 17종(`res/drawable-nodpi/chi_*.webp`)이 들어 있고, 대사는 아직 **임시**다.
 
 ## 1. 핵심 규칙: 상황 × 모드
 캐릭터가 나올 때 앱은 **지금 상황**(예: 체크인 완료)과 **사용자의 모드**(천사/의심/잔소리/악마)를 알고 있다.
 그리고 둘을 조합한 **이름**으로 그림과 대사를 찾는다. 위에서부터 있는 것을 쓴다.
 
-| | 1순위: 상황 + 모드 | 2순위: 상황만 | 3순위: 모드만 |
+| | 1순위: 상황 + 모드 | 2순위: 상황만 | 3순위: 기본 |
 |---|---|---|---|
 | **대사** (`res/values/character.xml`) | `char_{상황}_{모드}` | `char_{상황}` | — |
-| **그림** (`res/drawable/`) | `character_{상황}_{모드}` | `character_{상황}` | `character_{모드}` |
+| **그림** (`res/drawable/`) | `character_{상황}_{모드}` | `character_{상황}` | 상황별 치와와 애니메이션 (아래 표) |
+
+**상황별 치와와 애니메이션** (`character/Mascot.java`의 `motion()`): `character_*` 파일이 없을 때 쓰인다.
+
+| 상황 | 애니메이션 |
+|---|---|
+| 가입 환영, 체크인, 복귀 | `chi_joy` (기쁨) |
+| 퇴실 | `chi_gratitude` (감사) |
+| 연장, 랭킹 4위 이하 | `chi_applause` (박수) |
+| 랭킹 1 / 2 / 3위 | `chi_rank_gold` / `chi_rank_silver` / `chi_rank_bronze` |
+| 이용 정지 (홈, 좌석 현황, NFC, 아침 알림) | `chi_suspended` |
+| 외출 중 (시간이 지날수록) | `chi_waiting` → 1시간 30분 `chi_sad` → 1시간 50분 `chi_howl` |
+| 무단 자리 비움 (시간이 지날수록) | `chi_suspicious` → 30분 `chi_sulking` → 1시간 `chi_shocked` → 1시간 30분 `chi_angry` → 1시간 50분 `chi_rage` |
+| 사용 시간 초과 | `chi_shocked` → 10분 `chi_angry` → 20분 `chi_rage` |
+| 남의 좌석, 이미 다른 좌석 사용 중, 오류 | `chi_shocked` (놀람) |
+| 사용 중 (천사 모드) | `chi_peace` |
+| 그 밖의 상황 | 모드 기본 그림: 천사 `chi_base` / 의심 `chi_suspicious` / 잔소리 `chi_sulking` / 악마 `chi_angry` (`CharacterMood.java`) |
+
+- 시간에 따라 바뀌는 시점은 알림이 가는 시점과 같다 (`AppConfig`의 `OUT_ALERT_TIMES`, `AWAY_ALERT_TIMES`, `TIME_ALERT_TIMES`). 시연 모드에서는 함께 줄어든다.
+- 미리보기 화면에서는 시간이 0인 기준(첫 단계)의 그림이 나온다.
 
 - 모드 이름: `angel`(천사, 최근 5회 중 위반 0~1회) / `suspicious`(의심, 2회) / `nagging`(잔소리, 3회) / `devil`(악마, 4~5회 또는 정지 중)
 - 모드 이름("천사 모드" 등)은 사용자 화면에 **글자로 표시하지 않는다.** 그림과 말투로만 드러난다.
@@ -71,7 +90,10 @@
 ## 4. 그림 넣는 법 — `app/src/main/res/drawable/`
 - PNG나 WebP 파일을 위 이름 규칙대로 넣는다. 이름은 **영문 소문자, 숫자, `_`만** 쓸 수 있다.
 - 같은 이름의 임시 그림(`.xml`)이 있으면 지운다. (같은 이름이 두 개면 빌드 오류)
-- 모드 기본 그림 4개는 꼭 있어야 한다: `character_angel`, `character_suspicious`, `character_nagging`, `character_devil`
+- 움직이는 그림은 `drawable-nodpi/`에 `chi_` 이름으로 넣는다. `chi_`로 시작하는 그림만 반복 재생된다 (`character/MotionView.java`).
+  - 움직이는 그림은 백그라운드에서 연 뒤 표시하고, 화면에 보일 때만 재생한다.
+  - 지금 17개 합계 약 17MB(432×432, 48프레임). 새로 넣을 때도 비슷한 크기로 맞출 것.
+- `character_angel` 등 `drawable/`의 `.xml` 임시 그림 4개는 지금 쓰이지 않는다 (모드 기본 그림이 `chi_*`로 바뀜).
 - 투명 배경 정사각형을 추천한다. 크기는 화면마다 다르다.
   - 작게(72dp, `view_character.xml`): 좌석 현황, 내 프로필, 랭킹, 회원가입
   - 크게(높이 220dp, `values/dimens.xml`의 `character_large`): 홈, NFC 태그 결과 (`view_character_large.xml`)
