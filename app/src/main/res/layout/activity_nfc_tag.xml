@@ -1,205 +1,195 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    NFC 태그 화면: 짙은 초록 좌석 카드(좌석 번호 + 안내 문구) → 선택 버튼 → 좌석 현황 보기 → 말풍선 + 큰 캐릭터.
-    선택 버튼(외출/연장/퇴실, 사용 시간)은 NfcTagActivity가 상황에 맞게 llChoices에 넣는다.
+    NFC 태그 화면 (스크롤 없이 한 화면):
+    위) 좌석 띠: [A-02] + "열람실 좌석" + 안내 문구 (처리 중이면 오른쪽에 동그라미)
+    가운데) 말풍선 + 캐릭터. 남는 높이만큼만 차지하고, 시간 휠을 펼치면 알아서 줄어든다
+    아래) 선택 버튼(외출/연장/퇴실) 또는 시간 고르기, 좌석 현황 보기
 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="16dp"
     tools:context=".NfcTagActivity">
 
+    <!-- 좌석 띠 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="20dp">
+        android:background="@drawable/bg_seat_header"
+        android:gravity="center_vertical"
+        android:minHeight="84dp"
+        android:orientation="horizontal"
+        android:padding="14dp">
 
-        <!-- 좌석 카드 -->
+        <TextView
+            android:id="@+id/tvSeatId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_seat_badge"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:textColor="@android:color/white"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            tools:text="A-02" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tag_seat_label"
+                android:textColor="@color/on_hero_soft"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="몇 시간 이용할까요?" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@android:color/white"
+            app:indicatorSize="28dp"
+            app:trackThickness="3dp" />
+    </LinearLayout>
+
+    <!-- 말풍선 + 캐릭터 (남는 높이만큼). 내용은 NfcTagActivity에서 상황별로 표시 -->
+    <include
+        android:id="@+id/character"
+        layout="@layout/view_character_large"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginVertical="12dp"
+        android:layout_weight="1" />
+
+    <!-- 선택 버튼 자리 (외출 / 연장 / 퇴실) -->
+    <LinearLayout
+        android:id="@+id/llChoices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="-4dp"
+        android:orientation="horizontal" />
+
+    <!--
+        사용 시간 / 연장 시간 고르기: 접힌 칸("2시간 · 16:00 종료 ▾")을 누르면 아래로 스크롤 휠이 펼쳐진다.
+        고른 뒤 아래 버튼으로 체크인(또는 연장). NfcTagActivity.showHourPicker()가 채운다
+    -->
+    <LinearLayout
+        android:id="@+id/hourPicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/brand"
-            app:cardCornerRadius="28dp"
+            app:cardBackgroundColor="@color/card_white"
+            app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/card_stroke"
+            app:strokeWidth="1.5dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="22dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_hero_chip"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:text="@string/tag_seat_label"
-                    android:textColor="@android:color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvSeatId"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="48sp"
-                    android:textStyle="bold"
-                    tools:text="A-02" />
-
-                <TextView
-                    android:id="@+id/tvMessage"
+                <!-- 접힌 칸: 누르면 펼치기 / 접기 -->
+                <LinearLayout
+                    android:id="@+id/hourToggle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/on_hero_soft"
-                    android:textSize="16sp"
-                    tools:text="몇 시간 이용할까요?\n현재 시각 14:00 기준" />
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="10dp">
 
-                <com.google.android.material.progressindicator.CircularProgressIndicator
-                    android:id="@+id/progress"
-                    android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvHourLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text_sub"
+                            android:textSize="13sp"
+                            tools:text="사용 시간" />
+
+                        <TextView
+                            android:id="@+id/tvHourValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="@color/text_main"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            tools:text="2시간 · 16:00 종료" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/ivHourArrow"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_expand_more"
+                        app:tint="@color/text_main" />
+                </LinearLayout>
+
+                <!-- 펼치면 보이는 스크롤 휠 -->
+                <NumberPicker
+                    android:id="@+id/npHours"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:indeterminate="true"
+                    android:layout_marginBottom="8dp"
                     android:visibility="gone"
-                    app:indicatorColor="@android:color/white" />
+                    tools:visibility="visible" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 선택 버튼 자리 (외출 / 연장 / 퇴실, 또는 사용 시간 1~4시간) -->
-        <LinearLayout
-            android:id="@+id/llChoices"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="-4dp"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal" />
-
-        <!--
-            사용 시간 / 연장 시간 고르기: 접힌 칸("2시간 · 16:00 종료 ▾")을 누르면 아래로 스크롤 휠이 펼쳐진다.
-            고른 뒤 아래 버튼으로 체크인(또는 연장). NfcTagActivity.showHourPicker()가 채운다
-        -->
-        <LinearLayout
-            android:id="@+id/hourPicker"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/card_white"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/card_stroke"
-                app:strokeWidth="1.5dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <!-- 접힌 칸: 누르면 펼치기 / 접기 -->
-                    <LinearLayout
-                        android:id="@+id/hourToggle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center_vertical"
-                        android:minHeight="64dp"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="18dp"
-                        android:paddingVertical="10dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvHourLabel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/text_sub"
-                                android:textSize="13sp"
-                                tools:text="사용 시간" />
-
-                            <TextView
-                                android:id="@+id/tvHourValue"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="@color/text_main"
-                                android:textSize="18sp"
-                                android:textStyle="bold"
-                                tools:text="2시간 · 16:00 종료" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:id="@+id/ivHourArrow"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_expand_more"
-                            app:tint="@color/text_main" />
-                    </LinearLayout>
-
-                    <!-- 펼치면 보이는 스크롤 휠 -->
-                    <NumberPicker
-                        android:id="@+id/npHours"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
-                        android:visibility="gone"
-                        tools:visibility="visible" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <Button
-                android:id="@+id/btnHourConfirm"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                tools:text="@string/btn_check_in_hours" />
-        </LinearLayout>
-
         <Button
-            android:id="@+id/btnSeatList"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/btn_seat_list"
-            android:textColor="@color/text_sub" />
-
-        <!-- 남는 공간을 채워서 캐릭터를 아래쪽에 붙인다 -->
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <!-- 큰 캐릭터 영역(꼬리 달린 말풍선 + 큰 그림). 내용은 NfcTagActivity에서 상황별로 표시 -->
-        <include
-            android:id="@+id/character"
-            layout="@layout/view_character_large"
+            android:id="@+id/btnHourConfirm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
+            android:layout_marginTop="12dp"
+            tools:text="@string/btn_check_in_hours" />
     </LinearLayout>
-</ScrollView>
+
+    <Button
+        android:id="@+id/btnSeatList"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="4dp"
+        android:text="@string/btn_seat_list"
+        android:textColor="@color/text_sub" />
+
+</LinearLayout>

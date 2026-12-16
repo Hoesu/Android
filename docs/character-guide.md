@@ -97,7 +97,7 @@
 - 투명 배경 정사각형을 추천한다. 크기는 화면마다 다르다.
   - 작게(72dp, `view_character.xml`): 닉네임 설정 (좌석 현황·내 프로필·랭킹 위쪽 캐릭터는 v0.7에서 뺌)
   - 랭킹 인트로(`activity_ranking.xml`의 `ivIntro`, 320dp): 들어갈 때 한 번, `rank_top` / `rank_normal` / `rank_none` 대사와 금·은·동 / 박수 / 기본 애니메이션
-  - 크게(높이 220dp, `values/dimens.xml`의 `character_large`): 홈, NFC 태그 결과 (`view_character_large.xml`)
+  - 크게: 홈(큰 초록 카드 안, 남는 높이만큼), NFC 태그 결과(`view_character_large.xml`, 말풍선 아래 남는 높이만큼. 시간 휠을 펼치면 줄어듦)
   - 큰 화면에서도 깨지지 않도록 512px 이상으로 만들 것
 
 ## 5. 확인 방법: 캐릭터 미리보기 화면

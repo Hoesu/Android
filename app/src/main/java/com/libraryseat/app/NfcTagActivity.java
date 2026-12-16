@@ -68,9 +68,12 @@ public class NfcTagActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         binding = ActivityNfcTagBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        // 시스템 바 여백을 레이아웃의 원래 여백(좌우 20dp, 위아래 16dp)에 더한다
+        int padH = binding.getRoot().getPaddingLeft();
+        int padV = binding.getRoot().getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            v.setPadding(padH + bars.left, padV + bars.top, padH + bars.right, padV + bars.bottom);
             return insets;
         });
         binding.btnSeatList.setOnClickListener(v -> goToSeatList());

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- 큰 캐릭터 그림 높이 (홈, NFC 태그 결과 화면). 좌석 현황·랭킹 등은 72dp -->
-    <dimen name="character_large">220dp</dimen>
-</resources>
