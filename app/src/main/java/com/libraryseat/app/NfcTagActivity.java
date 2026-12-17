@@ -94,6 +94,10 @@ public class NfcTagActivity extends AppCompatActivity {
         // 인텐트의 data에서 좌석 ID를 꺼낸다: libraryseat://seat/A-01 → "A-01"
         relief = false;
         demo = DemoHomeActivity.account(this);
+        if (Tutorial.owns(demo)) {
+            startTutorialTag();
+            return;
+        }
         if (demo != null) {
             // 체험 버튼은 로컬 좌석만 읽으며 실제 인증·저장 경로로 넘어가지 않는다.
             seatId = "A-01";
@@ -212,6 +216,10 @@ public class NfcTagActivity extends AppCompatActivity {
         showHourPicker(0, AppConfig.MAX_CHECKIN_HOURS, hours -> {
                     String end = TimeFormat.clock(FirebaseRefs.serverNow() + hours * AppConfig.USE_HOUR_MS);
                     showLoading();
+                    if (demo != null) {
+                        completeTutorial(Scene.CHECKIN, hours);
+                        return;
+                    }
                     SeatRepository.checkIn(seatId, studentId, hours, callback(
                             getString(R.string.tag_checkin_done_format, end),
                             getString(R.string.tag_seat_taken),
@@ -293,7 +301,8 @@ public class NfcTagActivity extends AppCompatActivity {
                     String end = TimeFormat.clock(seat.endAt + hours * AppConfig.USE_HOUR_MS);
                     showLoading();
                     if (demo != null) {
-                        completeDemo(Scene.EXTEND, hours);
+                        if (Tutorial.owns(demo)) completeTutorial(Scene.EXTEND, hours);
+                        else completeDemo(Scene.EXTEND, hours);
                         return;
                     }
                     SeatRepository.extend(seatId, studentId, hours, callback(
@@ -335,6 +344,97 @@ public class NfcTagActivity extends AppCompatActivity {
                 getString(R.string.tag_check_out_done), getString(R.string.tag_failed),
                 Scene.CHECK_OUT,
                 () -> BeaconService.stop(this)));
+    }
+
+    // ===== 쁘띠의 사용 설명서 (튜토리얼) =====
+    // 실제 NFC·좌석·Firebase·비콘을 쓰지 않고, 튜토리얼 가상 계정의 좌석 A-01만 바꾼다.
+
+    /** 가상 태그: 내 좌석이 없으면 이용 시간 선택, 있으면 외출/복귀/연장/퇴실 선택 */
+    private void startTutorialTag() {
+        seatId = Tutorial.SEAT;
+        studentId = DemoAccount.ID;
+        mood = CharacterMood.ANGEL;
+        binding.tvSeatId.setText(seatId);
+        Seat mine = demo.seats.get(seatId);
+        if (mine == null || !studentId.equals(mine.userId) || Seat.STATUS_EMPTY.equals(mine.status)) {
+            askCheckInHours();
+            return;
+        }
+        boolean out = Seat.STATUS_OUT.equals(mine.status);
+        binding.progress.hide();
+        binding.tvMessage.setText(mySeatInfo(mine, FirebaseRefs.serverNow(), out, false, false));
+        say(mood, Scene.CHOOSE_ACTION);
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (out) {
+            labels.add(getString(R.string.action_come_back));
+            actions.add(() -> completeTutorial(Scene.COME_BACK, 0));
+        } else {
+            labels.add(getString(R.string.action_go_out));
+            actions.add(() -> completeTutorial(Scene.GO_OUT, 0));
+            // 실제로는 종료 30분 전부터 연장할 수 있지만, 연습이라 바로 보여 준다
+            labels.add(getString(R.string.action_extend));
+            actions.add(() -> askExtendHours(mine));
+        }
+        labels.add(getString(R.string.action_check_out));
+        actions.add(() -> completeTutorial(Scene.CHECK_OUT, 0));
+        showChoices(labels, actions, -1);
+    }
+
+    /** 실제 SeatRepository와 같은 방식으로 가상 좌석을 바꾼다 */
+    private void completeTutorial(Scene action, int hours) {
+        long now = FirebaseRefs.serverNow();
+        Seat seat = demo.seats.get(seatId);
+        if (action != Scene.CHECKIN && (seat == null || !DemoAccount.ID.equals(seat.userId))) {
+            showResult(getString(R.string.tag_failed));
+            say(mood, Scene.ERROR);
+            return;
+        }
+        Object[] args = {seatId};
+        String message;
+        switch (action) {
+            case CHECKIN: {
+                seat = new Seat();
+                seat.userId = DemoAccount.ID;
+                seat.status = Seat.STATUS_USING;
+                seat.checkInAt = now;
+                seat.creditedSeconds = 0L;
+                seat.endAt = now + hours * AppConfig.USE_HOUR_MS;
+                seat.lastSeen = now;
+                seat.outAt = 0;
+                demo.seats.put(seatId, seat);
+                String end = TimeFormat.clock(seat.endAt);
+                message = getString(R.string.tag_checkin_done_format, end);
+                args = new Object[]{seatId, end};
+                break;
+            }
+            case GO_OUT:
+                seat.status = Seat.STATUS_OUT;
+                seat.outAt = now;
+                message = getString(R.string.tag_go_out_done);
+                break;
+            case COME_BACK:
+                if (seat.endAt > 0 && seat.outAt > 0) seat.endAt += Math.max(0, now - seat.outAt);
+                seat.status = Seat.STATUS_USING;
+                seat.outAt = 0;
+                seat.lastSeen = now;
+                message = getString(R.string.tag_come_back_done);
+                break;
+            case EXTEND: {
+                seat.endAt += hours * AppConfig.USE_HOUR_MS;
+                seat.lastSeen = now;
+                String end = TimeFormat.clock(seat.endAt);
+                message = getString(R.string.tag_extend_done_format, end);
+                args = new Object[]{end};
+                break;
+            }
+            default:
+                demo.seats.put(seatId, Seat.empty());
+                message = getString(R.string.tag_check_out_done);
+        }
+        showResult(message);
+        say(mood, action, args);
+        Tutorial.tagDone(this);
     }
 
     /** 체험 계정에서도 선택을 확정한 시점에만 경고를 해소한다. */

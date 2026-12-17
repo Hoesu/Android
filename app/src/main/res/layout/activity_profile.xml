@@ -137,6 +137,11 @@
                 android:id="@+id/rowRules"
                 layout="@layout/view_info_row" />
 
+            <!-- 쁘띠의 사용 설명서 (튜토리얼 다시 보기) -->
+            <include
+                android:id="@+id/rowGuide"
+                layout="@layout/view_info_row" />
+
             <Button
                 android:id="@+id/btnDemo"
                 style="@style/Widget.Material3.Button.OutlinedButton"

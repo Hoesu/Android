@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    쁘띠의 사용 설명서 오버레이 (TutorialOverlay).
+    큰 전신 쁘띠 / 게임식 대화창 / NFC 드래그 체험 / 가상 NFC 태그 버튼 / 아래 진행 바·건너뛰기
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 큰 전신 쁘띠: 첫 인사, 이용 규칙, 마지막 인사 -->
+    <LinearLayout
+        android:id="@+id/bigPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="28dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/bigImage"
+            android:layout_width="230dp"
+            android:layout_height="230dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/bigLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_tutorial_talk"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:minHeight="92dp"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="16dp"
+            android:textColor="#FF432E23"
+            android:textSize="19sp"
+            app:fontFamily="@font/jua" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bigButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:minWidth="170dp"
+            android:textSize="17sp"
+            android:visibility="gone"
+            app:backgroundTint="#FFFFF4DF"
+            app:fontFamily="@font/jua"
+            android:textColor="#FF22304F" />
+    </LinearLayout>
+
+    <!-- NFC 태그 드래그 체험 -->
+    <LinearLayout
+        android:id="@+id/dragPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="28dp"
+        android:background="@drawable/bg_tutorial_talk"
+        android:clipChildren="false"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/dragHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="#FF432E23"
+            android:textSize="15sp"
+            app:fontFamily="@font/jua" />
+
+        <FrameLayout
+            android:id="@+id/dragArea"
+            android:layout_width="match_parent"
+            android:layout_height="270dp"
+            android:clipChildren="false">
+
+            <View
+                android:id="@+id/nfcRing"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="14dp"
+                android:alpha="0"
+                android:background="@drawable/bg_tutorial_ring" />
+
+            <TextView
+                android:id="@+id/nfcSticker"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_tutorial_sticker"
+                android:gravity="center"
+                android:text="@string/tut_sticker"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <FrameLayout
+                android:id="@+id/dragPhone"
+                android:layout_width="62dp"
+                android:layout_height="108dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_tutorial_phone"
+                android:contentDescription="@string/tut_phone_desc"
+                android:padding="6dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginVertical="6dp"
+                    android:background="@drawable/bg_tutorial_phone_screen" />
+            </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- 게임식 대화창: 작은 얼굴 + 이름 + 대사 -->
+    <LinearLayout
+        android:id="@+id/talkCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginHorizontal="16dp"
+        android:background="@drawable/bg_tutorial_talk"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/face"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_tutorial_face"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no"
+            android:scaleType="matrix" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tut_name"
+                android:textColor="#FFB5651D"
+                android:textSize="14sp"
+                app:fontFamily="@font/jua" />
+
+            <TextView
+                android:id="@+id/talkLine"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:lineSpacingExtra="3dp"
+                android:textColor="#FF432E23"
+                android:textSize="16sp"
+                app:fontFamily="@font/jua" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/talkNext"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="6dp"
+            android:text="▼"
+            android:textColor="#99432E23"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 가상 NFC 태그 버튼 (튜토리얼 오버레이 안에만 있다) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tagButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:text="@string/tut_tag"
+        android:textColor="#FF22304F"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:backgroundTint="#FFFFF4DF"
+        app:fontFamily="@font/jua" />
+
+    <!-- 아래: 건너뛰기 -->
+    <LinearLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="8dp">
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/skip"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginVertical="6dp"
+            android:background="@drawable/bg_tutorial_skip"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/tut_skip"
+            android:textColor="#DDFFFFFF"
+            android:textSize="14sp" />
+    </LinearLayout>
+</merge>

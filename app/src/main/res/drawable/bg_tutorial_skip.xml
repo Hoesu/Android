@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 건너뛰기 버튼: 밝은 화면 위에서도 보이도록 어두운 알약 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#B31C2333" />
+    <corners android:radius="18dp" />
+</shape>

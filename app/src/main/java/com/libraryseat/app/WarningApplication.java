@@ -37,6 +37,8 @@ public final class WarningApplication extends Application implements Application
     @Override public void onCreate() {
         super.onCreate();
         registerActivityLifecycleCallbacks(this);
+        // 쁘띠의 사용 설명서 화면에 안내 오버레이를 붙인다
+        registerActivityLifecycleCallbacks(Tutorial.CALLBACKS);
     }
 
     @Override public void onActivityResumed(Activity activity) {
@@ -47,7 +49,8 @@ public final class WarningApplication extends Application implements Application
         foreground = activity;
         demo = DemoHomeActivity.account(activity);
         if (demo != null) {
-            check();
+            // 튜토리얼의 가상 좌석으로는 경고·처벌 화면을 띄우지 않는다
+            if (!Tutorial.owns(demo)) check();
             return;
         }
         String user = FirebaseRefs.currentStudentId();

@@ -39,7 +39,9 @@ public abstract class StatusActivity extends AppCompatActivity implements MyStat
     protected DemoAccount demo;
 
     protected Intent destination(Class<?> screen) {
-        return new Intent(this, screen).putExtra(DemoHomeActivity.EXTRA, demo != null);
+        boolean tutorial = Tutorial.owns(demo);
+        return new Intent(this, screen).putExtra(DemoHomeActivity.EXTRA, demo != null && !tutorial)
+                .putExtra(Tutorial.EXTRA, tutorial);
     }
     @Nullable
     private TextView warningView;

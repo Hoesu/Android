@@ -135,6 +135,7 @@ public class SeatListActivity extends StatusActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        if (Tutorial.owns(demo)) return false; // 튜토리얼 중에는 메뉴를 두지 않는다
         getMenuInflater().inflate(R.menu.menu_seat_list, menu);
         if (demo != null) {
             menu.removeItem(R.id.action_nfc_write);
