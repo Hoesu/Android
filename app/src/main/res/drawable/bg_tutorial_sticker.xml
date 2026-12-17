@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 좌석에 붙은 NFC 스티커 그림 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF22304F" />
+    <corners android:radius="20dp" />
+    <stroke android:width="3dp" android:color="#FFFFF4DF" android:dashWidth="6dp" android:dashGap="4dp" />
+</shape>

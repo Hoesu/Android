@@ -157,6 +157,17 @@ public class SeatMapView extends View {
         invalidate();
     }
 
+    /** 좌석 칸의 위치 (이 뷰 기준 px). 쁘띠의 사용 설명서에서 좌석을 강조할 때 쓴다 */
+    public boolean seatBounds(String seatId, RectF out) {
+        for (Spot spot : spots) {
+            if (seatId.equals(spot.seatId)) {
+                out.set(spot.screen);
+                return !out.isEmpty();
+            }
+        }
+        return false;
+    }
+
     public void setSelectedSeat(@Nullable String seatId) {
         selectedSeatId = seatId;
         invalidate();

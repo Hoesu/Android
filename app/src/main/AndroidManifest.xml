@@ -66,6 +66,8 @@
             android:name=".HomeActivity"
             android:exported="false" />
         <activity android:name=".DemoHomeActivity" android:exported="false" />
+        <!-- 쁘띠의 사용 설명서(튜토리얼)용 홈: 가상 계정으로 실제 홈 화면을 그대로 쓴다 -->
+        <activity android:name=".TutorialHomeActivity" android:exported="false" />
         <activity
             android:name=".SeatListActivity"
             android:exported="false" />

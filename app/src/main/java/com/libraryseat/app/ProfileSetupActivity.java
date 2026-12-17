@@ -56,6 +56,8 @@ public class ProfileSetupActivity extends AppCompatActivity {
             setLoading(false);
             switch (result) {
                 case OK:
+                    // 첫 홈 진입 때 쁘띠의 사용 설명서가 자동으로 열린다
+                    Tutorial.markPending(this, FirebaseRefs.currentStudentId());
                     Intent intent = new Intent(this, HomeActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);

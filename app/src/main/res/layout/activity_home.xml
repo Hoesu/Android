@@ -41,6 +41,16 @@
             android:textAppearance="@style/TextAppearance.App.ToolbarTitle"
             tools:text="12월 16일 수요일" />
         <Button
+            android:id="@+id/testAlerts"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="start|center_vertical"
+            android:paddingHorizontal="4dp"
+            android:text="@string/test_alerts"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <Button
             android:id="@+id/demoOptions"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="48dp"

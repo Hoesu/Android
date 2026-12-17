@@ -1,5 +1,13 @@
 package com.libraryseat.app;
 
+import android.Manifest;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.os.Build;
+import android.provider.Settings;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.libraryseat.app.beacon.Alerts;
 import android.view.View;
 import androidx.appcompat.app.AlertDialog;
 import com.libraryseat.app.data.DemoAccount;
@@ -40,6 +48,8 @@ public class HomeActivity extends StatusActivity {
     private final SceneLine sceneLine = new SceneLine();
     /** 재판 화면을 이미 열었는지 (상태가 여러 번 바뀌어도 한 번만 연다) */
     private boolean trialOpened;
+    /** 신규 사용자 튜토리얼 자동 실행 여부를 확인했는지 */
+    private boolean tutorialChecked;
     /** 생활 공간(열람실 배경 + 행동별 캐릭터 배치·애니메이션) */
     private HomeStage stage;
     /** 마지막으로 보여 준 일상 행동 (바뀔 때만 말풍선 효과를 다시 재생) */
@@ -65,12 +75,56 @@ public class HomeActivity extends StatusActivity {
 
         stage = new HomeStage(binding.stage, binding.ivRoom, binding.ivCharacter, binding.ivTail, binding.tvZzz);
         startStatus(binding.tvWarning, true);
-        if (demo != null) {
+        if (BuildConfig.DEBUG && !Tutorial.owns(demo)) { // 튜토리얼 중에는 숨긴다
+            ActivityResultLauncher<String> permission = registerForActivityResult(
+                    new ActivityResultContracts.RequestPermission(), granted -> {
+                        if (granted) previewAlerts();
+                        else alertSettings();
+                    });
+            binding.testAlerts.setVisibility(View.VISIBLE);
+            binding.testAlerts.setOnClickListener(v -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    permission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                } else {
+                    previewAlerts();
+                }
+            });
+        }
+        if (demo != null && !Tutorial.owns(demo)) {
             binding.demoOptions.setVisibility(View.VISIBLE);
             int side = binding.demoOptions.getLayoutParams().width;
             binding.tvDate.setPadding(side, 0, side, 0);
             binding.demoOptions.setOnClickListener(v -> showOptions());
         }
+    }
+
+    private void alertSettings() {
+        new AlertDialog.Builder(this).setMessage(R.string.test_alert_permission)
+                .setPositiveButton(R.string.test_alert_settings, (d, i) -> startActivity(
+                        new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())))
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void previewAlerts() {
+        Alerts.createChannels(this);
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (!manager.areNotificationsEnabled() || manager.getNotificationChannel("warning")
+                .getImportance() == NotificationManager.IMPORTANCE_NONE) {
+            alertSettings();
+            return;
+        }
+        String[] titles = {getString(R.string.alert_title_away_long), getString(R.string.alert_title_final)};
+        new AlertDialog.Builder(this).setTitle(R.string.test_alerts)
+                .setItems(titles, (dialog, index) -> {
+                    long[] times = AppConfig.AWAY_ALERT_TIMES;
+                    long elapsed = times[index == 0 ? 2 : times.length - 1];
+                    String body = getString(index == 0 ? R.string.alert_away_2 : R.string.alert_away_final,
+                            "A-01", TimeFormat.warningLeft(this, AppConfig.RETURN_LIMIT_MS - elapsed, index == 1),
+                            TimeFormat.elapsed(this, elapsed));
+                    Alerts.showStandalone(this, 9001 + index, titles[index], body);
+                }).show();
     }
 
     private void showOptions() {
@@ -165,17 +219,27 @@ public class HomeActivity extends StatusActivity {
         startActivity(TrialActivity.intent(this, trial, status.studentId, status.mood(now), false));
     }
 
+    /** 닉네임 설정을 마친 신규 사용자면 쁘띠의 사용 설명서를 자동으로 연다 (실제 홈에서만, 한 번) */
+    private void openTutorialIfNew() {
+        if (demo != null || tutorialChecked || status.userData == null
+                || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        tutorialChecked = true;
+        if (Tutorial.shouldAutoStart(this, status.studentId)) Tutorial.start(this, status.studentId, status.nickname);
+    }
+
     @Override
     protected void render() {
         long now = FirebaseRefs.serverNow();
         openPendingTrial(now);
+        openTutorialIfNew();
         CharacterMood mood = status.mood(now);
         MyScene my = MyScene.of(this, status, now);
 
         // 일상 행동: 좌석 없음·정상 이용 중일 때만. 외출·자리 비움·시간 초과·정지는 기존 상황 표현 우선
         int base = Mascot.image(this, mood, my.home, my.elapsedMs, 0);
         boolean daily = DailyLife.applies(my.home);
-        DailyLife.Action action = daily ? DailyLife.current(this, status.studentId, demo,
+        // 튜토리얼 중에는 기본 자세로 고정한다 (일상 행동 전환이 안내를 방해하지 않게)
+        DailyLife.Action action = daily && !Tutorial.owns(demo) ? DailyLife.current(this, status.studentId, demo,
                 base == R.drawable.character_home_using, System.currentTimeMillis()) : DailyLife.Action.BASE;
 
         // 인사말 대사 (%1$s = 닉네임). 행동이 바뀌면 말풍선 효과를 다시 재생한다

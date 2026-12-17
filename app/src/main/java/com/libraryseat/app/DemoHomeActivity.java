@@ -18,6 +18,8 @@ public final class DemoHomeActivity extends HomeActivity {
     }
 
     static DemoAccount account(Activity screen) {
+        // 쁘띠의 사용 설명서 화면은 튜토리얼 전용 가상 계정을 쓴다 (출시 빌드에서도 동작, 없으면 null)
+        if (screen.getIntent().getBooleanExtra(Tutorial.EXTRA, false)) return Tutorial.session();
         if (!BuildConfig.DEBUG || !screen.getIntent().getBooleanExtra(EXTRA, false)) return null;
         if (session == null) session = new DemoAccount(FirebaseRefs.serverNow());
         return session;

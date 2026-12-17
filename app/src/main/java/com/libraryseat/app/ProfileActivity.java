@@ -70,7 +70,14 @@ public class ProfileActivity extends StatusActivity {
         menu(binding.rowRules, R.string.profile_rules, v -> RulesSheet.show(this));
 
         startStatus(null, false);
-        if (demo == null) {
+        // 쁘띠의 사용 설명서: 실제 사용자는 다시 체험(처음부터), 튜토리얼 중에는 안내용으로만 보인다
+        menu(binding.rowGuide, R.string.tut_menu, v -> {
+            if (demo == null) Tutorial.start(this, status.studentId, status.nickname);
+        });
+        binding.rowGuide.getRoot().setVisibility(demo == null || Tutorial.owns(demo) ? View.VISIBLE : View.GONE);
+        if (Tutorial.owns(demo)) {
+            binding.btnLogout.setVisibility(View.GONE);
+        } else if (demo == null) {
             listenUsers();
             if (BuildConfig.DEBUG) {
                 binding.btnDemo.setVisibility(View.VISIBLE);
