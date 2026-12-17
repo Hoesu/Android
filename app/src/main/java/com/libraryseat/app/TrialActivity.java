@@ -32,7 +32,7 @@ import com.libraryseat.app.databinding.ActivityTrialBinding;
 import java.util.Random;
 
 /**
- * 열람실 최고법원: 자동 반납으로 확정된 위반을 판사 치와와가 엄숙하게 선고하는 연출 (약 7초).
+ * 열람실 최고법원: 자동 반납으로 확정된 위반을 판사 치와와가 엄숙하게 선고하는 연출 (약 9초).
  *
  * 판사 등장 → 죄목 낭독 → 판결 선고 → 도장 쾅 + 짧은 진동 → 용서 요청 화면("할 말 있어?").
  * - 처벌은 이미 반납 트랜잭션에서 끝났다. 여기서는 Firebase에 아무것도 쓰지 않는다.
@@ -48,12 +48,12 @@ public final class TrialActivity extends AppCompatActivity {
     private static final String EXTRA_SUSPENSION = "trialSuspension";
     private static final String EXTRA_MOOD = "trialMood";
 
-    /** 연출 시점 (ms). 전체 약 7초 */
+    /** 연출 시점 (ms). 자막마다 끝까지 읽을 시간을 두어 전체 약 9초 */
     private static final long AT_RISE = 700;
-    private static final long AT_CHARGE = 2100;
-    private static final long AT_VERDICT = 3700;
-    private static final long AT_STAMP = 5200;
-    private static final long AT_PLEA = 6500;
+    private static final long AT_CHARGE = 2700;
+    private static final long AT_VERDICT = 5300;
+    private static final long AT_STAMP = 7600;
+    private static final long AT_PLEA = 9000;
     /** 용서 요청 후 다음 요청을 받기까지 (연속 클릭으로 여러 번 시도되지 않도록) */
     private static final long PLEA_COOLDOWN = 700;
 
@@ -214,7 +214,9 @@ public final class TrialActivity extends AppCompatActivity {
             showForgiven(false);
         } else {
             binding.judge.setImageResource(image(this, "chi_forgive_wait", R.drawable.chi_waiting));
-            speak(getString(R.string.trial_last_word));
+            // "할 말 있어?"는 성격과 상관없이 항상 화난 말투(악마 말풍선)로 묻는다
+            Speech.replayNextLine(binding.pleaLine);
+            Speech.show(binding.pleaLine, CharacterMood.DEVIL, PLEA_SCENE, getString(R.string.trial_last_word));
             binding.forgive.setVisibility(forgiveness == null ? View.GONE : View.VISIBLE);
         }
     }
