@@ -25,14 +25,17 @@ public final class Forgiveness {
     private static final String PREFS = "forgiveness";
     static final int MAX_ATTEMPTS = 3;
 
-    /** 성격별 시도 1·2·3회째 성공 확률(%): 천사 80/95/100, 의심 50/75/100, 잔소리 30/50/100, 악마 10/30/100 */
+    /**
+     * 성격별 시도 1·2·3회째 성공 확률(%). 첫 요청은 성격과 상관없이 95% 확률로 거절한다.
+     * 천사 5/95/100, 의심 5/75/100, 잔소리 5/50/100, 악마 5/30/100
+     */
     private static int chance(CharacterMood mood, int attempt) {
         int[] table;
         switch (mood) {
-            case SUSPICIOUS: table = new int[]{50, 75, 100}; break;
-            case NAGGING: table = new int[]{30, 50, 100}; break;
-            case DEVIL: table = new int[]{10, 30, 100}; break;
-            default: table = new int[]{80, 95, 100}; break;
+            case SUSPICIOUS: table = new int[]{5, 75, 100}; break;
+            case NAGGING: table = new int[]{5, 50, 100}; break;
+            case DEVIL: table = new int[]{5, 30, 100}; break;
+            default: table = new int[]{5, 95, 100}; break;
         }
         return table[Math.min(attempt, MAX_ATTEMPTS - 1)];
     }
