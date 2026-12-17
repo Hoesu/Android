@@ -157,7 +157,7 @@ public class Alerts {
                     ? R.string.alert_title_away : R.string.alert_title_away_long;
             body = stage.last ? R.string.alert_away_final : AWAY_TEXTS[Math.min(stage.index, AWAY_TEXTS.length - 1)];
         }
-        String left = TimeFormat.elapsed(ctx, stage.deadline - now);
+        String left = TimeFormat.warningLeft(ctx, stage.deadline - now, stage.last);
         String elapsed = TimeFormat.elapsed(ctx, now - stage.since);
         String text = ctx.getString(body, seatId, stage.overtime ? TimeFormat.clock(seat.endAt) : left,
                 elapsed, left);

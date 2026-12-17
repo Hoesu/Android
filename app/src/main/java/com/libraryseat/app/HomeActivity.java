@@ -119,7 +119,7 @@ public class HomeActivity extends StatusActivity {
                     long[] times = AppConfig.AWAY_ALERT_TIMES;
                     long elapsed = times[index == 0 ? 2 : times.length - 1];
                     String body = getString(index == 0 ? R.string.alert_away_2 : R.string.alert_away_final,
-                            "A-01", TimeFormat.elapsed(this, AppConfig.RETURN_LIMIT_MS - elapsed),
+                            "A-01", TimeFormat.warningLeft(this, AppConfig.RETURN_LIMIT_MS - elapsed, index == 1),
                             TimeFormat.elapsed(this, elapsed));
                     Alerts.showStandalone(this, 9001 + index, titles[index], body);
                 }).show();

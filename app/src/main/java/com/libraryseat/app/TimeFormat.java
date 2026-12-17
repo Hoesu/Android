@@ -11,6 +11,13 @@ public final class TimeFormat {
     private TimeFormat() {
     }
 
+    public static String warningLeft(Context ctx, long ms, boolean last) {
+        if (!last) return elapsed(ctx, ms);
+        // 전송이 조금 늦어져도 9분 59초는 10분으로 표시한다.
+        long minutes = (Math.max(0L, ms) + 59_999L) / 60_000L;
+        return ctx.getString(R.string.alert_final_time, minutes / 60, minutes % 60);
+    }
+
     public static String elapsed(Context ctx, long ms) {
         long totalSec = ms / 1000;
         if (AppConfig.DEMO_MODE) {
