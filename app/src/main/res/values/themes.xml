@@ -121,11 +121,6 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- 동그란 프로필 사진 (ShapeableImageView) -->
-    <style name="ShapeAppearance.App.Circle" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
 
     <!-- 상태 카드: 왼쪽 항목 이름 ("다음 정지까지", "최근 이용") -->
     <style name="StatusCardLabel">

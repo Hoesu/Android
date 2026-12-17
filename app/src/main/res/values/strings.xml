@@ -71,15 +71,6 @@
     <string name="profile_checkout">정상 퇴실</string>
     <string name="profile_edit">닉네임 변경</string>
 
-    <!-- 프로필 사진 -->
-    <string name="photo_title">프로필 사진</string>
-    <string name="photo_hint">동그라미를 눌러 사진 변경 (랭킹에도 보여요)</string>
-    <string name="photo_pick">사진 고르기</string>
-    <string name="photo_delete">사진 지우기</string>
-    <string name="photo_saving">사진을 저장하는 중…</string>
-    <string name="photo_saved">프로필 사진을 바꿨어요</string>
-    <string name="photo_deleted">프로필 사진을 지웠어요</string>
-    <string name="photo_failed">사진 저장 실패. 다시 시도해 주세요</string>
     <string name="profile_month_none">이번 달 기록 없음</string>
 
     <!-- 상태 카드 (v0.5) -->
@@ -195,9 +186,9 @@
     <!-- 랭킹 인트로 -->
     <string name="ranking_intro_loading">순위 집계 중…</string>
     <string name="ranking_intro_skip">누르면 넘어가요</string>
-    <string name="ranking_intro_first">🥇 이번 달 1위!</string>
-    <string name="ranking_intro_second">🥈 이번 달 2위!</string>
-    <string name="ranking_intro_third">🥉 이번 달 3위!</string>
+    <string name="ranking_intro_first">이번 달 1위!</string>
+    <string name="ranking_intro_second">이번 달 2위!</string>
+    <string name="ranking_intro_third">이번 달 3위!</string>
     <string name="ranking_intro_rank_format">이번 달 %1$d위</string>
     <string name="ranking_intro_none">아직 기록이 없어요</string>
     <string name="ranking_prev_month">이전 달</string>
@@ -213,4 +204,8 @@
     <string name="cancel">취소</string>
     <string name="character_desc">캐릭터</string>
     <string name="profile_loading">기록을 불러오는 중…</string>
+    <string name="rank_preview">10명 미리보기</string>
+    <string name="rank_live">실제 순위 보기</string>
+    <string name="rank_preview_header">미리보기 · 10명</string>
+    <string name="rank_champion">황금 엉덩이</string>
 </resources>

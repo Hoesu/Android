@@ -2,13 +2,11 @@ package com.libraryseat.app;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,9 +16,7 @@ import com.libraryseat.app.databinding.ItemRankingPodiumBinding;
 import com.libraryseat.app.databinding.ViewPodiumPlaceBinding;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 엉덩이 랭킹 목록 어댑터 (수업 5.3 RecyclerView.Adapter&lt;ViewHolder&gt; 패턴).
@@ -55,8 +51,6 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private static final int PODIUM_SIZE = 3;
 
     private final List<Entry> entries = new ArrayList<>();
-    /** 학번 → 프로필 사진 (Base64). 없으면 첫 글자 */
-    private Map<String, String> photos = new HashMap<>();
     private final String myStudentId;
 
     public RankingAdapter(String myStudentId) {
@@ -71,11 +65,8 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         notifyDataSetChanged();
     }
 
-    /** 프로필 사진이 바뀌면 다시 그린다 */
-    @SuppressLint("NotifyDataSetChanged")
-    public void setPhotos(Map<String, String> photos) {
-        this.photos = photos;
-        notifyDataSetChanged();
+    static int medal(int rank) {
+        return rank == 1 ? R.drawable.medal_gold : rank == 2 ? R.drawable.medal_silver : R.drawable.medal_bronze;
     }
 
     @Override
@@ -137,13 +128,12 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
 
         void bind() {
-            place(b.place1, 1, "🥇", 104, R.color.podium_gold, R.color.medal_gold);
-            place(b.place2, 2, "🥈", 76, R.color.podium_silver, R.color.medal_silver);
-            place(b.place3, 3, "🥉", 56, R.color.podium_bronze, R.color.medal_bronze);
+            place(b.place1, 1, 82, R.drawable.stage_gold);
+            place(b.place2, 2, 60, R.drawable.stage_silver);
+            place(b.place3, 3, 46, R.drawable.stage_bronze);
         }
 
-        private void place(ViewPodiumPlaceBinding p, int rank, String medal, int pedestalDp,
-                           @ColorRes int pedestalColor, @ColorRes int medalColor) {
+        private void place(ViewPodiumPlaceBinding p, int rank, int pedestalDp, int background) {
             if (entries.size() < rank) {
                 // 빈자리는 공간만 차지하고 숨긴다 (시상대 모양 유지)
                 p.getRoot().setVisibility(View.INVISIBLE);
@@ -153,15 +143,19 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             Entry e = entries.get(rank - 1);
             p.getRoot().setVisibility(View.VISIBLE);
 
-            p.tvMedal.setText(medal);
-            Avatar.bind(p.tvAvatar, p.ivPhoto, e.displayName(), photos.get(e.studentId));
-            p.tvAvatar.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, medalColor)));
+            boolean first = rank == 1;
+            p.title.setVisibility(first ? View.VISIBLE : View.GONE);
+            p.medal.setImageResource(medal(rank));
+            p.medal.setRank(rank);
+            p.medal.getLayoutParams().height = Math.round((first ? 88 : 58) * ctx.getResources().getDisplayMetrics().density);
+            p.medal.requestLayout();
             p.tvName.setText(nameOf(ctx, e));
-            p.tvName.setTextColor(ContextCompat.getColor(ctx, isMine(e) ? R.color.brand : R.color.text_main));
+            p.tvName.setTextColor(first ? 0xffffdc80 : 0xffffffff);
             p.tvTime.setText(TimeFormat.duration(ctx, e.seconds * 1000));
 
             p.tvPedestal.setText(String.valueOf(rank));
-            p.tvPedestal.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, pedestalColor)));
+            p.tvPedestal.setBackgroundResource(background);
+            p.tvPedestal.setTextSize(first ? 38 : 27);
             ViewGroup.LayoutParams lp = p.tvPedestal.getLayoutParams();
             lp.height = Math.round(pedestalDp * ctx.getResources().getDisplayMetrics().density);
             p.tvPedestal.setLayoutParams(lp);
@@ -185,7 +179,6 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             boolean mine = isMine(e);
 
             b.tvRank.setText(String.valueOf(rank));
-            Avatar.bind(b.tvAvatar, b.ivPhoto, e.displayName(), photos.get(e.studentId));
             b.tvName.setText(nameOf(ctx, e));
             b.tvName.setTypeface(null, mine ? Typeface.BOLD : Typeface.NORMAL);
             b.tvTime.setText(TimeFormat.duration(ctx, e.seconds * 1000));

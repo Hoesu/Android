@@ -5,7 +5,7 @@ import android.view.View;
 import com.libraryseat.app.data.MyStatus;
 import com.libraryseat.app.databinding.ViewStatusCardBinding;
 
-/** 프로필 사진과 사용자 정보 */
+/** 닉네임과 학번 */
 public final class StatusCard {
 
     private StatusCard() {
@@ -17,7 +17,5 @@ public final class StatusCard {
         b.tvMyName.setText(name);
         b.tvStudentId.setText(s.studentId);
         b.tvStudentId.setVisibility(hasNick ? View.VISIBLE : View.GONE);
-        Avatar.bind(b.tvAvatar, b.ivPhoto, name, s.photo);
-
     }
 }

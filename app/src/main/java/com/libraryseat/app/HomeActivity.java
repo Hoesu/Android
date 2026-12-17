@@ -21,7 +21,7 @@ import com.libraryseat.app.databinding.ActivityHomeBinding;
 
 /**
  * 홈 화면. 로그인하면 처음 보는 화면.
- * - 위: 오늘 날짜, 앱 이름, 프로필 사진(누르면 내 프로필)
+ * - 위: 오늘 날짜, 앱 이름
  * - 큰 카드: 지금 상태 한 줄 + 캐릭터 인사말(상황·모드별 대사 char_home_*) + 큰 캐릭터. 악마 모드면 붉은 카드
  * - 타일: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석 시간) / 내 프로필(누적 위반)
  */
@@ -47,7 +47,6 @@ public class HomeActivity extends StatusActivity {
         binding.tileSeats.setOnClickListener(v -> startActivity(new Intent(this, SeatListActivity.class)));
         binding.tileRanking.setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
         binding.tileProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
-        binding.avatarBox.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
 
         startStatus(binding.tvWarning, true);
     }
@@ -67,7 +66,6 @@ public class HomeActivity extends StatusActivity {
                 mood == CharacterMood.DEVIL ? R.color.hero_bad : R.color.brand));
 
         binding.tvDate.setText(DateFormat.format(getString(R.string.home_date_format), System.currentTimeMillis()));
-        Avatar.bind(binding.tvAvatar, binding.ivPhoto, name, status.photo);
         binding.tvSeatsSub.setText(getString(R.string.home_seats_sub_format, emptySeats(now), AppConfig.SEAT_IDS.length));
         binding.tvRankingSub.setText(status.monthSeconds > 0
                 ? getString(R.string.home_ranking_sub_format, TimeFormat.duration(this, status.monthSeconds * 1000L))

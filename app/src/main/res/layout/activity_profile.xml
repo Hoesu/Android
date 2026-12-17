@@ -30,16 +30,6 @@
                 android:id="@+id/statusCard"
                 layout="@layout/view_status_card" />
 
-            <!-- 프로필 사진 안내 -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:text="@string/photo_hint"
-                android:textColor="@color/text_sub"
-                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/notice"

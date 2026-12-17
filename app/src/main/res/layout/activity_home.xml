@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     홈 화면:
-    위) 날짜 + 앱 이름, 오른쪽 프로필 사진(누르면 내 프로필)
+    위) 날짜 + 앱 이름
     가운데) 네이비 큰 카드: 지금 상태 알약 + 캐릭터 인사말 + 큰 캐릭터 (악마 모드면 붉은 카드)
-    아래) 타일 3개: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석) / 내 프로필(누적 위반)
+    아래) 타일 3개: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석) / 내 프로필(출석 일수)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -27,7 +27,7 @@
         tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
         tools:visibility="visible" />
 
-    <!-- 위: 날짜 + 앱 이름 / 프로필 사진 -->
+    <!-- 위: 날짜 + 앱 이름 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -59,35 +59,6 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- 프로필 사진 (없으면 첫 글자). 누르면 내 프로필 -->
-        <FrameLayout
-            android:id="@+id/avatarBox"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:contentDescription="@string/home_profile"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
-
-            <TextView
-                android:id="@+id/tvAvatar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_avatar"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:textColor="@android:color/white"
-                android:textSize="19sp"
-                android:textStyle="bold"
-                tools:text="회" />
-
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/ivPhoto"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="centerCrop"
-                android:visibility="gone"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
-        </FrameLayout>
     </LinearLayout>
 
     <!-- 큰 캐릭터 카드 (남는 높이를 모두 쓴다) -->

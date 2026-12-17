@@ -1,6 +1,8 @@
 package com.libraryseat.app;
 
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -23,9 +25,7 @@ import com.libraryseat.app.data.MonthKey;
 import com.libraryseat.app.databinding.ActivityRankingBinding;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 엉덩이 랭킹 화면 (기획서 4-8).
@@ -53,8 +53,7 @@ public class RankingActivity extends AppCompatActivity {
     private String shownMonth;     // 화면에 보여주는 달
     private DataSnapshot lastUsers;
     private ValueEventListener usersListener;
-    /** 프로필 사진 전체 구독 (학번 → 사진) */
-    private ValueEventListener photosListener;
+    private boolean preview;
     /** 내 캐릭터 모드 (기획서 4-7) */
     private CharacterMood mood = CharacterMood.ANGEL;
     /** 인트로 상태: 아직 순위를 못 받음 → 이미지 표시 중 → 끝 */
@@ -89,7 +88,11 @@ public class RankingActivity extends AppCompatActivity {
 
         binding.btnPrevMonth.setOnClickListener(v -> changeMonth(-1));
         binding.btnNextMonth.setOnClickListener(v -> changeMonth(1));
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            preview = savedInstanceState != null && savedInstanceState.getBoolean("preview");
+        }
         updateMonthHeader();
+        if (preview) render();
 
         // 인트로: 화면을 돌려서 다시 만들어질 때는 건너뛴다
         if (savedInstanceState == null) {
@@ -108,6 +111,29 @@ public class RankingActivity extends AppCompatActivity {
     }
 
     @Override
+    public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            MenuItem toggle = menu.add(preview ? R.string.rank_live : R.string.rank_preview);
+            toggle.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+            toggle.setOnMenuItemClickListener(item -> {
+                preview = !preview;
+                item.setTitle(preview ? R.string.rank_live : R.string.rank_preview);
+                updateMonthHeader();
+                render();
+                binding.rvRanking.scrollToPosition(0);
+                return true;
+            });
+        }
+        return true;
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle state) {
+        state.putBoolean("preview", preview);
+        super.onSaveInstanceState(state);
+    }
+
+    @Override
     public boolean onSupportNavigateUp() {
         finish();
         return true;
@@ -118,7 +144,6 @@ public class RankingActivity extends AppCompatActivity {
         super.onDestroy();
         binding.getRoot().removeCallbacks(closeIntro);
         if (usersListener != null) FirebaseRefs.users().removeEventListener(usersListener);
-        if (photosListener != null) FirebaseRefs.photos().removeEventListener(photosListener);
     }
 
     /** users 노드 전체를 실시간 구독: 누군가의 착석 시간이 늘면 순위가 바로 갱신된다 */
@@ -132,28 +157,14 @@ public class RankingActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                if (preview) return;
                 binding.tvEmpty.setVisibility(View.VISIBLE);
                 binding.tvEmpty.setText(getString(R.string.db_error_format, error.getMessage()));
             }
         };
         FirebaseRefs.users().addValueEventListener(usersListener);
 
-        photosListener = new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                Map<String, String> photos = new HashMap<>();
-                for (DataSnapshot p : snapshot.getChildren()) {
-                    String data = p.getValue(String.class);
-                    if (data != null) photos.put(p.getKey(), data);
-                }
-                adapter.setPhotos(photos);
-            }
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-            }
-        };
-        FirebaseRefs.photos().addValueEventListener(photosListener);
     }
 
     private void changeMonth(int delta) {
@@ -165,13 +176,23 @@ public class RankingActivity extends AppCompatActivity {
     }
 
     private void updateMonthHeader() {
-        binding.tvMonth.setText(MonthKey.label(shownMonth));
+        binding.btnPrevMonth.setVisibility(preview ? View.GONE : View.VISIBLE);
+        binding.btnNextMonth.setVisibility(preview ? View.GONE : View.VISIBLE);
+        binding.tvMonth.setText(preview ? getString(R.string.rank_preview_header) : MonthKey.label(shownMonth));
         binding.btnNextMonth.setEnabled(shownMonth.compareTo(currentMonth) < 0);
     }
 
     /** 보여줄 달의 착석 시간을 모아 내림차순으로 정렬해서 표시한다 */
     private void render() {
-        if (lastUsers == null) return;
+        if (preview) {
+            adapter.setEntries(sampleRanking());
+            binding.tvEmpty.setVisibility(View.GONE);
+            return;
+        }
+        if (lastUsers == null) {
+            adapter.setEntries(new ArrayList<>());
+            return;
+        }
         List<RankingAdapter.Entry> entries = new ArrayList<>();
         for (DataSnapshot user : lastUsers.getChildren()) {
             Long seconds = user.child("monthlySeconds").child(shownMonth).getValue(Long.class);
@@ -186,6 +207,18 @@ public class RankingActivity extends AppCompatActivity {
         binding.tvEmpty.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
         binding.tvEmpty.setText(R.string.ranking_empty);
         if (!introDone && !introPlaying) playIntro(entries);
+    }
+
+    // 로컬 표시 전용. 실제 사용자 ID나 월별 기록과 연결하지 않는다.
+    private static List<RankingAdapter.Entry> sampleRanking() {
+        String[] names = {"관리자", "의자요정", "새벽두시", "열공러", "도서관지박령",
+                "졸음방지턱", "몰입중", "한장만더", "커피수혈", "내일부터"};
+        int[] minutes = {5782, 5093, 4736, 3982, 3681, 3103, 2640, 1955, 1372, 745};
+        List<RankingAdapter.Entry> rows = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            rows.add(new RankingAdapter.Entry("preview-" + i, names[i], minutes[i] * 60L));
+        }
+        return rows;
     }
 
     /** 인트로: 이번 달 내 등수에 맞는 강아지를 크게 보여주고 INTRO_MS 뒤에 랭킹으로 넘어간다 */
@@ -206,6 +239,13 @@ public class RankingActivity extends AppCompatActivity {
 
         binding.introProgress.setVisibility(View.GONE);
         binding.tvIntroRank.setText(rankTitle(myRank));
+        if (myRank >= 1 && myRank <= 3) {
+            android.graphics.drawable.Drawable badge = getDrawable(RankingAdapter.medal(myRank));
+            int size = Math.round(38 * getResources().getDisplayMetrics().density);
+            badge.setBounds(0, 0, size, size);
+            binding.tvIntroRank.setCompoundDrawablePadding(size / 5);
+            binding.tvIntroRank.setCompoundDrawablesRelative(badge, null, null, null);
+        }
         binding.tvIntroLine.setText(Mascot.line(this, mood, scene, myRank, time));
         binding.ivIntro.setImageResource(Mascot.image(this, mood, scene, 0, myRank));
 
