@@ -28,7 +28,6 @@ import androidx.core.content.ContextCompat;
 
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.AppConfig;
 import com.libraryseat.app.R;
@@ -38,7 +37,6 @@ import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
 import com.libraryseat.app.data.SeatState;
-import com.libraryseat.app.data.UserRepository;
 
 import java.nio.ByteBuffer;
 import java.util.Collections;
@@ -304,6 +302,10 @@ public class BeaconService extends Service {
         lastDetectedElapsed = nowElapsed;
         if (mySeat == null || mySeatId == null) return;
 
+        if (SeatRepository.isExpired(mySeat, FirebaseRefs.serverNow())) {
+            releaseMySeatIfExpired();
+            return;
+        }
         if (Seat.STATUS_OUT.equals(mySeat.status)) {
             // 외출 태그 직후에는 아직 열람실 안이라 비콘이 계속 잡힌다. 그래서 바로 복귀시키지 않고,
             // 비콘이 '자리 비움 판정 시간' 이상 끊겼다가 다시 잡혔을 때만 돌아온 것으로 본다.
@@ -325,15 +327,8 @@ public class BeaconService extends Service {
 
         // 사용 중(또는 무단 자리 비움 상태): 생존 신고. 자리 비움 상태였다면 이것만으로 '사용 중'으로 돌아온다.
         if (lastUploadElapsed == 0 || nowElapsed - lastUploadElapsed >= AppConfig.HEARTBEAT_MS) {
-            long sinceLastUpload = lastUploadElapsed == 0 ? 0 : nowElapsed - lastUploadElapsed;
             lastUploadElapsed = nowElapsed;
-            FirebaseRefs.seats().child(mySeatId).child("lastSeen").setValue(ServerValue.TIMESTAMP);
-
-            // 엉덩이 랭킹: 직전 생존 신고 이후 시간을 착석 시간으로 더한다 (기획서 4-8).
-            // 간격이 자리 비움 판정 기준보다 길면 그사이엔 자리에 없었던 것이므로 더하지 않는다.
-            if (sinceLastUpload > 0 && sinceLastUpload <= AppConfig.AWAY_THRESHOLD_MS) {
-                UserRepository.addSeatedTime(studentId, sinceLastUpload);
-            }
+            SeatRepository.heartbeat(mySeatId, studentId, mySeat.checkInAt);
         }
     }
 

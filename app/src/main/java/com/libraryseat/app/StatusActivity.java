@@ -19,6 +19,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.libraryseat.app.beacon.BeaconPermissions;
 import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.data.MyStatus;
+import com.libraryseat.app.data.DemoAccount;
+import com.libraryseat.app.data.FirebaseRefs;
 
 /**
  * 내 상태(MyStatus)를 보여주는 화면들의 공통 부모 (홈, 좌석 현황, 프로필, 이용 기록).
@@ -34,6 +36,11 @@ public abstract class StatusActivity extends AppCompatActivity implements MyStat
     private static boolean permissionAsked = false;
 
     protected MyStatus status;
+    protected DemoAccount demo;
+
+    protected Intent destination(Class<?> screen) {
+        return new Intent(this, screen).putExtra(DemoHomeActivity.EXTRA, demo != null);
+    }
     @Nullable
     private TextView warningView;
 
@@ -64,9 +71,14 @@ public abstract class StatusActivity extends AppCompatActivity implements MyStat
      * @param askPermissions  권한이 없을 때 설명 후 요청할지
      */
     protected void startStatus(@Nullable TextView warningView, boolean askPermissions) {
+        demo = DemoHomeActivity.account(this);
+        status = new MyStatus(this, this, demo);
+        if (demo != null) {
+            status.refreshDemo(FirebaseRefs.serverNow());
+            return;
+        }
         this.warningView = warningView;
         if (warningView != null) warningView.setOnClickListener(v -> onWarningClicked());
-        status = new MyStatus(this, this);
         status.start();
         if (askPermissions && !permissionAsked && !BeaconPermissions.hasAll(this)) {
             permissionAsked = true;
@@ -88,6 +100,7 @@ public abstract class StatusActivity extends AppCompatActivity implements MyStat
     @Override
     protected void onResume() {
         super.onResume();
+        if (demo != null) status.refreshDemo(FirebaseRefs.serverNow());
         handler.post(tick);
         updateWarning();
         startBeaconServiceIfNeeded();
@@ -112,7 +125,7 @@ public abstract class StatusActivity extends AppCompatActivity implements MyStat
      * Foreground Service는 앱이 화면에 보일 때만 시작할 수 있어서, 이 화면이 보이는 상태(RESUMED)인지 확인한다.
      */
     private void startBeaconServiceIfNeeded() {
-        if (status == null || status.mySeat == null) return;
+        if (demo != null || status == null || status.mySeat == null) return;
         if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
         BeaconService.start(this);
     }
@@ -155,6 +168,10 @@ public abstract class StatusActivity extends AppCompatActivity implements MyStat
 
     /** 로그아웃 확인 다이얼로그 (수업 6.2 AlertDialog). 로그인 화면으로 가면서 쌓인 화면을 모두 닫는다 */
     protected void confirmLogout() {
+        if (demo != null) {
+            DemoHomeActivity.exit(this);
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.logout)
                 .setMessage(R.string.logout_confirm)

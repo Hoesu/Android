@@ -16,6 +16,7 @@ public class Seat {
     public long checkInAt;   // 체크인 시각 (서버 시각, ms)
     public long endAt;       // 사용 종료 시각 (연장·외출 복귀 때 뒤로 밀림. 0이면 시간 제한 없음 = v0.4 이전 데이터)
     public long outAt;       // 외출 태그 시각 (외출 중이 아니면 0)
+    public Long creditedSeconds; // 이번 이용에서 인정한 초. 집계 도입 전 입실은 null
     public long lastSeen;    // 비콘 마지막 감지 시각
 
     public Seat() {

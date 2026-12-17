@@ -63,10 +63,10 @@ public class SeatListActivity extends StatusActivity {
     protected void render() {
         long now = FirebaseRefs.serverNow();
 
-        if (status.seats != null) {
+        if (demo != null || status.seats != null) {
             Map<String, Seat> seats = new HashMap<>();
             for (String seatId : AppConfig.SEAT_IDS) {
-                Seat seat = status.seats.child(seatId).getValue(Seat.class);
+                Seat seat = demo != null ? demo.seats.get(seatId) : status.seats.child(seatId).getValue(Seat.class);
                 // DB에 아직 좌석 노드가 없으면 빈 좌석으로 취급
                 seats.put(seatId, seat != null ? seat : Seat.empty());
             }
@@ -80,6 +80,10 @@ public class SeatListActivity extends StatusActivity {
 
     /** 홈으로 돌아간다 (알림에서 바로 들어와서 뒤에 홈이 없을 때도) */
     private void goHome() {
+        if (demo != null) {
+            finish();
+            return;
+        }
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
@@ -91,6 +95,10 @@ public class SeatListActivity extends StatusActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_seat_list, menu);
+        if (demo != null) {
+            menu.removeItem(R.id.action_nfc_write);
+            menu.findItem(R.id.action_logout).setTitle(R.string.demo_exit);
+        }
         return true;
     }
 
@@ -101,7 +109,7 @@ public class SeatListActivity extends StatusActivity {
             return true;
         }
         if (item.getItemId() == R.id.action_ranking) {
-            startActivity(new Intent(this, RankingActivity.class));
+            startActivity(destination(RankingActivity.class));
             return true;
         }
         if (item.getItemId() == R.id.action_character_preview) {

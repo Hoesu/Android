@@ -78,14 +78,12 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <!-- 홈 타일 안의 이모지 동그라미 -->
+    <!-- 홈 타일 강아지 아이콘 -->
     <style name="HomeTileIcon">
-        <item name="android:layout_width">46dp</item>
-        <item name="android:layout_height">46dp</item>
-        <item name="android:background">@drawable/bg_tile_icon</item>
-        <item name="android:gravity">center</item>
+        <item name="android:layout_width">68dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:scaleType">centerCrop</item>
         <item name="android:importantForAccessibility">no</item>
-        <item name="android:textSize">22sp</item>
     </style>
 
     <style name="HomeTileTitle">
@@ -106,6 +104,12 @@
 
     <style name="Theme.Project" parent="Base.Theme.Project" />
 
+    <style name="Theme.Project.Launch" parent="Theme.Project">
+        <item name="android:windowSplashScreenBackground">@color/launch_navy</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/launch_navy</item>
+    </style>
+
     <!-- 좌석 배치도 범례 한 칸 -->
     <style name="LegendItem">
         <item name="android:layout_width">wrap_content</item>
@@ -117,11 +121,6 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- 동그란 프로필 사진 (ShapeableImageView) -->
-    <style name="ShapeAppearance.App.Circle" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
 
     <!-- 상태 카드: 왼쪽 항목 이름 ("다음 정지까지", "최근 이용") -->
     <style name="StatusCardLabel">

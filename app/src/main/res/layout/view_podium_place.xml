@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    랭킹 시상대 한 자리: 메달 → 첫 글자 동그라미 → 이름 → 착석 시간 → 받침(순위 숫자).
+    랭킹 시상대 한 자리: 메달 → 이름 → 착석 시간 → 받침(순위 숫자).
     받침 높이와 색은 RankingAdapter가 순위별로 정한다 (1위가 가장 높다).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -13,42 +13,13 @@
     android:orientation="vertical"
     android:paddingHorizontal="4dp">
 
-    <TextView
-        android:id="@+id/tvMedal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <com.libraryseat.app.MedalView
+        android:id="@+id/medal"
+        android:layout_width="match_parent"
+        android:layout_height="88dp"
         android:importantForAccessibility="no"
-        android:textSize="26sp"
-        tools:text="🥇" />
-
-    <FrameLayout
-        android:id="@+id/avatarBox"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:layout_marginTop="2dp">
-
-        <TextView
-            android:id="@+id/tvAvatar"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_avatar"
-            android:gravity="center"
-            android:importantForAccessibility="no"
-            android:textColor="@android:color/white"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            tools:text="도" />
-
-        <!-- 프로필 사진 (있을 때만 첫 글자 위에 겹쳐 보인다) -->
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivPhoto"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
-            android:visibility="gone"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
-    </FrameLayout>
+        android:scaleType="fitCenter"
+        tools:src="@drawable/medal_gold" />
 
     <TextView
         android:id="@+id/tvName"
@@ -57,6 +28,7 @@
         android:layout_marginTop="6dp"
         android:gravity="center"
         android:maxLines="2"
+        android:ellipsize="end"
         android:textColor="@color/text_main"
         android:textSize="15sp"
         android:textStyle="bold"
@@ -68,7 +40,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="6dp"
         android:gravity="center"
-        android:textColor="@color/text_sub"
+        android:textColor="#DFE8FA"
         android:textSize="13sp"
         tools:text="52시간 18분" />
 
@@ -76,13 +48,13 @@
         android:id="@+id/tvPedestal"
         android:layout_width="match_parent"
         android:layout_height="96dp"
-        android:background="@drawable/bg_podium"
-        android:gravity="center_horizontal"
+        android:background="@drawable/stage_gold"
+        android:gravity="center"
         android:importantForAccessibility="no"
-        android:paddingTop="10dp"
+        android:fontFamily="sans-serif-black"
         android:textColor="@color/text_main"
         android:textSize="26sp"
         android:textStyle="bold"
-        tools:backgroundTint="@color/podium_gold"
+        android:includeFontPadding="false"
         tools:text="1" />
 </LinearLayout>

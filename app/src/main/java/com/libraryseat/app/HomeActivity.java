@@ -1,6 +1,8 @@
 package com.libraryseat.app;
 
-import android.content.Intent;
+import android.view.View;
+import androidx.appcompat.app.AlertDialog;
+import com.libraryseat.app.data.DemoAccount;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 
@@ -21,7 +23,7 @@ import com.libraryseat.app.databinding.ActivityHomeBinding;
 
 /**
  * 홈 화면. 로그인하면 처음 보는 화면.
- * - 위: 오늘 날짜, 앱 이름, 프로필 사진(누르면 내 프로필)
+ * - 위: 오늘 날짜, 앱 이름
  * - 큰 카드: 지금 상태 한 줄 + 캐릭터 인사말(상황·모드별 대사 char_home_*) + 큰 캐릭터. 악마 모드면 붉은 카드
  * - 타일: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석 시간) / 내 프로필(누적 위반)
  */
@@ -44,12 +46,44 @@ public class HomeActivity extends StatusActivity {
             return insets;
         });
 
-        binding.tileSeats.setOnClickListener(v -> startActivity(new Intent(this, SeatListActivity.class)));
-        binding.tileRanking.setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
-        binding.tileProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
-        binding.avatarBox.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+        binding.tileSeats.setOnClickListener(v -> startActivity(destination(SeatListActivity.class)));
+        binding.tileRanking.setOnClickListener(v -> startActivity(destination(RankingActivity.class)));
+        binding.tileProfile.setOnClickListener(v -> startActivity(destination(ProfileActivity.class)));
 
         startStatus(binding.tvWarning, true);
+        if (demo != null) {
+            binding.demoOptions.setVisibility(View.VISIBLE);
+            binding.demoOptions.setOnClickListener(v -> showOptions());
+        }
+    }
+
+    private void showOptions() {
+        String[] options = {"출석·위반 기록", "위반 없는 계정", "이용 정지 중", "좌석 이용 중",
+                "외출 중", "자리 비움", "시간 초과", "기록 없는 계정", "내 랭킹 변경"};
+        new AlertDialog.Builder(this)
+                .setTitle("체험 계정 · " + options[demo.mode.ordinal()])
+                .setItems(options, (dialog, index) -> {
+                    if (index == DemoAccount.Mode.values().length) {
+                        String[] ranks = new String[10];
+                        for (int i = 0; i < 10; i++) ranks[i] = (i + 1) + "위";
+                        new AlertDialog.Builder(this).setTitle("체험 순위 선택")
+                                .setSingleChoiceItems(ranks, demo.rank - 1, (d, which) -> {
+                                    demo.rank = which + 1;
+                                    if (demo.mode == DemoAccount.Mode.EMPTY) select(DemoAccount.Mode.MIXED);
+                                    d.dismiss();
+                                    startActivity(destination(RankingActivity.class));
+                                }).show();
+                    } else select(DemoAccount.Mode.values()[index]);
+                })
+                .setNegativeButton(R.string.demo_exit, (dialog, which) -> DemoHomeActivity.exit(this))
+                .setPositiveButton(R.string.cancel, null).show();
+    }
+
+    private void select(DemoAccount.Mode mode) {
+        long now = FirebaseRefs.serverNow();
+        demo.select(mode, now);
+        status.refreshDemo(now);
+        render();
     }
 
     @Override
@@ -67,21 +101,20 @@ public class HomeActivity extends StatusActivity {
                 mood == CharacterMood.DEVIL ? R.color.hero_bad : R.color.brand));
 
         binding.tvDate.setText(DateFormat.format(getString(R.string.home_date_format), System.currentTimeMillis()));
-        Avatar.bind(binding.tvAvatar, binding.ivPhoto, name, status.photo);
         binding.tvSeatsSub.setText(getString(R.string.home_seats_sub_format, emptySeats(now), AppConfig.SEAT_IDS.length));
         binding.tvRankingSub.setText(status.monthSeconds > 0
                 ? getString(R.string.home_ranking_sub_format, TimeFormat.duration(this, status.monthSeconds * 1000L))
                 : getString(R.string.home_ranking_sub_none));
-        binding.tvProfileSub.setText(status.violations > 0
-                ? getString(R.string.home_profile_sub_format, (int) status.violations)
-                : getString(R.string.home_profile_sub_clean));
+        int days = status.attendanceDays(now);
+        String badge = days >= 20 ? "👑" : days >= 10 ? "🔥" : days >= 5 ? "⭐" : days > 0 ? "🌱" : "📅";
+        binding.tvProfileSub.setText(getString(R.string.home_profile_sub_format, badge, days));
     }
 
     /** 지금 비어 있는 실제 좌석 수 */
     private int emptySeats(long now) {
         int count = 0;
         for (String id : AppConfig.SEAT_IDS) {
-            Seat seat = status.seats == null ? null : status.seats.child(id).getValue(Seat.class);
+            Seat seat = demo != null ? demo.seats.get(id) : status.seats == null ? null : status.seats.child(id).getValue(Seat.class);
             if (seat == null || SeatState.of(seat, now) == SeatState.EMPTY) count++;
         }
         return count;

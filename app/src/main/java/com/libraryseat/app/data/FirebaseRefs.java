@@ -44,10 +44,6 @@ public final class FirebaseRefs {
         return db().getReference("nicknames");
     }
 
-    /** 프로필 사진 (학번 → 작은 JPEG를 Base64 문자열로). users와 따로 두어 랭킹이 사진까지 받지 않게 한다 */
-    public static DatabaseReference photos() {
-        return db().getReference("photos");
-    }
 
     /** 현재 로그인한 사용자의 학번 (로그인 안 했으면 빈 문자열) */
     public static String currentStudentId() {

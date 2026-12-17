@@ -40,6 +40,31 @@ public final class ProfileRepository {
         return nickname.toLowerCase(Locale.ROOT);
     }
 
+    public static void rename(String studentId, String previous, String nickname, Callback cb) {
+        claimNickname(studentId, nickname, result -> {
+            if (result == Result.OK && isValidNickname(previous) && !key(previous).equals(key(nickname))) {
+                // 이전 이름이 여전히 내 소유일 때만 반환한다.
+                FirebaseRefs.nicknames().child(key(previous)).runTransaction(new Transaction.Handler() {
+                    @NonNull
+                    @Override
+                    public Transaction.Result doTransaction(@NonNull MutableData current) {
+                        String owner = current.getValue(String.class);
+                        if (owner != null && !studentId.equals(owner)) return Transaction.abort();
+                        current.setValue(null);
+                        return Transaction.success(current);
+                    }
+
+                    @Override
+                    public void onComplete(@Nullable DatabaseError error, boolean committed,
+                                           @Nullable DataSnapshot snapshot) {
+                        if (error != null) android.util.Log.w("ProfileRepository", "Nickname release failed", error.toException());
+                    }
+                });
+            }
+            cb.onResult(result);
+        });
+    }
+
     /** 닉네임을 차지하고, 성공하면 users/{학번}/nickname에 저장한다 */
     public static void claimNickname(String studentId, String nickname, Callback cb) {
         FirebaseRefs.nicknames().child(key(nickname)).runTransaction(new Transaction.Handler() {

@@ -2,16 +2,12 @@ package com.libraryseat.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.net.Uri;
 import android.view.View;
-import android.widget.Toast;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.PickVisualMediaRequest;
-import androidx.activity.result.contract.ActivityResultContracts;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
@@ -24,27 +20,27 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.MonthKey;
-import com.libraryseat.app.data.PhotoRepository;
-import com.libraryseat.app.data.SeatState;
+import com.libraryseat.app.data.SeatCredit;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import com.libraryseat.app.data.ProfileRepository;
+import com.libraryseat.app.databinding.ViewInfoRowBinding;
 import com.libraryseat.app.databinding.ActivityProfileBinding;
 
-/**
- * 내 프로필 화면 (윤지현 시안).
- * - 내 상태 카드 (최근 5회 이용 결과 포함). 동그라미를 누르면 프로필 사진 고르기 / 지우기
- * - 내 정보: 학번 / 내 좌석 / 이용 상태 / 이번 달 랭킹 순위와 착석 시간 (누르면 랭킹 화면)
- * - 로그아웃
- */
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+/** 내 프로필과 월별 기록, 이용 관리 */
 public class ProfileActivity extends StatusActivity {
 
     private ActivityProfileBinding binding;
 
-    /** 갤러리에서 사진 고르기 (Android Photo Picker: 권한 없이 사진 한 장을 고른다) */
-    private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
-            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), this::onPhotoPicked);
-
-    /** 전체 사용자 (이번 달 순위 계산용) */
+    private AttendanceCalendar calendar;
+    private YearMonth month;
+    private DataSnapshot users;
+    private boolean rankError;
     private ValueEventListener usersListener;
-    private int monthRank = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,79 +57,60 @@ public class ProfileActivity extends StatusActivity {
         binding.toolbar.setNavigationOnClickListener(v -> finish());
         binding.btnLogout.setOnClickListener(v -> confirmLogout());
 
-        // 정보 줄 이름
-        binding.rowStudentId.tvLabel.setText(R.string.profile_student_id);
-        binding.rowSeat.tvLabel.setText(R.string.profile_my_seat);
-        binding.rowState.tvLabel.setText(R.string.profile_my_state);
-        binding.rowMonth.tvLabel.setText(R.string.profile_month);
-        // 이번 달 랭킹 줄은 누르면 랭킹 화면으로
-        binding.rowMonth.ivArrow.setVisibility(View.VISIBLE);
-        binding.rowMonth.getRoot().setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
-
-        // 상태 카드의 동그라미를 누르면 프로필 사진 고르기 / 지우기
-        binding.statusCard.avatarBox.setOnClickListener(v -> askPhotoAction());
+        if (savedInstanceState != null && savedInstanceState.containsKey("month")) {
+            month = YearMonth.parse(savedInstanceState.getString("month"));
+        }
+        calendar = new AttendanceCalendar(binding.calendar, this::showHistory);
+        binding.picker.prev.setOnClickListener(v -> changeMonth(-1));
+        binding.picker.next.setOnClickListener(v -> changeMonth(1));
+        binding.rankBox.setOnClickListener(v -> startActivity(destination(RankingActivity.class)
+                .putExtra("month", selectedMonth().toString())));
+        binding.statusCard.tvMyName.setOnClickListener(v -> editNickname());
+        menu(binding.rowHistory, R.string.profile_history, v -> showHistory(null));
+        menu(binding.rowRules, R.string.profile_rules, v -> RulesSheet.show(this));
 
         startStatus(null, false);
-        listenUsers();
+        if (demo == null) {
+            listenUsers();
+            if (BuildConfig.DEBUG) {
+                binding.btnDemo.setVisibility(View.VISIBLE);
+                binding.btnDemo.setOnClickListener(v -> DemoHomeActivity.open(this));
+            }
+        } else {
+            binding.toolbar.setTitle(R.string.demo_title);
+            binding.btnLogout.setText(R.string.demo_exit);
+        }
     }
 
-    // ===== 프로필 사진 =====
-
-    private void askPhotoAction() {
-        boolean hasPhoto = status.photo != null;
-        String[] items = hasPhoto
-                ? new String[]{getString(R.string.photo_pick), getString(R.string.photo_delete)}
-                : new String[]{getString(R.string.photo_pick)};
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.photo_title)
-                .setItems(items, (d, which) -> {
-                    if (which == 0) {
-                        photoPicker.launch(new PickVisualMediaRequest.Builder()
-                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                                .build());
-                    } else {
-                        PhotoRepository.delete(status.studentId, ok -> toast(ok
-                                ? R.string.photo_deleted : R.string.photo_failed));
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+    private YearMonth selectedMonth() {
+        return month != null ? month : YearMonth.from(SeatCredit.date(FirebaseRefs.serverNow()));
     }
 
-    /** 고른 사진을 줄여서 저장한다 (고르지 않고 닫으면 uri가 null) */
-    private void onPhotoPicked(@Nullable Uri uri) {
-        if (uri == null) return;
-        toast(R.string.photo_saving);
-        PhotoRepository.save(getContentResolver(), uri, status.studentId,
-                ok -> toast(ok ? R.string.photo_saved : R.string.photo_failed));
+    private void changeMonth(int delta) {
+        YearMonth next = selectedMonth().plusMonths(delta);
+        YearMonth current = YearMonth.from(SeatCredit.date(FirebaseRefs.serverNow()));
+        month = next.isBefore(current) ? next : null;
+        render();
     }
 
-    private void toast(@StringRes int msg) {
-        if (!isFinishing() && !isDestroyed()) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    @Override protected void onSaveInstanceState(@NonNull Bundle state) {
+        if (month != null) state.putString("month", month.toString());
+        super.onSaveInstanceState(state);
     }
 
-    /** 전체 사용자: 이번 달 내 순위 = 나보다 많이 앉은 사람 수 + 1 */
     private void listenUsers() {
         usersListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                String month = MonthKey.of(FirebaseRefs.serverNow());
-                Long mine = snapshot.child(status.studentId).child("monthlySeconds").child(month).getValue(Long.class);
-                long my = mine == null ? 0 : mine;
-
-                monthRank = 0;
-                if (my > 0) {
-                    monthRank = 1;
-                    for (DataSnapshot user : snapshot.getChildren()) {
-                        Long s = user.child("monthlySeconds").child(month).getValue(Long.class);
-                        if (s != null && s > my) monthRank++;
-                    }
-                }
+                users = snapshot;
+                rankError = false;
                 render();
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                rankError = true;
+                render();
             }
         };
         FirebaseRefs.users().addValueEventListener(usersListener);
@@ -146,44 +123,110 @@ public class ProfileActivity extends StatusActivity {
 
         StatusCard.bind(binding.statusCard, status);
 
-        // 내 정보
-        binding.rowStudentId.tvValue.setText(status.studentId);
-        binding.rowSeat.tvValue.setText(status.mySeatId == null ? getString(R.string.profile_no_seat) : status.mySeatId);
-        binding.rowState.tvValue.setText(stateText(now));
-        binding.rowState.tvValue.setTextColor(getColor(isWarning(now) ? R.color.violation_text : R.color.text_main));
-        binding.rowMonth.tvValue.setText(monthText());
-    }
-
-    /** "2위 · 46시간 32분" / "이번 달 기록 없음" */
-    private String monthText() {
-        if (status.monthSeconds <= 0) return getString(R.string.profile_month_none);
-        String time = TimeFormat.duration(this, status.monthSeconds * 1000L);
-        return monthRank > 0 ? getString(R.string.profile_month_rank_format, monthRank, time) : time;
-    }
-
-    /** 이용 정지, 자리 비움, 시간 초과는 빨간 글씨로 */
-    private boolean isWarning(long now) {
-        if (status.isSuspended(now)) return true;
-        SeatState s = status.myState(now);
-        return s == SeatState.AWAY || s == SeatState.OVERTIME;
-    }
-
-    private String stateText(long now) {
-        if (status.isSuspended(now)) {
-            return getString(R.string.my_suspended_format, TimeFormat.remaining(this, status.suspendedUntil - now));
+        LocalDate today = SeatCredit.date(now);
+        YearMonth selected = selectedMonth();
+        String key = selected.toString();
+        binding.picker.month.setText(MonthKey.label(key));
+        binding.picker.next.setEnabled(selected.isBefore(YearMonth.from(today)));
+        DataSnapshot user = status.userData;
+        boolean loaded = demo != null || user != null;
+        int days = calendar.show(selected, today, status.visits(), date -> {
+            if (demo != null) return demo.daily.get(date);
+            return user == null ? null : user.child("dailySeconds").child(date.toString()).getValue(Long.class);
+        });
+        binding.daysValue.setText(!loaded ? "—" : getString(R.string.time_days, days));
+        int count = status.attendanceDays(now);
+        binding.statusCard.dog.setImageResource(count >= 20 ? R.drawable.chi_applause :
+                count >= 10 ? R.drawable.chi_joy : count >= 5 ? R.drawable.chi_peace :
+                count > 0 ? R.drawable.chi_waiting : R.drawable.chi_base);
+        Long seconds = user == null ? null : user.child("monthlySeconds").child(key).getValue(Long.class);
+        long total = demo != null ? demo.seconds(selected) : seconds == null ? 0 : seconds;
+        binding.durationValue.setText(!loaded ? "—" : TimeFormat.duration(this, total * 1000));
+        if (demo != null) {
+            binding.rankValue.setText(total > 0 ? getString(R.string.profile_rank, demo.rank)
+                    : getString(R.string.profile_rank_empty));
+        } else if (rankError || users == null || user == null) {
+            binding.rankValue.setText("—");
+        } else if (total == 0) {
+            binding.rankValue.setText(R.string.profile_rank_empty);
+        } else {
+            int rank = 1;
+            for (DataSnapshot other : users.getChildren()) {
+                if (status.studentId.equals(other.getKey())) continue;
+                Long value = other.child("monthlySeconds").child(key).getValue(Long.class);
+                if (value != null && value > total) rank++;
+            }
+            binding.rankValue.setText(getString(R.string.profile_rank, rank));
         }
-        switch (status.myState(now)) {
-            case USING:
-                return getString(R.string.seat_using);
-            case OUT:
-                return getString(R.string.profile_state_out);
-            case AWAY:
-                return getString(R.string.profile_state_away);
-            case OVERTIME:
-                return getString(R.string.profile_state_overtime);
-            default:
-                return getString(R.string.profile_state_none);
+
+        boolean suspended = status.isSuspended(now);
+        boolean warning = status.toNextSuspension() == 1;
+        binding.notice.setVisibility(suspended || status.violations > 0 ? View.VISIBLE : View.GONE);
+        binding.notice.setTextColor(getColor(suspended || warning ? R.color.violation_text : R.color.text_sub));
+        if (suspended) {
+            binding.notice.setText(getString(R.string.profile_suspended, DATE.format(
+                    Instant.ofEpochMilli(status.suspendedUntil))));
+        } else if (warning) {
+            binding.notice.setText(R.string.profile_warning);
+        } else {
+            binding.notice.setText(getString(R.string.status_violations_format, status.violations));
         }
+    }
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter
+            .ofPattern("yyyy.MM.dd HH:mm", Locale.KOREA).withZone(SeatCredit.SEOUL);
+
+    private void menu(ViewInfoRowBinding row, @StringRes int label, View.OnClickListener action) {
+        row.tvLabel.setText(label);
+        row.ivArrow.setVisibility(View.VISIBLE);
+        row.getRoot().setOnClickListener(action);
+    }
+
+    private void showHistory(LocalDate date) {
+        Intent intent = destination(UsageHistoryActivity.class);
+        if (date != null) intent.putExtra("date", date.toString());
+        startActivity(intent);
+    }
+
+    private void editNickname() {
+        EditText input = new EditText(this);
+        input.setSingleLine();
+        input.setText(status.nickname);
+        input.setHint(R.string.profile_nickname_helper);
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
+        FrameLayout container = new FrameLayout(this);
+        container.setPadding(pad, 0, pad, 0);
+        container.addView(input, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.profile_edit)
+                .setView(container).setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, null).show();
+        View save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        save.setOnClickListener(v -> {
+            String name = input.getText().toString().trim();
+            if (!ProfileRepository.isValidNickname(name)) {
+                input.setError(getString(R.string.profile_nickname_invalid));
+                return;
+            }
+            if (name.equals(status.nickname)) {
+                dialog.dismiss();
+                return;
+            }
+            if (demo != null) {
+                demo.nickname = name;
+                status.nickname = name;
+                render();
+                dialog.dismiss();
+                return;
+            }
+            save.setEnabled(false);
+            ProfileRepository.rename(status.studentId, status.nickname, name, result -> {
+                if (!dialog.isShowing() || isDestroyed()) return;
+                save.setEnabled(true);
+                if (result == ProfileRepository.Result.OK) dialog.dismiss();
+                else input.setError(getString(result == ProfileRepository.Result.TAKEN
+                        ? R.string.profile_nickname_taken : R.string.profile_save_failed));
+            });
+        });
     }
 
     @Override

@@ -22,8 +22,7 @@ import java.util.Set;
  * '나'의 현재 상태를 실시간으로 모아 두는 클래스.
  * 홈·좌석 현황·프로필 화면이 같은 정보를 쓰므로 한곳에서 구독한다.
  *
- * 구독하는 것: seats(내 좌석 + 전체 좌석), users/{학번}(닉네임·위반·정지·이번 달 착석), 최근 5회 이용 기록,
- *             photos/{학번}(프로필 사진)
+ * 구독하는 것: seats(내 좌석 + 전체 좌석), users/{학번}(닉네임·위반·정지·이번 달 착석), 최근 5회 이용 기록
  * 함께 하는 일:
  * - 좌석 데이터가 바뀌거나 refresh()가 불릴 때, 반납 기준을 넘긴 좌석을 반납한다 (기획서 6-3)
  * - 정지 상태가 바뀌면 정지 중 아침 알림을 예약/취소한다 (기획서 4-7)
@@ -45,9 +44,23 @@ public class MyStatus {
     public long suspendedUntil = 0;
     /** 이번 달 누적 착석 시간(초) */
     public long monthSeconds = 0;
-    /** 프로필 사진 (Base64 JPEG, 없으면 null) */
-    @Nullable
-    public String photo;
+    public DataSnapshot userData;
+    private List<Visit> completed = new ArrayList<>();
+
+    public List<Visit> visits() {
+        List<Visit> result = new ArrayList<>();
+        if (mySeat != null && mySeat.checkInAt > 0) {
+            result.add(new Visit(mySeat.checkInAt, null, null, mySeat.creditedSeconds));
+        }
+        result.addAll(completed);
+        return result;
+    }
+
+    private final Attendance attendance = new Attendance();
+
+    public int attendanceDays(long now) {
+        return attendance.days(now, mySeat == null ? 0 : mySeat.checkInAt);
+    }
     /** 최근 이용 결과 (오래된 것 → 최근 것) */
     public List<String> recent = new ArrayList<>();
     /** 내 좌석 (없으면 null) */
@@ -64,15 +77,39 @@ public class MyStatus {
     private ValueEventListener seatsListener;
     private ValueEventListener userListener;
     private ValueEventListener recentListener;
-    private ValueEventListener photoListener;
     private Query recentQuery;
     /** 지금 반납 처리 중인 좌석 (같은 좌석을 중복으로 처리하지 않도록) */
     private final Set<String> releasing = new HashSet<>();
 
     public MyStatus(Context ctx, Listener listener) {
+        this(ctx, listener, null);
+    }
+
+    private final DemoAccount demo;
+
+    public MyStatus(Context ctx, Listener listener, DemoAccount demo) {
         this.app = ctx.getApplicationContext();
         this.listener = listener;
-        this.studentId = FirebaseRefs.currentStudentId();
+        this.demo = demo;
+        this.studentId = demo == null ? FirebaseRefs.currentStudentId() : DemoAccount.ID;
+    }
+
+    public void refreshDemo(long now) {
+        if (demo == null) return;
+        nickname = demo.nickname;
+        violations = demo.violations;
+        suspendedUntil = demo.suspendedUntil;
+        monthSeconds = demo.seconds(java.time.YearMonth.from(SeatCredit.date(now)));
+        completed = demo.history;
+        attendance.clear();
+        for (Visit entry : completed) attendance.record(entry.start);
+        recent.clear();
+        for (int i = Math.min(completed.size(), CharacterMood.RECENT_COUNT) - 1; i >= 0; i--) {
+            recent.add(completed.get(i).result);
+        }
+        Seat seat = demo.seats.get("A-01");
+        mySeat = seat != null && studentId.equals(seat.userId) ? seat : null;
+        mySeatId = mySeat == null ? null : "A-01";
     }
 
     // ===== 계산 =====
@@ -98,6 +135,7 @@ public class MyStatus {
     // ===== 구독 =====
 
     public void start() {
+        if (demo != null) return;
         FirebaseRefs.startServerTimeSync();
         if (studentId.isEmpty()) return;
 
@@ -138,6 +176,10 @@ public class MyStatus {
                 violations = v == null ? 0 : v;
                 suspendedUntil = until == null ? 0 : until;
                 monthSeconds = month == null ? 0 : month;
+                userData = snapshot;
+                completed = Visit.parse(snapshot.child("history"));
+                attendance.clear();
+                for (Visit visit : completed) attendance.record(visit.start);
                 // 정지 중이면 아침 알림 예약, 아니면 취소
                 MorningReminder.update(app, suspendedUntil);
                 listener.onMyStatusChanged();
@@ -165,25 +207,12 @@ public class MyStatus {
         };
         recentQuery.addValueEventListener(recentListener);
 
-        photoListener = new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                photo = snapshot.getValue(String.class);
-                listener.onMyStatusChanged();
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-            }
-        };
-        FirebaseRefs.photos().child(studentId).addValueEventListener(photoListener);
     }
 
     public void stop() {
         if (seatsListener != null) FirebaseRefs.seats().removeEventListener(seatsListener);
         if (userListener != null) FirebaseRefs.users().child(studentId).removeEventListener(userListener);
         if (recentListener != null) recentQuery.removeEventListener(recentListener);
-        if (photoListener != null) FirebaseRefs.photos().child(studentId).removeEventListener(photoListener);
     }
 
     // ===== 자동 반납 =====

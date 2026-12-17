@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     홈 화면:
-    위) 날짜 + 앱 이름, 오른쪽 프로필 사진(누르면 내 프로필)
+    위) 날짜 + 앱 이름
     가운데) 네이비 큰 카드: 지금 상태 알약 + 캐릭터 인사말 + 큰 캐릭터 (악마 모드면 붉은 카드)
-    아래) 타일 3개: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석) / 내 프로필(누적 위반)
+    아래) 타일 3개: 좌석 현황(빈 좌석 수) / 엉덩이 랭킹(이번 달 착석) / 내 프로필(출석 일수)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -27,7 +27,7 @@
         tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
         tools:visibility="visible" />
 
-    <!-- 위: 날짜 + 앱 이름 / 프로필 사진 -->
+    <!-- 위: 날짜 + 앱 이름 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -58,36 +58,13 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- 프로필 사진 (없으면 첫 글자). 누르면 내 프로필 -->
-        <FrameLayout
-            android:id="@+id/avatarBox"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:contentDescription="@string/home_profile"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
-
-            <TextView
-                android:id="@+id/tvAvatar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_avatar"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:textColor="@android:color/white"
-                android:textSize="19sp"
-                android:textStyle="bold"
-                tools:text="회" />
-
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/ivPhoto"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="centerCrop"
-                android:visibility="gone"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
-        </FrameLayout>
+        <Button
+            android:id="@+id/demoOptions"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/demo_options"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- 큰 캐릭터 카드 (남는 높이를 모두 쓴다) -->
@@ -169,9 +146,10 @@
             android:orientation="horizontal"
             android:padding="16dp">
 
-            <TextView
+            <ImageView
                 style="@style/HomeTileIcon"
-                android:text="@string/home_icon_seats" />
+                android:scaleType="fitCenter"
+                android:src="@drawable/home_chair" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -228,9 +206,10 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
+                <ImageView
                     style="@style/HomeTileIcon"
-                    android:text="@string/home_icon_ranking" />
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/home_rank_sparkle" />
 
                 <TextView
                     style="@style/HomeTileTitle"
@@ -264,9 +243,9 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
+                <ImageView
                     style="@style/HomeTileIcon"
-                    android:text="@string/home_icon_profile" />
+                    android:src="@drawable/chi_face_profile" />
 
                 <TextView
                     style="@style/HomeTileTitle"
@@ -276,7 +255,7 @@
                 <TextView
                     android:id="@+id/tvProfileSub"
                     style="@style/HomeTileSub"
-                    tools:text="위반 기록 없음" />
+                    tools:text="🔥 이번 달 12일 출석" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

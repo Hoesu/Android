@@ -1,5 +1,6 @@
 package com.libraryseat.app;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -27,9 +28,34 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.Theme_Project);
         super.onCreate(savedInstanceState);
         auth = FirebaseAuth.getInstance();
+        if (savedInstanceState == null && Intent.ACTION_MAIN.equals(getIntent().getAction())
+                && ValueAnimator.areAnimatorsEnabled()) {
+            showIntro();
+        } else {
+            showLoginOrRoute();
+        }
+    }
 
+    private void showIntro() {
+        WindowCompat.enableEdgeToEdge(getWindow());
+        PuppyIntroView intro = new PuppyIntroView(this);
+        ViewCompat.setOnApplyWindowInsetsListener(intro, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, 0, bars.right, bars.bottom);
+            return insets;
+        });
+        setContentView(intro);
+        WindowCompat.getInsetsController(getWindow(), intro).setAppearanceLightStatusBars(false);
+        intro.play(() -> {
+            if (!isFinishing() && !isDestroyed()) showLoginOrRoute();
+        });
+    }
+
+    private void showLoginOrRoute() {
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
         // 이미 로그인되어 있으면 로그인 화면을 건너뛴다
         if (auth.getCurrentUser() != null) {
             routeAfterLogin();
@@ -46,6 +72,10 @@ public class LoginActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (BuildConfig.DEBUG) {
+            binding.btnDemo.setVisibility(android.view.View.VISIBLE);
+            binding.btnDemo.setOnClickListener(v -> DemoHomeActivity.open(this));
+        }
         binding.btnLogin.setOnClickListener(v -> tryLogin());
         // 명시적 인텐트로 회원가입 화면 열기
         binding.btnSignUp.setOnClickListener(v -> startActivity(new Intent(this, SignUpActivity.class)));
@@ -74,6 +104,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void setLoading(boolean loading) {
         binding.btnLogin.setEnabled(!loading);
+        binding.btnDemo.setEnabled(!loading);
         binding.progress.setVisibility(loading ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 

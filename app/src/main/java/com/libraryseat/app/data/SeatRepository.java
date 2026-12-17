@@ -9,6 +9,9 @@ import com.google.firebase.database.MutableData;
 import com.google.firebase.database.Transaction;
 import com.libraryseat.app.AppConfig;
 
+import java.time.LocalDate;
+import java.util.Map;
+
 /**
  * 좌석 상태를 바꾸는 작업(체크인 / 외출 / 복귀 / 연장 / 퇴실 / 자동 반납)을 모아둔 클래스.
  *
@@ -32,7 +35,7 @@ public final class SeatRepository {
     /** 빈 좌석에 체크인. 사용 시간(hours)을 정한다. 이미 누가 쓰고 있으면 실패 */
     public static void checkIn(String seatId, String studentId, int hours, Callback cb) {
         final long now = FirebaseRefs.serverNow();
-        run(seatId, cb, current -> {
+        run(seatId, now, cb, current -> {
             if (current != null && !Seat.STATUS_EMPTY.equals(current.status)) {
                 return null; // 이미 사용 중 → 중단
             }
@@ -40,6 +43,7 @@ public final class SeatRepository {
             seat.status = Seat.STATUS_USING;
             seat.userId = studentId;
             seat.checkInAt = now;
+            seat.creditedSeconds = 0L;
             seat.endAt = now + hours * AppConfig.USE_HOUR_MS;
             seat.lastSeen = now;
             seat.outAt = 0;
@@ -50,7 +54,7 @@ public final class SeatRepository {
     /** 외출 처리. 내 좌석이고 사용 중일 때만 (시간 초과 중에는 외출 불가: 퇴실이나 연장만) */
     public static void goOut(String seatId, String studentId, Callback cb) {
         final long now = FirebaseRefs.serverNow();
-        run(seatId, cb, current -> {
+        run(seatId, now, cb, current -> {
             if (!isMine(current, studentId) || !Seat.STATUS_USING.equals(current.status)) return null;
             if (SeatState.isOvertime(current, now)) return null;
             current.status = Seat.STATUS_OUT;
@@ -65,7 +69,7 @@ public final class SeatRepository {
      */
     public static void comeBack(String seatId, String studentId, Callback cb) {
         final long now = FirebaseRefs.serverNow();
-        run(seatId, cb, current -> {
+        run(seatId, now, cb, current -> {
             if (!isMine(current, studentId)) return null;
             if (Seat.STATUS_OUT.equals(current.status) && current.endAt > 0 && current.outAt > 0) {
                 current.endAt += Math.max(0, now - current.outAt);
@@ -83,7 +87,7 @@ public final class SeatRepository {
      */
     public static void extend(String seatId, String studentId, int hours, Callback cb) {
         final long now = FirebaseRefs.serverNow();
-        run(seatId, cb, current -> {
+        run(seatId, now, cb, current -> {
             if (!isMine(current, studentId) || !SeatState.canExtend(current, now)) return null;
             current.endAt += hours * AppConfig.USE_HOUR_MS;
             current.lastSeen = now;
@@ -91,15 +95,27 @@ public final class SeatRepository {
         }, result -> isMine(result, studentId) && Seat.STATUS_USING.equals(result.status));
     }
 
+    /** 같은 입실 건에만 감지를 반영한다. 여러 기기에서 동시에 감지해도 구간이 겹치지 않는다. */
+    public static void heartbeat(String seatId, String studentId, long checkInAt) {
+        long now = FirebaseRefs.serverNow();
+        run(seatId, now, null, current -> {
+            if (!isMine(current, studentId) || current.checkInAt != checkInAt
+                    || !Seat.STATUS_USING.equals(current.status) || current.lastSeen >= now) return null;
+            current.lastSeen = now;
+            return current;
+        }, result -> isMine(result, studentId) && result.checkInAt == checkInAt);
+    }
+
     /** 퇴실. 좌석을 빈 좌석으로 되돌리고 이용 기록(정상 퇴실)을 남긴다 */
     public static void checkOut(String seatId, String studentId, Callback cb) {
         // 트랜잭션이 여러 번 다시 실행될 수 있어서, 마지막 실행에서 비운 좌석의 체크인 시각을 기억해 둔다
         final long[] checkedInAt = {0};
+        final Long[] credited = {null};
         Callback recordThenNotify = new Callback() {
             @Override
             public void onSuccess() {
                 if (checkedInAt[0] > 0) {
-                    HistoryRepository.record(studentId, checkedInAt[0], HistoryRepository.RESULT_CHECKOUT);
+                    HistoryRepository.record(studentId, checkedInAt[0], HistoryRepository.RESULT_CHECKOUT, credited[0]);
                 }
                 cb.onSuccess();
             }
@@ -109,10 +125,11 @@ public final class SeatRepository {
                 cb.onFailure();
             }
         };
-        run(seatId, recordThenNotify, current -> {
+        run(seatId, FirebaseRefs.serverNow(), recordThenNotify, current -> {
             checkedInAt[0] = 0;
             if (!isMine(current, studentId)) return null;
             checkedInAt[0] = current.checkInAt;
+            credited[0] = current.creditedSeconds;
             return Seat.empty();
         }, result -> result == null || Seat.STATUS_EMPTY.equals(result.status));
     }
@@ -146,6 +163,7 @@ public final class SeatRepository {
         final String[] releasedUser = {null};
         final String[] reason = {null};
         final long[] checkedInAt = {0};
+        final Long[] credited = {null};
 
         FirebaseRefs.seats().child(seatId).runTransaction(new Transaction.Handler() {
             @NonNull
@@ -156,6 +174,7 @@ public final class SeatRepository {
                 if (current == null) return Transaction.success(data); // 캐시 없음 → 서버 값으로 재실행
                 if (!isExpired(current, now)) return Transaction.abort();
                 releasedUser[0] = current.userId;
+                credited[0] = current.creditedSeconds;
                 checkedInAt[0] = current.checkInAt;
                 // 반납 이유: 자리 비움(외출·무단) 2시간 초과인지, 사용 시간 30분 초과인지
                 boolean awayExpired = Seat.STATUS_OUT.equals(current.status)
@@ -171,7 +190,7 @@ public final class SeatRepository {
                 if (error == null && committed && releasedUser[0] != null && !releasedUser[0].isEmpty()) {
                     // 이용 기록(위반으로 끝남)을 남기고, 위반 기록까지 끝난 뒤에 성공을 알린다
                     // (바로 다음에 정지 여부를 확인할 수 있게)
-                    HistoryRepository.record(releasedUser[0], checkedInAt[0], reason[0]);
+                    HistoryRepository.record(releasedUser[0], checkedInAt[0], reason[0], credited[0]);
                     UserRepository.addViolation(releasedUser[0], cb::onSuccess);
                 } else {
                     cb.onFailure();
@@ -230,12 +249,22 @@ public final class SeatRepository {
      * 이때 바로 중단해 버리면 서버의 실제 값을 확인하지 못하므로, null이면 값을 바꾸지 않고 진행시켜
      * 서버가 실제 값으로 다시 실행하게 한다. 그리고 끝난 뒤 Verifier로 결과를 확인한다.
      */
-    private static void run(String seatId, Callback cb, Updater updater, Verifier verifier) {
+    private static void run(String seatId, long now, @Nullable Callback cb, Updater updater, Verifier verifier) {
         FirebaseRefs.seats().child(seatId).runTransaction(new Transaction.Handler() {
+            private Map<LocalDate, Long> credit;
+            private String owner;
+
             @NonNull
             @Override
             public Transaction.Result doTransaction(@NonNull MutableData data) {
                 Seat current = data.getValue(Seat.class);
+                // Firebase는 충돌 시 재실행한다. 최종 커밋된 구간만 사용자 합계에 더한다.
+                owner = current == null ? null : current.userId;
+                if (isExpired(current, now)) return Transaction.abort();
+                credit = SeatCredit.seconds(current, now);
+                if (current != null && current.creditedSeconds != null) {
+                    for (long seconds : credit.values()) current.creditedSeconds += seconds;
+                }
                 Seat next = updater.update(current);
                 if (next == null) {
                     return current == null ? Transaction.success(data) : Transaction.abort();
@@ -248,8 +277,12 @@ public final class SeatRepository {
             public void onComplete(@Nullable DatabaseError error, boolean committed,
                                    @Nullable DataSnapshot snapshot) {
                 Seat result = snapshot == null ? null : snapshot.getValue(Seat.class);
-                if (error == null && committed && verifier.ok(result)) cb.onSuccess();
-                else cb.onFailure();
+                if (error == null && committed && verifier.ok(result)) {
+                    if (owner != null && !credit.isEmpty()) UserRepository.addSeatedTime(owner, credit);
+                    if (cb != null) cb.onSuccess();
+                } else if (cb != null) {
+                    cb.onFailure();
+                }
             }
         });
     }
