@@ -369,9 +369,9 @@
     </string-array>
 
     <string name="alert_title_out_late">나 버리고 간 거 아니지…?</string>
-    <string name="alert_title_away_long">가방한테 학점 줄까?!</string>
+    <string name="alert_title_away_long">왈왈왈왈왈왈왈왈왈왈</string>
     <string name="alert_title_overtime_long">너 여기 전세 냈어?!</string>
-    <string name="alert_title_final">유언은 됐고. 자리나 반납해!</string>
+    <string name="alert_title_final">🚨🚨🚨🚨왈왈왈왈왈왈🚨🚨🚨🚨</string>
     <string name="alert_title_suspended">피고인에게 이용 정지를 선고합니다.</string>
     <!-- ===== 자리 비움 알림 (기획서 4-5) ===== -->
     <!-- 공통 빈칸: %1$s=좌석, %2$s=반납까지 남은 시간, %3$s=자리 비운 시간 -->
@@ -385,9 +385,9 @@
     <!-- 무단 자리 비움: 경고형 -->
     <string name="alert_away_0" tools:ignore="StringFormatCount">%1$s 자리 비움 감지! %2$s 안에 안 오면 반납돼요</string>
     <string name="alert_away_1" tools:ignore="StringFormatCount">자리 비운 지 %3$s째예요. 자리로 돌아와 비콘 연결을 확인하세요.</string>
-    <string name="alert_away_2" tools:ignore="StringFormatCount">%3$s째 자리 비움. %2$s 안에 자리로 돌아와 주세요.</string>
-    <string name="alert_away_3" tools:ignore="StringFormatCount">%3$s째 자리 비움 · 자동 반납까지 %2$s 남았어요.</string>
-    <string name="alert_away_final" tools:ignore="StringFormatCount">최종 경고! %2$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
+    <string name="alert_away_2" tools:ignore="StringFormatCount">%2$s 안에 돌아와.</string>
+    <string name="alert_away_3" tools:ignore="StringFormatCount">%2$s 안에 돌아와.</string>
+    <string name="alert_away_final" tools:ignore="StringFormatCount">%2$s 뒤에 %1$s 자리 반납, 돌아와!!</string>
     <!-- ===== 사용 시간 알림 (v0.5, 기획서 4-10) ===== -->
     <!-- 공통 빈칸: %1$s=좌석, %2$s=종료 시각, %3$s=초과한 시간, %4$s=자동 반납까지 남은 시간 -->
     <string name="alert_title_time_soon">우리 이제 슬슬 정리할까?</string>
@@ -395,7 +395,7 @@
     <string name="alert_time_soon" tools:ignore="StringFormatCount">%1$s 사용이 %2$s에 끝나요. 퇴실하거나 연장해 주세요</string>
     <string name="alert_overtime_0" tools:ignore="StringFormatCount">%1$s 이용 시간이 %2$s에 끝났어요. %4$s 안에 퇴실하거나 연장하세요.</string>
     <string name="alert_overtime_1" tools:ignore="StringFormatCount">%3$s째 초과 중. 짐 챙겨서 퇴실 태그해요</string>
-    <string name="alert_overtime_final" tools:ignore="StringFormatCount">최종 경고! %4$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
+    <string name="alert_overtime_final" tools:ignore="StringFormatCount">%4$s 뒤에 %1$s 자리 반납, 돌아와!!</string>
 
     <!-- 자동 반납 -->
     <string name="alert_returned_format">%1$s 자리가 자동 반납되고 위반이 기록됐어요 (누적 %2$d회)</string>

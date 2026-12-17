@@ -1,5 +1,13 @@
 package com.libraryseat.app;
 
+import android.Manifest;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.os.Build;
+import android.provider.Settings;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.libraryseat.app.beacon.Alerts;
 import android.view.View;
 import androidx.appcompat.app.AlertDialog;
 import com.libraryseat.app.data.DemoAccount;
@@ -65,12 +73,56 @@ public class HomeActivity extends StatusActivity {
 
         stage = new HomeStage(binding.stage, binding.ivRoom, binding.ivCharacter, binding.ivTail, binding.tvZzz);
         startStatus(binding.tvWarning, true);
+        if (BuildConfig.DEBUG) {
+            ActivityResultLauncher<String> permission = registerForActivityResult(
+                    new ActivityResultContracts.RequestPermission(), granted -> {
+                        if (granted) previewAlerts();
+                        else alertSettings();
+                    });
+            binding.testAlerts.setVisibility(View.VISIBLE);
+            binding.testAlerts.setOnClickListener(v -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    permission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                } else {
+                    previewAlerts();
+                }
+            });
+        }
         if (demo != null) {
             binding.demoOptions.setVisibility(View.VISIBLE);
             int side = binding.demoOptions.getLayoutParams().width;
             binding.tvDate.setPadding(side, 0, side, 0);
             binding.demoOptions.setOnClickListener(v -> showOptions());
         }
+    }
+
+    private void alertSettings() {
+        new AlertDialog.Builder(this).setMessage(R.string.test_alert_permission)
+                .setPositiveButton(R.string.test_alert_settings, (d, i) -> startActivity(
+                        new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())))
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void previewAlerts() {
+        Alerts.createChannels(this);
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (!manager.areNotificationsEnabled() || manager.getNotificationChannel("warning")
+                .getImportance() == NotificationManager.IMPORTANCE_NONE) {
+            alertSettings();
+            return;
+        }
+        String[] titles = {getString(R.string.alert_title_away_long), getString(R.string.alert_title_final)};
+        new AlertDialog.Builder(this).setTitle(R.string.test_alerts)
+                .setItems(titles, (dialog, index) -> {
+                    long[] times = AppConfig.AWAY_ALERT_TIMES;
+                    long elapsed = times[index == 0 ? 2 : times.length - 1];
+                    String body = getString(index == 0 ? R.string.alert_away_2 : R.string.alert_away_final,
+                            "A-01", TimeFormat.elapsed(this, AppConfig.RETURN_LIMIT_MS - elapsed),
+                            TimeFormat.elapsed(this, elapsed));
+                    Alerts.showStandalone(this, 9001 + index, titles[index], body);
+                }).show();
     }
 
     private void showOptions() {
