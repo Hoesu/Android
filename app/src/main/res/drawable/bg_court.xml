@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 법정 벽: 위는 거의 검정, 아래로 갈수록 짙은 목재색. 가운데에 은은한 금빛 조명 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="@color/court_black"
+                android:centerColor="@color/court_wood_dark"
+                android:endColor="@color/court_wood" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:gradientRadius="70%p"
+                android:centerY="0.42"
+                android:startColor="#33C9A24A"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

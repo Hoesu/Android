@@ -42,6 +42,11 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Project.Warning" />
+        <!-- 열람실 최고법원 (자동 반납 위반 재판 연출) -->
+        <activity
+            android:name=".TrialActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Project.Trial" />
 
         <!-- 시작 화면: 로그인 -->
         <activity

@@ -19,6 +19,8 @@ import com.libraryseat.app.character.MyScene;
 import com.libraryseat.app.character.SceneLine;
 import com.libraryseat.app.character.Speech;
 import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.HistoryRepository;
+import com.libraryseat.app.data.UserRepository;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatState;
 import com.libraryseat.app.databinding.ActivityHomeBinding;
@@ -33,6 +35,8 @@ public class HomeActivity extends StatusActivity {
 
     private ActivityHomeBinding binding;
     private final SceneLine sceneLine = new SceneLine();
+    /** 재판 화면을 이미 열었는지 (상태가 여러 번 바뀌어도 한 번만 연다) */
+    private boolean trialOpened;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,11 +67,20 @@ public class HomeActivity extends StatusActivity {
 
     private void showOptions() {
         String[] options = {"출석·위반 기록", "위반 없는 계정", "이용 정지 중", "좌석 이용 중",
-                "외출 중", "자리 비움", "시간 초과", "기록 없는 계정", "내 랭킹 변경"};
+                "외출 중", "자리 비움", "시간 초과", "기록 없는 계정", "내 랭킹 변경",
+                getString(R.string.demo_trial_seize), getString(R.string.demo_trial_suspend)};
         new AlertDialog.Builder(this)
                 .setTitle("체험 계정 · " + options[demo.mode.ordinal()])
                 .setItems(options, (dialog, index) -> {
-                    if (index == DemoAccount.Mode.values().length) {
+                    int modes = DemoAccount.Mode.values().length;
+                    if (index > modes) {
+                        // 재판 체험: 시간 경과·NFC 없이 바로 재판만 연다. 체험 계정 기록과 Firebase는 바꾸지 않는다
+                        boolean suspend = index == modes + 2;
+                        TrialCase trial = new TrialCase(null,
+                                suspend ? HistoryRepository.RESULT_OVERTIME : HistoryRepository.RESULT_AWAY,
+                                suspend ? UserRepository.suspensionFor(AppConfig.VIOLATIONS_PER_SUSPENSION) : 0);
+                        startActivity(TrialActivity.intent(this, trial, DemoAccount.ID, true));
+                    } else if (index == modes) {
                         String[] ranks = new String[10];
                         for (int i = 0; i < 10; i++) ranks[i] = (i + 1) + "위";
                         new AlertDialog.Builder(this).setTitle("체험 순위 선택")
@@ -91,8 +104,29 @@ public class HomeActivity extends StatusActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        trialOpened = false;
+    }
+
+    /**
+     * 자동 반납으로 확정된 위반 중 아직 재판하지 않은 사건이 있으면 재판 화면을 연다.
+     * 앱을 쓰지 않는 동안 반납됐어도 기록은 Firebase에 남아 있으므로, 다음에 홈을 열 때 진행된다.
+     */
+    private void openPendingTrial(long now) {
+        // 홈이 화면에 보일 때만 연다 (NFC 태그 처리 등 다른 화면을 가리지 않도록)
+        if (demo != null || trialOpened
+                || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        TrialCase trial = TrialCase.pending(this, status, now);
+        if (trial == null) return;
+        trialOpened = true;
+        startActivity(TrialActivity.intent(this, trial, status.studentId, false));
+    }
+
+    @Override
     protected void render() {
         long now = FirebaseRefs.serverNow();
+        openPendingTrial(now);
         CharacterMood mood = status.mood(now);
         MyScene my = MyScene.of(this, status, now);
 
