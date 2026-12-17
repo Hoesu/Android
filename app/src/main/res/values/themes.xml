@@ -27,6 +27,8 @@
         <!-- 모든 화면의 버튼·입력칸·상단 바 모양을 한곳에서 통일 -->
         <item name="materialButtonStyle">@style/Widget.App.Button</item>
         <item name="textInputStyle">@style/Widget.App.TextField</item>
+        <item name="android:fontFamily">@font/pretendard</item>
+        <item name="fontFamily">@font/pretendard</item>
         <item name="toolbarStyle">@style/Widget.App.Toolbar</item>
         <!-- 모든 글자: Android 13 이상에서 단어(어절) 중간에서 줄이 바뀌지 않게 (values-v33/text_styles.xml) -->
         <item name="android:textViewStyle">@style/Widget.App.TextView</item>
@@ -34,6 +36,7 @@
 
     <!-- 기본 버튼: 높이 56dp, 둥근 모서리, 굵은 글씨 -->
     <style name="Base.Widget.App.Button" parent="Widget.Material3.Button">
+        <item name="fontFamily">@font/pretendard</item>
         <item name="android:minHeight">56dp</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
@@ -53,12 +56,18 @@
     <!-- 상단 바: 배경과 같은 색, 굵은 제목 -->
     <style name="Widget.App.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@color/app_bg</item>
+        <item name="titleCentered">true</item>
+        <item name="titleTextColor">@color/brand</item>
+        <item name="android:elevation">0dp</item>
         <item name="titleTextAppearance">@style/TextAppearance.App.ToolbarTitle</item>
     </style>
 
     <style name="TextAppearance.App.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/pretendard</item>
+        <item name="fontFamily">@font/pretendard</item>
+        <item name="android:textSize">19sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textColor">@color/brand</item>
     </style>
 
     <!-- 화면 맨 위 큰 제목 / 그 아래 설명 (로그인, 회원가입, 닉네임 설정) -->

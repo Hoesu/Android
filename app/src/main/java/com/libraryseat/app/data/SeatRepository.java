@@ -24,6 +24,9 @@ import java.util.Map;
 public final class SeatRepository {
 
     public interface Callback {
+        // 경고를 해소하는 NFC 처리만 서버 승인 전의 임시 상태를 구독자에게 숨긴다.
+        default boolean waitForCommit() { return false; }
+
         void onSuccess();
 
         void onFailure();
@@ -112,6 +115,8 @@ public final class SeatRepository {
         final long[] checkedInAt = {0};
         final Long[] credited = {null};
         Callback recordThenNotify = new Callback() {
+            @Override public boolean waitForCommit() { return cb.waitForCommit(); }
+
             @Override
             public void onSuccess() {
                 if (checkedInAt[0] > 0) {
@@ -284,6 +289,6 @@ public final class SeatRepository {
                     cb.onFailure();
                 }
             }
-        });
+        }, cb == null || !cb.waitForCommit());
     }
 }

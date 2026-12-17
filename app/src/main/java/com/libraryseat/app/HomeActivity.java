@@ -4,7 +4,8 @@ import android.view.View;
 import androidx.appcompat.app.AlertDialog;
 import com.libraryseat.app.data.DemoAccount;
 import android.os.Bundle;
-import android.text.format.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -16,6 +17,7 @@ import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.MyScene;
 import com.libraryseat.app.character.SceneLine;
+import com.libraryseat.app.character.Speech;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatState;
@@ -53,6 +55,8 @@ public class HomeActivity extends StatusActivity {
         startStatus(binding.tvWarning, true);
         if (demo != null) {
             binding.demoOptions.setVisibility(View.VISIBLE);
+            int side = binding.demoOptions.getLayoutParams().width;
+            binding.tvDate.setPadding(side, 0, side, 0);
             binding.demoOptions.setOnClickListener(v -> showOptions());
         }
     }
@@ -94,13 +98,14 @@ public class HomeActivity extends StatusActivity {
 
         // 인사말 대사 (%1$s = 닉네임)
         String name = status.nickname.isEmpty() ? status.studentId : status.nickname;
-        binding.tvHeadline.setText(sceneLine.line(this, mood, my.home, name));
+        Speech.show(binding.tvHeadline, mood, my.home, sceneLine.line(this, mood, my.home, name));
         binding.ivCharacter.setImageResource(Mascot.image(this, mood, my.home, my.elapsedMs, 0));
         binding.tvSubline.setText(subline(now));
         binding.heroCard.setCardBackgroundColor(ContextCompat.getColor(this,
-                mood == CharacterMood.DEVIL ? R.color.hero_bad : R.color.brand));
+                Speech.urgent(my.home) ? R.color.hero_bad : R.color.brand));
 
-        binding.tvDate.setText(DateFormat.format(getString(R.string.home_date_format), System.currentTimeMillis()));
+        binding.tvDate.setText(new SimpleDateFormat(getString(R.string.home_date_format), Locale.KOREA)
+                .format(System.currentTimeMillis()));
         binding.tvSeatsSub.setText(getString(R.string.home_seats_sub_format, emptySeats(now), AppConfig.SEAT_IDS.length));
         binding.tvRankingSub.setText(status.monthSeconds > 0
                 ? getString(R.string.home_ranking_sub_format, TimeFormat.duration(this, status.monthSeconds * 1000L))
@@ -140,7 +145,8 @@ public class HomeActivity extends StatusActivity {
                         TimeFormat.elapsed(this, now - status.mySeat.endAt));
             default:
                 return SeatState.hasTimeLimit(status.mySeat)
-                        ? getString(R.string.home_sub_using, seat, TimeFormat.clock(status.mySeat.endAt))
+                        ? getString(R.string.home_sub_using, seat, TimeFormat.clock(status.mySeat.endAt),
+                                TimeFormat.elapsed(this, SeatState.remainingUseMs(status.mySeat, now)))
                         : getString(R.string.home_sub_using_nolimit, seat);
         }
     }

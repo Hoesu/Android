@@ -6,6 +6,14 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import com.libraryseat.app.WarningActivity;
+import com.libraryseat.app.WarningApplication;
+import com.libraryseat.app.WarningStage;
+import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.SeatRepository;
 import android.content.pm.PackageManager;
 import android.os.VibrationEffect;
 import android.os.VibratorManager;
@@ -26,8 +34,8 @@ import com.libraryseat.app.data.SeatState;
  *
  * - 외출(NFC 외출 태그): 회유형. 진동 없는 일반 알림. 태그 직후 / 1시간 30분 / 1시간 50분
  * - 무단 자리 비움(비콘 끊김): 경고형. 화면 위로 뜨는 알림 + 진동.
- *   판정 즉시 / 30분 / 1시간 / 1시간 30분 / 1시간 50분(최종 경고, 강한 진동)
- * - 사용 시간 (v0.5, 기획서 4-10): 종료 10분 전 / 종료 / 10분 초과 / 20분 초과(최종 경고, 강한 진동).
+ *   판정 즉시 / 이후 15분 간격 / 자동 반납 10분 전 최종 경고
+ * - 사용 시간 (v0.5, 기획서 4-10): 종료 10분 전 / 종료 / 15분 초과 / 20분 초과(최종 경고).
  *   30분 초과 시 자동 반납. 외출 중에는 사용 시간이 멈추므로 알리지 않는다.
  * - 자동 반납: 반납 사실과 현재 위반 횟수·정지 정보를 알린다.
  *
@@ -48,13 +56,12 @@ public class Alerts {
             R.string.alert_out_0, R.string.alert_out_1, R.string.alert_out_2};
     private static final int[] AWAY_TEXTS = {
             R.string.alert_away_0, R.string.alert_away_1, R.string.alert_away_2,
-            R.string.alert_away_3, R.string.alert_away_final};
-    private static final int[] TIME_TEXTS = {
-            R.string.alert_time_soon, R.string.alert_overtime_0, R.string.alert_overtime_1,
-            R.string.alert_overtime_final};
+            R.string.alert_away_3};
+    private static final int WARNING_ID = 5;
+    private final SharedPreferences prefs;
 
     private final Context ctx;
-    /** 지금 진행 중인 자리 비움을 구분하는 값 (상태 + 시작 시각) */
+    /** 정상 외출은 기존 알림 주기와 식별 방식을 유지한다. */
     private String episodeKey = null;
     /** 이번 자리 비움에서 마지막으로 보낸 단계 (-1이면 아직 없음) */
     private int sentStage = -1;
@@ -64,6 +71,7 @@ public class Alerts {
 
     public Alerts(Context ctx) {
         this.ctx = ctx;
+        prefs = ctx.getSharedPreferences("seat_warnings", Context.MODE_PRIVATE);
     }
 
     /** 알림 채널 등록 (Android 8 이상에서는 채널이 있어야 알림을 보낼 수 있다) */
@@ -84,86 +92,128 @@ public class Alerts {
         nm.createNotificationChannel(warning);
     }
 
-    /** 내 좌석 상태를 보고 보낼 알림이 있으면 보낸다 */
-    public void onTick(String seatId, Seat seat, long now) {
-        onTimeTick(seatId, seat, now);
+    private final Handler timer = new Handler(Looper.getMainLooper());
+    private String currentId;
+    private Seat currentSeat;
+    private final Runnable boundary = () -> onTick(currentId, currentSeat, FirebaseRefs.serverNow());
 
-        // 시간 초과와 무단 자리 비움은 겹칠 수 있어서 SeatState.of() 대신 따로 판단한다
-        SeatState state = Seat.STATUS_OUT.equals(seat.status) ? SeatState.OUT
-                : SeatState.isAway(seat, now) ? SeatState.AWAY : SeatState.USING;
-        if (state != SeatState.OUT && state != SeatState.AWAY) {
-            // 자리에 돌아옴 → 다음 자리 비움을 위해 초기화
-            episodeKey = null;
-            sentStage = -1;
+    /** 비콘 검사 주기는 유지하고, 경고 시각이 검사 사이에 있으면 그 시각에 한 번 더 확인한다. */
+    public void onTick(String seatId, Seat seat, long now) {
+        timer.removeCallbacks(boundary);
+        currentId = seatId;
+        currentSeat = seat;
+        if (seat == null) {
+            clearWarning();
+            clearTime();
             return;
         }
+        boolean out = Seat.STATUS_OUT.equals(seat.status);
+        if (!out && episodeKey != null) {
+            NotificationManagerCompat.from(ctx).cancel(ALERT_NOTIFICATION_ID);
+            episodeKey = null;
+            sentStage = -1;
+        }
+        if (out) {
+            clearWarning();
+            clearTime();
+            onOutTick(seatId, seat, now);
+            return;
+        }
+        if (SeatRepository.isExpired(seat, now)) {
+            clearWarning();
+            clearTime();
+            return;
+        }
+        long delay = WarningStage.nextDelay(seat, now);
+        if (delay != Long.MAX_VALUE) timer.postDelayed(boundary, delay);
+        if (timeEpisodeEnd != seat.endAt) {
+            clearTime();
+            timeEpisodeEnd = seat.endAt;
+        }
+        if (SeatState.hasTimeLimit(seat) && now <= seat.endAt
+                && now >= seat.endAt + AppConfig.TIME_ALERT_TIMES[0] && timeSentStage < 0) {
+            timeSentStage = 0;
+            show(ctx, CHANNEL_GENTLE, TIME_NOTIFICATION_ID, ctx.getString(R.string.alert_title_time_soon),
+                    ctx.getString(R.string.alert_time_soon, seatId, TimeFormat.clock(seat.endAt)));
+        }
+        if (now > seat.endAt && timeSentStage >= 0) clearTime();
 
+        WarningStage stage = WarningStage.current(seatId, seat, now);
+        if (stage == null) {
+            clearWarning();
+            return;
+        }
+        String token = seat.userId + ":" + stage.key;
+        if (token.equals(prefs.getString("stage", null))) return;
+        int title;
+        int body;
+        if (stage.overtime) {
+            title = stage.last ? R.string.alert_title_final : stage.index == 1
+                    ? R.string.alert_title_overtime : R.string.alert_title_overtime_long;
+            body = stage.last ? R.string.alert_overtime_final : stage.index == 1
+                    ? R.string.alert_overtime_0 : R.string.alert_overtime_1;
+        } else {
+            title = stage.last ? R.string.alert_title_final : stage.index < 2
+                    ? R.string.alert_title_away : R.string.alert_title_away_long;
+            body = stage.last ? R.string.alert_away_final : AWAY_TEXTS[Math.min(stage.index, AWAY_TEXTS.length - 1)];
+        }
+        String left = TimeFormat.elapsed(ctx, stage.deadline - now);
+        String elapsed = TimeFormat.elapsed(ctx, now - stage.since);
+        String text = ctx.getString(body, seatId, stage.overtime ? TimeFormat.clock(seat.endAt) : left,
+                elapsed, left);
+        if (show(ctx, CHANNEL_WARNING, WARNING_ID, ctx.getString(title), text)) {
+            prefs.edit().putString("stage", token).apply();
+        }
+    }
+
+    private void clearTime() {
+        if (timeSentStage >= 0) NotificationManagerCompat.from(ctx).cancel(TIME_NOTIFICATION_ID);
+        timeSentStage = -1;
+        timeEpisodeEnd = -1;
+    }
+
+    private void clearWarning() {
+        if (!prefs.contains("stage")) return;
+        NotificationManagerCompat.from(ctx).cancel(WARNING_ID);
+        prefs.edit().remove("stage").apply();
+    }
+
+    public void stop() {
+        timer.removeCallbacks(boundary);
+        currentSeat = null;
+        clearWarning();
+        clearTime();
+    }
+
+    private void onOutTick(String seatId, Seat seat, long now) {
         long since = SeatState.awaySince(seat);
-        String key = state + ":" + since;
+        String key = seatId + ":" + since;
         if (!key.equals(episodeKey)) {
             episodeKey = key;
             sentStage = -1;
         }
-
-        boolean out = state == SeatState.OUT;
-        long[] times = out ? AppConfig.OUT_ALERT_TIMES : AppConfig.AWAY_ALERT_TIMES;
         long elapsed = Math.max(0, now - since);
-
         int reached = -1;
-        for (int i = 0; i < times.length; i++) {
-            if (elapsed >= times[i]) reached = i;
+        for (int i = 0; i < AppConfig.OUT_ALERT_TIMES.length; i++) {
+            if (elapsed >= AppConfig.OUT_ALERT_TIMES[i]) reached = i;
         }
         if (reached <= sentStage) return;
         sentStage = reached;
-
         long remaining = Math.max(0, AppConfig.RETURN_LIMIT_MS - elapsed);
-        String text = ctx.getString(out ? OUT_TEXTS[reached] : AWAY_TEXTS[reached],
-                seatId, TimeFormat.elapsed(ctx, remaining), TimeFormat.elapsed(ctx, elapsed));
-        boolean isFinal = !out && reached == times.length - 1;
-
-        show(out ? CHANNEL_GENTLE : CHANNEL_WARNING,
-                ctx.getString(out ? R.string.alert_title_out : R.string.alert_title_away),
-                text);
-        if (isFinal) strongVibrate();
+        String text = ctx.getString(OUT_TEXTS[reached], seatId,
+                TimeFormat.elapsed(ctx, remaining), TimeFormat.elapsed(ctx, elapsed));
+        show(CHANNEL_GENTLE, ctx.getString(reached == 0
+                ? R.string.alert_title_out : R.string.alert_title_out_late), text);
     }
 
-    /** 사용 시간 알림 (기획서 4-10) */
-    private void onTimeTick(String seatId, Seat seat, long now) {
-        // 외출 중에는 사용 시간이 멈춰 있고, 시간 제한이 없는 좌석(v0.4 이전 데이터)은 해당 없음
-        if (!Seat.STATUS_USING.equals(seat.status) || !SeatState.hasTimeLimit(seat)) return;
-        if (seat.endAt != timeEpisodeEnd) {
-            // 연장하거나 외출에서 돌아와 종료 시각이 바뀜 → 이전 알림을 지우고 처음부터
-            if (timeSentStage >= 0) NotificationManagerCompat.from(ctx).cancel(TIME_NOTIFICATION_ID);
-            timeEpisodeEnd = seat.endAt;
-            timeSentStage = -1;
-        }
-
-        long sinceEnd = now - seat.endAt;
-        long[] times = AppConfig.TIME_ALERT_TIMES;
-        int reached = -1;
-        for (int i = 0; i < times.length; i++) {
-            if (sinceEnd >= times[i]) reached = i;
-        }
-        if (reached <= timeSentStage) return;
-        timeSentStage = reached;
-
-        String text = ctx.getString(TIME_TEXTS[reached], seatId, TimeFormat.clock(seat.endAt),
-                TimeFormat.elapsed(ctx, Math.max(0, sinceEnd)),
-                TimeFormat.elapsed(ctx, Math.max(0, AppConfig.OVERTIME_LIMIT_MS - sinceEnd)));
-        boolean soon = reached == 0;
-        show(ctx, soon ? CHANNEL_GENTLE : CHANNEL_WARNING, TIME_NOTIFICATION_ID,
-                ctx.getString(soon ? R.string.alert_title_time_soon : R.string.alert_title_overtime), text);
-        if (reached == times.length - 1) strongVibrate();
-    }
-
-    /** 자동 반납되었을 때 */
     public void notifyAutoReturned(String seatId, long violations, long suspendedUntil, long now) {
         String text = ctx.getString(R.string.alert_returned_format, seatId, violations);
         if (suspendedUntil > now) {
             text += "\n" + ctx.getString(R.string.alert_suspended_format,
                     TimeFormat.remaining(ctx, suspendedUntil - now));
         }
-        show(CHANNEL_WARNING, ctx.getString(R.string.alert_title_returned), text);
+        show(CHANNEL_WARNING, ctx.getString(suspendedUntil > now
+                ? R.string.alert_title_suspended : R.string.alert_title_returned), text);
         strongVibrate();
     }
 
@@ -176,15 +226,17 @@ public class Alerts {
         show(ctx, CHANNEL_WARNING, notificationId, title, text);
     }
 
-    private static void show(Context ctx, String channel, int notificationId, String title, String text) {
+    private static boolean show(Context ctx, String channel, int notificationId, String title, String text) {
         // 알림 권한이 없으면 보내지 않는다 (Android 13 이상)
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
-            return;
+            return false;
         }
-        PendingIntent open = PendingIntent.getActivity(ctx, 1,
-                new Intent(ctx, SeatListActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        boolean violation = notificationId == WARNING_ID;
+        Intent target = new Intent(ctx, violation ? WarningActivity.class : SeatListActivity.class);
+        target.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (!violation) target.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent open = PendingIntent.getActivity(ctx, notificationId, target,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, channel)
@@ -197,7 +249,11 @@ public class Alerts {
                 .setPriority(CHANNEL_WARNING.equals(channel)
                         ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_DEFAULT);
 
+        if (violation && ((WarningApplication) ctx.getApplicationContext()).showingApp()) {
+            builder.setSilent(true);
+        }
         NotificationManagerCompat.from(ctx).notify(notificationId, builder.build());
+        return true;
     }
 
     /** 최종 경고·자동 반납 때 길고 강한 진동 */

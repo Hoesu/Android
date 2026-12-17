@@ -3,6 +3,11 @@ package com.libraryseat.app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
+import android.view.View;
+
+import com.google.android.material.tabs.TabLayout;
+import com.libraryseat.app.data.SeatState;
+import com.libraryseat.app.databinding.ItemSeatBinding;
 import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
@@ -19,18 +24,11 @@ import com.libraryseat.app.databinding.ActivitySeatListBinding;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * 열람실 좌석 현황 화면 (기획서 4-4).
- * - 30석 열람실 배치도(SeatMapView)에 실제 좌석 4개의 상태를 색으로 보여준다. 나머지 26석은 그림(미운영).
- * - 좌석을 누르면 아래 카드에 자세한 상태("N분째 자리 비움", 종료 시각)를 보여준다. 처음에는 내 좌석, 없으면 A-01.
- * - 경과 시간은 일정 주기마다 다시 계산한다.
- * - 좌석 배치도만 보여준다. 캐릭터는 홈, 내 정보(위반, 최근 기록)는 내 프로필 화면에서 본다.
- * - 내 상태 구독, 자동 반납, 비콘 권한·서비스는 부모 StatusActivity / MyStatus가 맡는다.
- */
+/** 운영 좌석의 상태를 배치도와 목록으로 표시한다. */
 public class SeatListActivity extends StatusActivity {
 
     private ActivitySeatListBinding binding;
-    /** 아래 카드에 보여줄 좌석 (사용자가 누르기 전에는 null = 내 좌석 또는 A-01) */
+    private final Map<String, ItemSeatBinding> rows = new HashMap<>();
     @Nullable
     private String selectedSeatId;
 
@@ -50,13 +48,42 @@ public class SeatListActivity extends StatusActivity {
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        for (String id : AppConfig.SEAT_IDS) {
+            rows.put(id, ItemSeatBinding.inflate(getLayoutInflater(), binding.seatRows, true));
+        }
+        binding.availability.setMax(rows.size());
+        TabLayout tabs = binding.viewTabs;
+        tabs.addTab(tabs.newTab().setText(R.string.seat_map_tab));
+        tabs.addTab(tabs.newTab().setText(R.string.seat_list_tab));
+        if (savedInstanceState != null) {
+            selectedSeatId = savedInstanceState.getString("seat");
+            tabs.selectTab(tabs.getTabAt(savedInstanceState.getInt("tab")));
+        }
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(TabLayout.Tab tab) {
+                render();
+                binding.seatScroll.scrollTo(0, 0);
+            }
+            @Override public void onTabUnselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {}
+        });
+
         // 배치도에서 실제 좌석을 누르면 아래 카드가 그 좌석으로 바뀐다
         binding.seatMap.setOnSeatClickListener(seatId -> {
             selectedSeatId = seatId;
             render();
+            binding.seatScroll.post(() -> binding.seatScroll.smoothScrollTo(0,
+                    binding.seatScroll.getChildAt(0).getHeight()));
         });
 
         startStatus(binding.tvWarning, true);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("seat", selectedSeatId);
+        out.putInt("tab", binding.viewTabs.getSelectedTabPosition());
     }
 
     @Override
@@ -64,14 +91,28 @@ public class SeatListActivity extends StatusActivity {
         long now = FirebaseRefs.serverNow();
 
         if (demo != null || status.seats != null) {
+            boolean list = binding.viewTabs.getSelectedTabPosition() == 1;
+            binding.mapGroup.setVisibility(list ? View.GONE : View.VISIBLE);
+            binding.seatRows.setVisibility(list ? View.VISIBLE : View.GONE);
+            int available = 0;
+            String fallback = AppConfig.SEAT_IDS[0];
             Map<String, Seat> seats = new HashMap<>();
             for (String seatId : AppConfig.SEAT_IDS) {
                 Seat seat = demo != null ? demo.seats.get(seatId) : status.seats.child(seatId).getValue(Seat.class);
                 // DB에 아직 좌석 노드가 없으면 빈 좌석으로 취급
-                seats.put(seatId, seat != null ? seat : Seat.empty());
+                if (seat == null) seat = Seat.empty();
+                seats.put(seatId, seat);
+                if (SeatState.of(seat, now) == SeatState.EMPTY) {
+                    if (available == 0) fallback = seatId;
+                    available++;
+                }
+                if (list) SeatCard.bind(rows.get(seatId), seatId, seat, now, status.studentId);
             }
+            binding.tvAvailable.setText(getString(R.string.seat_summary_count, available, seats.size()));
+            binding.availability.setProgress(available);
+            if (list) return;
             String shown = selectedSeatId != null ? selectedSeatId
-                    : status.mySeatId != null ? status.mySeatId : AppConfig.SEAT_IDS[0];
+                    : seats.containsKey(status.mySeatId) ? status.mySeatId : fallback;
             binding.seatMap.setSeats(seats, now, status.studentId);
             binding.seatMap.setSelectedSeat(shown);
             SeatCard.bind(binding.seatDetail, shown, seats.get(shown), now, status.studentId);
@@ -106,10 +147,6 @@ public class SeatListActivity extends StatusActivity {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             goHome();
-            return true;
-        }
-        if (item.getItemId() == R.id.action_ranking) {
-            startActivity(destination(RankingActivity.class));
             return true;
         }
         if (item.getItemId() == R.id.action_character_preview) {

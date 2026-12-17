@@ -62,7 +62,7 @@ final class RulesSheet {
         view.setPadding(0, Math.round(margin * view.getResources().getDisplayMetrics().density), 0, 0);
         view.setLineSpacing(0, 1.24f);
         view.setTextColor(body.getContext().getColor(bold ? R.color.brand : R.color.text_sub));
-        if (bold) view.setTypeface(null, Typeface.BOLD);
+        if (bold) view.setTypeface(view.getResources().getFont(R.font.pretendard), Typeface.BOLD);
         body.addView(view);
     }
 }

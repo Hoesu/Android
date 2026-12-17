@@ -89,7 +89,7 @@ final class AttendanceCalendar {
             if (current) tile.setStroke(dp(2), context.getColor(R.color.brand));
             cell.setBackground(tile);
             cell.setText(Integer.toString(day));
-            cell.setTypeface(null, current || attended ? Typeface.BOLD : Typeface.NORMAL);
+            cell.setTypeface(cell.getResources().getFont(R.font.pretendard), current || attended ? Typeface.BOLD : Typeface.NORMAL);
             cell.setTextColor(future ? 0xffb5bbc5 : attended && !violation && level == 3 ? 0xffffffff : 0xff22304f);
             String label = date.format(DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREA));
             if (attended) {

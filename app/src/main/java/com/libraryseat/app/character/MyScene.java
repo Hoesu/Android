@@ -33,11 +33,11 @@ public final class MyScene {
     }
 
     public static MyScene of(Context ctx, MyStatus s, long now) {
-        if (s.isSuspended(now)) {
+        SeatState state = s.myState(now);
+        if (state != SeatState.AWAY && state != SeatState.OVERTIME && s.isSuspended(now)) {
             return new MyScene(Scene.IDLE_SUSPENDED, Scene.HOME_SUSPENDED,
                     TimeFormat.remaining(ctx, s.suspendedUntil - now));
         }
-        SeatState state = s.myState(now);
         switch (state) {
             case EMPTY:
                 return new MyScene(Scene.IDLE_NO_SEAT, Scene.HOME_NO_SEAT, "");

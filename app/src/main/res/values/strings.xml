@@ -31,26 +31,26 @@
     <string name="btn_profile_done">시작하기</string>
 
     <!-- 좌석 현황 -->
-    <string name="seat_list_title">열람실 좌석 현황</string>
+    <string name="seat_list_title">좌석 현황</string>
 
     <!-- 홈 화면 (인사말은 캐릭터 대사: character.xml의 char_home_*) -->
     <string name="home_seats">좌석 현황</string>
-    <string name="home_profile">내 프로필</string>
+    <string name="home_profile">내 정보</string>
     <string name="home_date_format">M월 d일 EEEE</string>
     <string name="home_seats_sub_format">지금 빈 좌석 %1$d / %2$d</string>
     <string name="home_ranking_sub_format">이번 달 %1$s</string>
     <string name="home_ranking_sub_none">이번 달 기록 없음</string>
     <string name="home_profile_sub_format">%1$s 이번 달 %2$d일 출석</string>
     <string name="home_sub_no_seat">이용 중인 좌석 없음</string>
-    <string name="home_sub_using">%1$s · %2$s까지 이용 중</string>
+    <string name="home_sub_using">%1$s · %2$s까지 · %3$s 남음</string>
     <string name="home_sub_using_nolimit">%1$s · 이용 중</string>
     <string name="home_sub_out">%1$s · 외출 중 · %2$s 남음</string>
     <string name="home_sub_away">%1$s · %2$s째 자리 비움</string>
     <string name="home_sub_overtime">%1$s · %2$s째 시간 초과</string>
     <string name="home_sub_suspended">이용 정지 중 · 남은 기간 %1$s</string>
 
-    <!-- 내 프로필 화면 -->
-    <string name="my_profile_title">내 프로필</string>
+    <!-- 내 정보 화면 -->
+    <string name="my_profile_title">내 정보</string>
     <string name="profile_student_id">학번</string>
     <string name="profile_records">월별 나의 기록</string>
     <string name="profile_duration">착석 시간</string>
@@ -69,7 +69,6 @@
     <string name="profile_full_month">이달 전체 보기</string>
     <string name="profile_day_title">%1$d월 %2$d일 이용 기록</string>
     <string name="profile_active">이용 중</string>
-    <string name="profile_interval">%1$s (%2$s)</string>
     <string name="profile_short">1분 미만</string>
     <string name="profile_no_result">해당 조건에 맞는 이용 기록이 없어요.</string>
     <string name="rule_seat">입실과 퇴실</string>
@@ -116,10 +115,10 @@
     <string name="map_zone_b">B구역</string>
     <string name="map_window">창가</string>
     <string name="map_door">출입구</string>
-    <string name="map_hint">색칠된 자리를 눌러 보세요</string>
+    <string name="map_hint">좌석을 누르면 자세한 정보를 볼 수 있어요</string>
     <string name="legend_empty">빈 좌석</string>
     <string name="legend_using">사용 중</string>
-    <string name="legend_away">비움·초과</string>
+    <string name="legend_away">비움·외출</string>
     <string name="legend_mine">내 좌석</string>
     <string name="legend_dummy">미운영</string>
     <string name="seat_empty">빈 좌석</string>
@@ -140,7 +139,7 @@
 
     <!-- NFC 태그 처리 (사실 안내 문구. 캐릭터 대사는 character.xml) -->
     <string name="btn_seat_list">좌석 현황 보기</string>
-    <string name="tag_seat_label">열람실 좌석</string>
+    <item name="speech_state" type="id" />
     <string name="tag_processing">처리 중…</string>
     <string name="tag_invalid">등록되지 않은 스티커입니다</string>
     <string name="tag_need_login">로그인 후 다시 태그해 주세요</string>
@@ -157,11 +156,7 @@
     <string name="tag_info_out_format">외출 중 · %1$s 남음</string>
     <string name="tag_hours_message">몇 시간 이용할까요?</string>
     <string name="tag_extend_message">몇 시간 연장할까요?</string>
-    <string name="hours_choice_format">%1$s · %2$s 종료</string>
-    <string name="tag_hours_label">사용 시간</string>
-    <string name="tag_extend_label">연장 시간</string>
-    <string name="btn_check_in_hours">체크인</string>
-    <string name="btn_extend_hours">연장하기</string>
+    <string name="hour_end">%1$s 종료</string>
     <string name="tag_extend_done_format">연장 완료\n%1$s까지</string>
     <string name="tag_extend_failed">연장 실패. 다시 태그해 주세요</string>
     <string name="action_extend">연장</string>
@@ -232,6 +227,16 @@
     <string name="demo_open">체험 계정 열기</string>
     <string name="demo_options">체험 설정</string>
     <string name="demo_exit">체험 종료</string>
-    <string name="demo_title">체험 계정 · 내 프로필</string>
+    <string name="demo_title">체험 계정 · 내 정보</string>
     <string name="demo_ranking">체험 · 엉덩이 랭킹</string>
+    <string name="seat_summary">지금 이용 가능한 좌석</string>
+    <string name="seat_summary_count">%1$d석 / %2$d석</string>
+    <string name="seat_loading">좌석 확인 중…</string>
+    <string name="seat_map_tab">배치도 보기</string>
+    <string name="seat_list_tab">목록 보기</string>
+    <string name="seat_available">이용 가능</string>
+    <string name="seat_out_format">외출 중 · %1$s 경과</string>
+    <string name="seat_time_left">%1$s 종료 예정 · %2$s 남음</string>
+    <string name="seat_tag_hint">좌석의 NFC 태그를 찍어 이용을 시작하세요.</string>
+    <string name="legend_overtime">시간 초과</string>
 </resources>

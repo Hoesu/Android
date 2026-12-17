@@ -63,9 +63,17 @@ public final class AppConfig {
     /** 외출: 태그 직후 / 1시간 30분 / 1시간 50분 */
     public static final long[] OUT_ALERT_TIMES = {0, scaled(90 * MINUTE), scaled(110 * MINUTE)};
 
-    /** 무단 자리 비움: 판정 즉시 / 30분 / 1시간 / 1시간 30분 / 1시간 50분(최종 경고) */
-    public static final long[] AWAY_ALERT_TIMES = {
-            0, scaled(30 * MINUTE), scaled(60 * MINUTE), scaled(90 * MINUTE), scaled(110 * MINUTE)};
+    /** 마지막 비콘 시각 기준. 감지 후 15분 간격, 최종 경고 시각은 한 번만 포함한다. */
+    public static final long[] AWAY_ALERT_TIMES = awayWarnings(
+            AWAY_THRESHOLD_MS, scaled(15 * MINUTE), RETURN_LIMIT_MS - scaled(10 * MINUTE));
+
+    static long[] awayWarnings(long detection, long interval, long last) {
+        int count = (int) ((last - detection + interval - 1) / interval);
+        long[] times = new long[count + 1];
+        for (int i = 0; i < count; i++) times[i] = detection + i * interval;
+        times[count] = last;
+        return times;
+    }
 
     /** 시연 모드에서는 '2시간 → 1분'과 같은 비율로 알림 시점도 줄인다 */
     private static long scaled(long realMs) {
@@ -89,9 +97,9 @@ public final class AppConfig {
     /** 사용 시간이 끝나고 이만큼 지나도 퇴실·연장하지 않으면 자동 반납 + 위반 (30분) */
     public static final long OVERTIME_LIMIT_MS = 30 * USE_MINUTE_MS;
 
-    /** 사용 시간 알림 시점 (종료 시각 기준): 10분 전 / 종료 / 10분 초과 / 20분 초과(최종 경고) */
+    /** 사용 시간 알림 시점 (종료 시각 기준): 10분 전 / 종료 / 15분 초과 / 20분 초과(최종 경고) */
     public static final long[] TIME_ALERT_TIMES = {
-            -10 * USE_MINUTE_MS, 0, 10 * USE_MINUTE_MS, 20 * USE_MINUTE_MS};
+            -10 * USE_MINUTE_MS, 0, 15 * USE_MINUTE_MS, OVERTIME_LIMIT_MS - 10 * USE_MINUTE_MS};
 
     // ===== 패널티 (기획서 4-6) =====
     /** 이 횟수마다 이용 정지 */

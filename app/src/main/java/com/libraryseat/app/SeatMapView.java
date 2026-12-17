@@ -101,8 +101,12 @@ public class SeatMapView extends View {
     private final RectF tmp = new RectF();
     private float unit = 1f; // 1칸 = 몇 px
 
+    private final Typeface regular, bold;
+
     public SeatMapView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
+        regular = context.getResources().getFont(R.font.pretendard);
+        bold = Typeface.create(regular, Typeface.BOLD);
         stroke.setStyle(Paint.Style.STROKE);
         text.setTextAlign(Paint.Align.CENTER);
         buildLayout();
@@ -223,7 +227,7 @@ public class SeatMapView extends View {
         }
 
         // 구역 이름
-        text.setTypeface(Typeface.DEFAULT_BOLD);
+        text.setTypeface(bold);
         text.setTextSize(unit * 0.42f);
         text.setColor(color(R.color.brand));
         float labelY = (TOP + ISLAND_FIRST_ROW * ROW - 0.3f) * unit;
@@ -241,11 +245,11 @@ public class SeatMapView extends View {
 
     /** 바닥, 벽, 창가(위쪽), 출입구(아래쪽 가운데) */
     private void drawRoom(Canvas canvas) {
-        float wall = unit * 0.12f;
+        float wall = unit * 0.07f;
         fill.setColor(color(R.color.floor));
         canvas.drawRoundRect(room, unit * 0.4f, unit * 0.4f, fill);
 
-        stroke.setColor(color(R.color.text_sub));
+        stroke.setColor(color(R.color.outline));
         stroke.setStrokeWidth(wall);
         stroke.setPathEffect(null);
         canvas.drawRoundRect(room, unit * 0.4f, unit * 0.4f, stroke);
@@ -254,7 +258,7 @@ public class SeatMapView extends View {
         stroke.setColor(color(R.color.window));
         stroke.setStrokeWidth(wall * 1.6f);
         canvas.drawLine(1.2f * unit, 0.1f * unit, (W - 1.2f) * unit, 0.1f * unit, stroke);
-        text.setTypeface(Typeface.DEFAULT);
+        text.setTypeface(regular);
         text.setTextSize(unit * 0.36f);
         text.setColor(color(R.color.text_sub));
         canvas.drawText(getContext().getString(R.string.map_window), W / 2 * unit, 0.62f * unit, text);
@@ -281,7 +285,7 @@ public class SeatMapView extends View {
         canvas.drawRoundRect(r, unit * 0.22f, unit * 0.22f, fill);
     }
 
-    /** 실제 좌석: 상태 색 + 번호. 내 좌석은 네이비 테두리, 선택한 좌석은 바깥 고리 */
+    /** 실제 좌석: 상태 색 + 번호. 내 좌석은 네이비 배경, 선택한 좌석은 바깥 고리 */
     private void drawRealSeat(Canvas canvas, Spot spot) {
         Seat seat = seat(spot.seatId);
         SeatState state = SeatState.of(seat, now);
@@ -290,24 +294,24 @@ public class SeatMapView extends View {
 
         if (spot.seatId.equals(selectedSeatId)) {
             tmp.set(r);
-            tmp.inset(-unit * 0.14f, -unit * 0.14f);
+            tmp.inset(-unit * 0.095f, -unit * 0.095f);
             stroke.setColor(color(R.color.text_main));
             stroke.setStrokeWidth(unit * 0.07f);
             canvas.drawRoundRect(tmp, radius * 1.4f, radius * 1.4f, stroke);
         }
 
-        fill.setColor(color(SeatCard.color(state)));
-        canvas.drawRoundRect(r, radius, radius, fill);
-
         boolean mine = SeatCard.isMine(seat, state, myStudentId);
-        stroke.setColor(color(mine ? R.color.brand : R.color.outline));
-        stroke.setStrokeWidth(unit * (mine ? 0.12f : 0.05f));
-        canvas.drawRoundRect(r, radius, radius, stroke);
-
-        text.setTypeface(Typeface.DEFAULT_BOLD);
-        text.setTextSize(unit * 0.4f);
-        text.setColor(color(R.color.seat_text));
-        canvas.drawText(spot.label, r.centerX(), r.centerY() - (text.descent() + text.ascent()) / 2, text);
+        fill.setColor(color(mine ? R.color.brand : SeatCard.color(state)));
+        canvas.drawRoundRect(r, radius, radius, fill);
+        text.setTypeface(bold);
+        text.setColor(mine ? android.graphics.Color.WHITE : color(R.color.seat_text));
+        if (mine) {
+            text.setTextSize(unit * 0.28f);
+            canvas.drawText("MY", r.centerX(), r.centerY() - unit * 0.09f, text);
+        }
+        text.setTextSize(unit * (mine ? 0.42f : 0.48f));
+        float center = r.centerY() + (mine ? unit * 0.18f : 0);
+        canvas.drawText(spot.label, r.centerX(), center - (text.descent() + text.ascent()) / 2, text);
     }
 
     private int color(@ColorRes int res) {

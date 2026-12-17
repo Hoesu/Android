@@ -1,0 +1,40 @@
+<resources>
+    <style name="Theme.Project.Warning" parent="Theme.Project">
+        <item name="android:windowBackground">@color/hero_bad</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:navigationBarColor">@color/hero_bad</item>
+    </style>
+    <string name="warning_away">%1$s · 무단 자리 비움</string>
+    <string name="warning_over">%1$s · 이용 시간 초과</string>
+    <string name="warning_final">최종 경고 · %1$s</string>
+    <string name="warning_away_elapsed">자리 비움</string>
+    <string name="warning_over_elapsed">초과 시간</string>
+    <string name="warning_left">자동 반납까지</string>
+    <string name="warning_over_help">내 좌석의 NFC 태그를 찍고 ‘퇴실’ 또는 ‘연장’을 선택해 주세요.</string>
+    <string name="warning_away_help">좌석으로 돌아와 블루투스와 비콘 연결을 확인하세요. 이용을 마치려면 내 좌석의 NFC 태그를 찍고 ‘퇴실’을 선택하세요.</string>
+    <string name="warning_ignore">무시하고 계속하기</string>
+    <string name="warning_ignored">와. 이걸 무시한다고?</string>
+    <string name="warning_demo_tag">NFC 태그 체험</string>
+    <string name="warning_demo_tone">말투 %1$d / %2$d</string>
+    <string name="relief_angel">다행이야! 얼마나 걱정했는데!</string>
+    <string name="relief_suspicious">휴... 그래도 다행이네.</string>
+    <string name="relief_nagging">하아... 아슬아슬했다?</string>
+    <string name="relief_devil">똑바로 하자?</string>
+    <style name="WarningLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#FFE2D9</item>
+    </style>
+    <style name="WarningClock">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/pretendard</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+</resources>

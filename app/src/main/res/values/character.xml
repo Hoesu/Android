@@ -11,247 +11,389 @@
       항목마다 쓸 수 있는 값은 위 주석에 적어 두었다. 안 써도 되고, 순서를 바꿔 써도 된다.
     - 작은따옴표(')는 \' 로, 줄바꿈은 \n 으로 쓴다.
 
-    TODO(지현): 캐릭터 이름·성격·말투를 정한 뒤 아래 대사를 모두 교체
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- ===== 홈 화면 인사말 (큰 글씨. %1$s = 닉네임) ===== -->
-    <!-- 그림: character_home_{상황}(_{모드}) 파일을 넣으면 그 그림, 없으면 모드 기본 그림 -->
-
-    <!-- 좌석 없음: 천사 / 의심 / 잔소리 / 악마 -->
+    <!-- home: 닉네임, idle: 남은 시간, checkin: 좌석·종료 시각, extend: 종료 시각,
+         외출·복귀·퇴실: 좌석, rank: 순위·착석 시간, 정지: 남은 기간. -->
+    <string name="char_morning_title">아직 정지 중이다. 잊지 마라.</string>
     <string-array name="char_home_no_seat">
-        <item>반가워요, %1$s!</item>
-        <item>%1$s, 오늘도 같이 집중해 봐요</item>
+        <item>왔어? 정말 보고 싶었어!</item>
+        <item>%1$s! 반가워서 꼬리가 안 멈춰!</item>
+        <item>오늘도 공부하러 왔구나! 기특해 ♡</item>
     </string-array>
     <string-array name="char_home_no_seat_suspicious">
-        <item>오늘은 믿어도 되지?</item>
+        <item>%1$s… 오늘은 믿어도 돼?</item>
+        <item>진짜 공부하러 온 거 맞지?</item>
+        <item>흠… 오늘은 좀 기대해 볼까?</item>
     </string-array>
     <string-array name="char_home_no_seat_nagging">
-        <item>또 짐만 두고 가려고?</item>
+        <item>%1$s, 오늘은 똑바로 해라.</item>
+        <item>내가 지난번에도 말했지? 퇴실 태그!</item>
+        <item>오늘은 가방만 두고 가지 마라.</item>
     </string-array>
     <string-array name="char_home_no_seat_devil">
-        <item>양심도 두고 갔냐?</item>
+        <item>또 너냐, %1$s.</item>
+        <item>오늘은 사고 치지 마라.</item>
+        <item>내 눈은 작아도 다 보인다.</item>
     </string-array>
-
-    <!-- 사용 중 -->
     <string-array name="char_home_using">
-        <item>%1$s, 집중 모드 ON!</item>
-        <item>오늘도 엉덩이 무겁게!</item>
+        <item>%1$s! 공부하는 모습이 제일 예뻐!</item>
+        <item>이렇게 열심히 한다고?! 감동이야!</item>
+        <item>쉿! 지금 집중 중이야 ♡</item>
+    </string-array>
+    <string-array name="char_home_using_suspicious">
+        <item>오? 진짜 공부 중이네?</item>
+        <item>%1$s, 끝까지 잘할 거지?</item>
+        <item>오늘은 책도 펼쳤네… 좋아.</item>
+    </string-array>
+    <string-array name="char_home_using_nagging">
+        <item>앉았으면 공부나 해.</item>
+        <item>%1$s, 시계도 가끔 봐라.</item>
+        <item>퇴실 태그까지 해야 끝이다.</item>
     </string-array>
     <string-array name="char_home_using_devil">
-        <item>이번엔 끝까지 앉아 있어</item>
+        <item>감시 중이다.</item>
+        <item>%1$s. 이번엔 지켜본다.</item>
+        <item>할 일만 하고 조용히 나가라.</item>
     </string-array>
-
-    <!-- 외출 중 -->
     <string-array name="char_home_out">
-        <item>잠깐 쉬는 중이죠?</item>
+        <item>잘 다녀와! 내가 기다릴게 ♡</item>
+        <item>%1$s, 벌써 보고 싶어!</item>
+        <item>돌아오면 꼭 태그해 줘!</item>
     </string-array>
-
-    <!-- 무단 자리 비움 -->
+    <string-array name="char_home_out_suspicious">
+        <item>다시 오는 거 맞지…?</item>
+        <item>%1$s, 복귀 태그 기억하지?</item>
+        <item>나 여기서 기다린다… 진짜로.</item>
+    </string-array>
+    <string-array name="char_home_out_nagging">
+        <item>돌아오면 태그. 잊지 마라.</item>
+        <item>외출 시간은 확인하고 다녀라.</item>
+        <item>%1$s, 볼일 보고 바로 와라.</item>
+    </string-array>
+    <string-array name="char_home_out_devil">
+        <item>다녀와라. 시계는 간다.</item>
+        <item>복귀 태그. 두 번 말 안 한다.</item>
+        <item>%1$s, 시간 안에 돌아와라.</item>
+    </string-array>
     <string-array name="char_home_away">
-        <item>짐만 공부 중이야?</item>
-        <item>%1$s, 지금 어디야?</item>
+        <item>짐이 공부하고 있는 거야?!</item>
+        <item>%1$s!! 가방한테 학점 줄까?!</item>
+        <item>어디 갔어!! 자리로 돌아와!</item>
     </string-array>
-
-    <!-- 사용 시간 초과 -->
     <string-array name="char_home_overtime">
-        <item>시간 넘겼어!</item>
+        <item>야!!!! 시간 끝났잖아!!!!</item>
+        <item>%1$s!! 너 여기 전세 냈냐?!</item>
+        <item>시계 좀 봐!! 퇴실이든 연장이든!</item>
     </string-array>
-
-    <!-- 이용 정지 중 -->
     <string-array name="char_home_suspended">
-        <item>오늘은 반성하는 날!</item>
+        <item>%1$s. 정지 풀리면 그때 와라.</item>
+        <item>지금은 정지 중이다. 규칙부터 복습해라.</item>
+        <item>정지 기간에는 좌석을 쓸 수 없다.</item>
     </string-array>
-
-    <!-- ===== 좌석 현황 · 내 프로필 화면 (말풍선) ===== -->
-
-    <!--
-        캐릭터 모드 4단계 (기획서 4-7): 최근 5회 이용 중 위반으로 끝난 횟수로 정해진다.
-        0~1회 천사 / 2회 의심 / 3회 잔소리 / 4~5회 악마. 이용 정지 중이면 무조건 악마.
-        평상시(좌석 없음 / 사용 중) 대사는 모드마다 따로 있다.
-        그 외 상황(외출, 자리 비움, 시간 초과, 태그 결과 등)은 모드와 상관없이 같은 대사를 쓰고 이미지만 모드를 따른다.
-    -->
-
-    <!-- 좌석이 없을 때: 천사 -->
     <string-array name="char_idle_no_seat">
-        <item>오늘은 어디 앉을까요? 좌석 스티커를 태그해 봐요</item>
-        <item>빈자리가 기다리고 있어요!</item>
+        <item>자리 찾으러 왔어? 같이 찾아보자!</item>
+        <item>어서 와! 좋은 자리 찾아보자 ♡</item>
+        <item>오늘도 공부하러 왔네! 기특해!</item>
     </string-array>
-    <!-- 좌석이 없을 때: 의심 -->
     <string-array name="char_idle_no_seat_suspicious">
-        <item>오늘은 짐만 두고 사라지지 않을 거죠…?</item>
+        <item>오늘은 믿어도 되지?</item>
+        <item>흠… 일단 지켜볼게.</item>
+        <item>자리만 맡아 두려는 건 아니지?</item>
     </string-array>
-    <!-- 좌석이 없을 때: 잔소리 -->
     <string-array name="char_idle_no_seat_nagging">
-        <item>또 자리 맡을 생각이지? 이번엔 제대로 쓰고 퇴실 태그까지 해!</item>
+        <item>오늘은 자리 잘 써라.</item>
+        <item>빈자리부터 확인해라.</item>
+        <item>가방 말고 네가 앉아라.</item>
     </string-array>
-    <!-- 좌석이 없을 때: 악마 -->
     <string-array name="char_idle_no_seat_devil">
-        <item>상도덕은 어디 두고 왔니?</item>
+        <item>또 너냐.</item>
+        <item>오늘은 사고 치지 마라.</item>
+        <item>자리부터 찾아라.</item>
     </string-array>
-
-    <!-- 사용 중: 천사 -->
     <string-array name="char_idle_using">
-        <item>자리 잘 지키는 중! 멋져요</item>
-        <item>엉덩이 무거운 당신, 최고예요</item>
+        <item>우와! 진짜 최고야!</item>
+        <item>오늘도 열심히 하는구나 ♡</item>
+        <item>간식 백 개 주고 싶어!</item>
     </string-array>
-    <!-- 사용 중: 의심 -->
     <string-array name="char_idle_using_suspicious">
-        <item>오늘은 끝까지 앉아 있는 거 맞지? 지켜보고 있어</item>
+        <item>오? 잘하고 있네?</item>
+        <item>이대로만 가는 거야.</item>
+        <item>끝까지 믿어도 되겠지?</item>
     </string-array>
-    <!-- 사용 중: 잔소리 -->
     <string-array name="char_idle_using_nagging">
-        <item>자리 비우지 말고, 시간 되면 꼭 퇴실 태그해. 알았지?</item>
+        <item>그래. 그렇게만 해라.</item>
+        <item>끝나는 시간 챙겨라.</item>
+        <item>이제 책에 집중해라.</item>
     </string-array>
-    <!-- 사용 중: 악마 -->
     <string-array name="char_idle_using_devil">
-        <item>이번에도 어기면… 알지?</item>
+        <item>감시 중이다.</item>
+        <item>조용히 공부해라.</item>
+        <item>시간 봐 가면서 해라.</item>
     </string-array>
-    <!-- 외출 중 (천사). %1$s=반납까지 남은 시간 -->
     <string-array name="char_idle_out">
-        <item>외출 중이에요. %1$s 안에만 돌아와요!</item>
+        <item>%1$s 안에 돌아와 줘 ♡</item>
+        <item>반납까지 %1$s! 기다리고 있어!</item>
+        <item>보고 싶어! %1$s 안에 만나자!</item>
     </string-array>
-    <!-- 무단 자리 비움 중 (화난 대사). %1$s=반납까지 남은 시간 -->
     <string-array name="char_idle_away">
-        <item>지금 자리에 없죠? %1$s 뒤에 자리 없어진다?</item>
+        <item>가방만 남았잖아!! 반납까지 %1$s!</item>
+        <item>어디야!! %1$s 안에 돌아와!</item>
+        <item>짐이 공부하냐?! %1$s 남았다!</item>
     </string-array>
-    <!-- 사용 시간 초과 (화난 대사). %1$s=자동 반납까지 남은 시간 -->
     <string-array name="char_idle_overtime">
-        <item>시간 다 됐어! %1$s 안에 NFC로 퇴실하든 연장하든 해</item>
+        <item>시간 끝났어!! 반납까지 %1$s!</item>
+        <item>%1$s 남았다!! 퇴실 태그해!</item>
+        <item>전세 냈냐?! 자동 반납까지 %1$s!</item>
     </string-array>
-    <!-- 이용 정지 중 (악마). %1$s=남은 정지 기간 -->
     <string-array name="char_idle_suspended">
-        <item>정지 %1$s 남았어. 반성은 하고 있지?</item>
-        <item>너도 사람이라고 자리 맡을 생각을 했구나</item>
+        <item>정지 해제까지 %1$s. 기다려라.</item>
+        <item>%1$s 뒤에 다시 와라.</item>
+        <item>아직 %1$s 남았다. 규칙 복습해라.</item>
     </string-array>
-
-    <!-- ===== NFC 태그 결과 화면 ===== -->
-    <!-- 말풍선은 7자 이내 한마디 (docs/character-dialogue.md). 좌석·시간 같은 정보는 화면 위쪽 띠에 따로 나온다 -->
-
-    <!-- 빈 좌석 태그 → 사용 시간 선택 (천사) -->
     <string-array name="char_choose_hours">
-        <item>몇 시간?</item>
-        <item>얼마나?</item>
-        <item>자신 있어?</item>
+        <item>몇 시간 함께할까? ♡</item>
+        <item>같이 공부할 시간 골라 줘!</item>
+        <item>너랑 공부할 시간! 얼마나 할까?</item>
     </string-array>
-    <!-- 체크인 (천사) -->
+    <string-array name="char_choose_hours_suspicious">
+        <item>몇 시간이면 되겠어?</item>
+        <item>지킬 수 있는 시간이지?</item>
+        <item>시간 잘 보고 고르는 거지?</item>
+    </string-array>
+    <string-array name="char_choose_hours_nagging">
+        <item>필요한 시간만 골라라.</item>
+        <item>끝나는 시각도 확인해라.</item>
+        <item>시간부터 정해라.</item>
+    </string-array>
+    <string-array name="char_choose_hours_devil">
+        <item>시간 정해라.</item>
+        <item>욕심내지 마라. 몇 시간이냐.</item>
+        <item>고른 시간은 지켜라.</item>
+    </string-array>
     <string-array name="char_checkin">
-        <item>앉아!</item>
-        <item>옳지</item>
-        <item>착석.</item>
+        <item>%1$s 착석! %2$s까지 같이 힘내자 ♡</item>
+        <item>%1$s에 쏙! %2$s까지 응원할게!</item>
+        <item>자리 잡았네! %2$s까지 파이팅!</item>
     </string-array>
-    <!-- 연장 (천사) -->
+    <string-array name="char_checkin_suspicious">
+        <item>%1$s 확인. %2$s까지 믿어 볼게.</item>
+        <item>오, 앉았네? %2$s까지 잘해 봐.</item>
+        <item>%2$s까지야. 기억하지?</item>
+    </string-array>
+    <string-array name="char_checkin_nagging">
+        <item>%1$s. %2$s까지다. 집중해라.</item>
+        <item>앉았으면 공부해. %2$s까지다.</item>
+        <item>%2$s 잊지 마라. 퇴실도 태그다.</item>
+    </string-array>
+    <string-array name="char_checkin_devil">
+        <item>%1$s. %2$s까지 감시한다.</item>
+        <item>%2$s까지다. 명심해라.</item>
+        <item>착석 확인. %2$s에 보자.</item>
+    </string-array>
     <string-array name="char_extend">
-        <item>독하다</item>
-        <item>또?</item>
-        <item>인정</item>
+        <item>%1$s까지 더 같이 있자 ♡</item>
+        <item>더 공부한다고?! %1$s까지 힘내자!</item>
+        <item>연장 완료! %1$s까지 응원할게!</item>
     </string-array>
-    <!-- 외출 태그 (천사) -->
+    <string-array name="char_extend_suspicious">
+        <item>%1$s까지라… 끝까지 할 거지?</item>
+        <item>더 한다고? %1$s까지야.</item>
+        <item>%1$s까지 믿어 볼게.</item>
+    </string-array>
+    <string-array name="char_extend_nagging">
+        <item>연장했다. %1$s 기억해라.</item>
+        <item>%1$s까지다. 집중해라.</item>
+        <item>시간 늘렸다. %1$s에 퇴실 챙겨라.</item>
+    </string-array>
+    <string-array name="char_extend_devil">
+        <item>%1$s까지다.</item>
+        <item>%1$s. 시계 보고 살아라.</item>
+        <item>연장 승인. %1$s까지 감시한다.</item>
+    </string-array>
     <string-array name="char_go_out">
-        <item>어디 가</item>
-        <item>나도!</item>
-        <item>간식은?</item>
+        <item>잘 다녀와! %1$s에서 기다릴게 ♡</item>
+        <item>벌써 보고 싶어… 다녀와!</item>
+        <item>다녀와! 돌아오면 꼭 태그해 줘!</item>
     </string-array>
-    <!-- 외출 후 복귀 (천사) -->
+    <string-array name="char_go_out_suspicious">
+        <item>나 버리고 간 거 아니지…?</item>
+        <item>%1$s로 돌아올 거지?</item>
+        <item>외출 확인! 복귀 태그 기억하지?</item>
+    </string-array>
+    <string-array name="char_go_out_nagging">
+        <item>다녀와라. 복귀 태그 잊지 말고.</item>
+        <item>%1$s 복귀할 때도 태그다.</item>
+        <item>볼일 보고 시간 안에 와라.</item>
+    </string-array>
+    <string-array name="char_go_out_devil">
+        <item>외출 확인. 다녀와라.</item>
+        <item>%1$s로 돌아와라. 시간 안에.</item>
+        <item>돌아오면 태그해라.</item>
+    </string-array>
     <string-array name="char_come_back">
-        <item>왔냐?</item>
-        <item>살았네</item>
-        <item>늦었어</item>
+        <item>돌아왔구나!!! 보고 싶었어!</item>
+        <item>%1$s에 다시 쏙! 너무 반가워!</item>
+        <item>나 버린 줄 알았잖아! 반가워 ♡</item>
     </string-array>
-    <!-- 퇴실 (천사) -->
+    <string-array name="char_come_back_suspicious">
+        <item>오? 진짜 돌아왔네?</item>
+        <item>%1$s 복귀 확인. 약속 지켰네?</item>
+        <item>기다린 보람은 있네.</item>
+    </string-array>
+    <string-array name="char_come_back_nagging">
+        <item>돌아왔으면 다시 집중해라.</item>
+        <item>%1$s 복귀 확인. 그래, 잘했다.</item>
+        <item>그래. 복귀 태그는 이렇게 하는 거다.</item>
+    </string-array>
+    <string-array name="char_come_back_devil">
+        <item>복귀 확인.</item>
+        <item>%1$s. 다시 시작해라.</item>
+        <item>돌아왔군. 계속해라.</item>
+    </string-array>
     <string-array name="char_check_out">
-        <item>고생했다</item>
-        <item>해방이다</item>
-        <item>내일 봐</item>
+        <item>오늘도 너무 잘했어! 내일도 꼭 와!</item>
+        <item>%1$s 반납까지 완벽해! 최고야 ♡</item>
+        <item>오늘도 정말 수고했어! 조심히 가!</item>
     </string-array>
-    <!-- 내 좌석 태그 → 외출/연장/퇴실 선택 (천사) -->
+    <string-array name="char_check_out_suspicious">
+        <item>오? 오늘은 잘했네?</item>
+        <item>%1$s 반납까지 했어? 제법인데?</item>
+        <item>다음에도 이렇게 해 줄 거지?</item>
+    </string-array>
+    <string-array name="char_check_out_nagging">
+        <item>웬일로 제대로 반납하냐?</item>
+        <item>%1$s 반납 확인. 그렇게만 해라.</item>
+        <item>그래. 마지막까지 잘했다.</item>
+    </string-array>
+    <string-array name="char_check_out_devil">
+        <item>그래. 진작 그렇게 하지.</item>
+        <item>%1$s 반납 확인. 가 봐라.</item>
+        <item>오늘은 깔끔하군.</item>
+    </string-array>
     <string-array name="char_choose_action">
-        <item>왜 불러?</item>
-        <item>뭐 할래?</item>
-        <item>무슨 일?</item>
+        <item>왔어? 뭐 도와줄까? ♡</item>
+        <item>불렀어? 나 여기 있어!</item>
+        <item>어떻게 도와줄까? 골라 줘!</item>
     </string-array>
-    <!-- 사용 시간 초과 중 내 좌석 태그 → 연장/퇴실 선택 (악마) -->
+    <string-array name="char_choose_action_suspicious">
+        <item>무슨 일이야? 골라 봐.</item>
+        <item>원하는 거 잘 보고 누를 거지?</item>
+        <item>흠… 뭘 하려고?</item>
+    </string-array>
+    <string-array name="char_choose_action_nagging">
+        <item>할 일 골라라.</item>
+        <item>버튼 잘 보고 눌러라.</item>
+        <item>필요한 것만 골라.</item>
+    </string-array>
+    <string-array name="char_choose_action_devil">
+        <item>용건만 말해라.</item>
+        <item>뭘 할 거냐.</item>
+        <item>선택해라. 보고 있다.</item>
+    </string-array>
+    <string-array name="char_choose_action_away">
+        <item>어디 갔다 왔어!! 자리 비움 감지됐잖아!</item>
+        <item>비콘이 널 못 찾잖아!! 확인해!</item>
+        <item>자리 비움 경고다!! 자리 확인부터 해!</item>
+    </string-array>
     <string-array name="char_choose_action_overtime">
-        <item>이제야?</item>
-        <item>빨리 골라</item>
-        <item>늦었다</item>
+        <item>야!!!! 시간 끝났잖아!!!!</item>
+        <item>너 여기 전세 냈냐?! 시계 봐!</item>
+        <item>다른 사람도 앉자!! 지금 처리해!</item>
     </string-array>
-    <!-- 신규 회원 프로필 설정 화면 (천사): 환영 + 규칙 소개 -->
+    <string-array name="char_extend_overtime">
+        <item>시간 지났어!! 연장할 시간 골라!</item>
+        <item>늦었다고!! 몇 시간 더 할 거야?!</item>
+        <item>연장할 거면 지금 골라!!</item>
+    </string-array>
     <string-array name="char_welcome">
-        <item>넌 뭐야?</item>
-        <item>신입인가?</item>
-        <item>반갑개</item>
+        <item>우리 도서관에 온 걸 환영해 ♡</item>
+        <item>앞으로 뭐라고 불러 줄까?</item>
+        <item>내가 여기 관리자야! 이름 알려 줘!</item>
     </string-array>
-
-    <!-- 이용 정지 중 체크인 시도 (악마) -->
     <string-array name="char_suspended">
-        <item>꿈 깨</item>
-        <item>어딜</item>
-        <item>안 돼</item>
+        <item>정지 중이다. %1$s 뒤에 와라.</item>
+        <item>아직 %1$s 남았다. 기다려라.</item>
+        <item>%1$s 동안은 착석 불가다.</item>
     </string-array>
-    <!-- 이미 다른 좌석 사용 중 (천사) -->
     <string-array name="char_already_have_seat">
-        <item>욕심쟁이</item>
-        <item>분신술?</item>
-        <item>하나만 해</item>
+        <item>%1$s 자리가 아직 네 자리야!</item>
+        <item>먼저 %1$s에서 퇴실 태그해 줘.</item>
+        <item>%1$s 반납부터 부탁해!</item>
     </string-array>
-    <!-- 남이 쓰는 좌석 (천사) -->
     <string-array name="char_seat_taken">
-        <item>임자 있음</item>
-        <item>눈치 챙겨</item>
-        <item>남의 거야</item>
+        <item>여긴 먼저 온 친구가 있어!</item>
+        <item>사용 중이야! 빈자리 찾아보자.</item>
+        <item>다른 자리를 골라 줘. 여긴 주인이 있어!</item>
     </string-array>
-    <!-- 오류·로그인 필요 등 (천사) -->
     <string-array name="char_error">
-        <item>어라?</item>
-        <item>멍…</item>
-        <item>내 탓 아님</item>
+        <item>앗, 처리가 안 됐어. 안내를 확인해 줘.</item>
+        <item>잠깐만! 위에 뜬 안내부터 봐 줘.</item>
+        <item>어라? 지금은 안 돼. 안내를 확인해 줘.</item>
     </string-array>
-
-    <!-- ===== 엉덩이 랭킹 화면 (기획서 4-8) ===== -->
-    <!-- 이번 달 3위 안 (천사, 극찬). %1$s=내 순위, %2$s=내 착석 시간 -->
+    <string-array name="char_rank_first">
+        <item>%1$s위! 이 엉덩이, 국보급이야!</item>
+        <item>%2$s 착석?! 의자랑 결혼해라!</item>
+        <item>%1$s위라니! 내 꼬리가 안 멈춰!</item>
+    </string-array>
     <string-array name="char_rank_top">
-        <item>%1$s위라니! 이 엉덩이, 국보급이에요</item>
-        <item>이번 달 %2$s 착석! 당신이 이 열람실의 주인공</item>
+        <item>%1$s위! 엉덩이 근육이 남다르구나!</item>
+        <item>%2$s이나 앉았어?! 은빛 엉덩이 인정!</item>
+        <item>%1$s위라니! 의자도 감탄하겠어!</item>
     </string-array>
-    <!-- 그 외 순위 (천사). %1$s=내 순위, %2$s=내 착석 시간 -->
+    <string-array name="char_rank_third">
+        <item>%1$s위! 엉덩이계의 유망주!</item>
+        <item>%2$s 착석! 동메달이 반짝반짝해!</item>
+        <item>%1$s위! 단상에 올라왔잖아!</item>
+    </string-array>
     <string-array name="char_rank_normal">
-        <item>지금 %1$s위! 조금만 더 앉아 있으면 순위가 올라요</item>
+        <item>지금 %1$s위!\n조금만 더 힘내 보자!</item>
+        <item>%2$s이나 앉았어!\n내가 다 뿌듯해!</item>
+        <item>%1$s위!\n다음엔 어디까지 올라갈까?</item>
     </string-array>
-    <!-- 기록 없음 (천사) -->
     <string-array name="char_rank_none">
-        <item>아직 기록이 없어요. 오늘부터 엉덩이 붙여 볼까요?</item>
+        <item>아직 기록이 없어!\n첫 착석부터 같이 하자!</item>
+        <item>우리 첫 기록은 언제 만들까?</item>
+        <item>첫 기록 기다리는 중!\n오늘부터 시작할까?</item>
     </string-array>
-
-    <!-- ===== 이용 정지 중 아침 알림 (악마) ===== -->
-    <!-- %1$s=남은 정지 기간 -->
-    <string name="char_morning_title">좋은 아침… 일 리가?</string>
+    <string-array name="char_rank_none_devil">
+        <item>도서관이라는 곳을 알고는 있니?</item>
+        <item>기록이 없군. 의자랑 낯가리냐?</item>
+        <item>순위가 없다고? 앉아야 생기지.</item>
+    </string-array>
     <string-array name="char_morning">
-        <item>정지 %1$s 남았어. 오늘도 반성하는 하루 보내</item>
-        <item>야, 상도덕 챙기고 있지? 정지 %1$s 남음</item>
+        <item>아직 정지 중이다. 남은 기간은 %1$s다.</item>
+        <item>정지 해제까지 %1$s. 규칙부터 복습해라.</item>
+        <item>%1$s 남았다. 정지 풀리면 보자.</item>
     </string-array>
 
+    <string name="alert_title_out_late">나 버리고 간 거 아니지…?</string>
+    <string name="alert_title_away_long">가방한테 학점 줄까?!</string>
+    <string name="alert_title_overtime_long">너 여기 전세 냈어?!</string>
+    <string name="alert_title_final">유언은 됐고. 자리나 반납해!</string>
+    <string name="alert_title_suspended">피고인에게 이용 정지를 선고합니다.</string>
     <!-- ===== 자리 비움 알림 (기획서 4-5) ===== -->
     <!-- 공통 빈칸: %1$s=좌석, %2$s=반납까지 남은 시간, %3$s=자리 비운 시간 -->
-    <string name="alert_title_out">외출 중</string>
-    <string name="alert_title_away">자리 비움 감지</string>
-    <string name="alert_title_returned">자리가 반납되었어요</string>
+    <string name="alert_title_out">보고 싶어! 잘 다녀오고 있어?</string>
+    <string name="alert_title_away">짐이 공부하고 있는 거야?!</string>
+    <string name="alert_title_returned">피고인의 좌석을 몰수합니다.</string>
     <!-- 외출: 회유형 -->
-    <string name="alert_out_0" tools:ignore="StringFormatCount">다녀와요! %2$s 안에만 돌아오면 돼요</string>
+    <string name="alert_out_0" tools:ignore="StringFormatCount">%1$s 외출 중 · %2$s 안에 돌아와 복귀 태그해 주세요.</string>
     <string name="alert_out_1" tools:ignore="StringFormatCount">슬슬 돌아올 준비 할까요? 자리 반납까지 %2$s 남았어요</string>
     <string name="alert_out_2" tools:ignore="StringFormatCount">시간이 없어요, 어서 돌아와요! %2$s 뒤에 %1$s 자리가 반납돼요</string>
     <!-- 무단 자리 비움: 경고형 -->
     <string name="alert_away_0" tools:ignore="StringFormatCount">%1$s 자리 비움 감지! %2$s 안에 안 오면 반납돼요</string>
-    <string name="alert_away_1" tools:ignore="StringFormatCount">자리 비운 지 %3$s째예요. 짐만 두고 어디 갔어요?</string>
-    <string name="alert_away_2" tools:ignore="StringFormatCount">%3$s째 자리 비움. 다른 사람들 화면에도 다 보이고 있어요</string>
-    <string name="alert_away_3" tools:ignore="StringFormatCount">%3$s째… 이러다 반납돼요. 남은 시간 %2$s</string>
+    <string name="alert_away_1" tools:ignore="StringFormatCount">자리 비운 지 %3$s째예요. 자리로 돌아와 비콘 연결을 확인하세요.</string>
+    <string name="alert_away_2" tools:ignore="StringFormatCount">%3$s째 자리 비움. %2$s 안에 자리로 돌아와 주세요.</string>
+    <string name="alert_away_3" tools:ignore="StringFormatCount">%3$s째 자리 비움 · 자동 반납까지 %2$s 남았어요.</string>
     <string name="alert_away_final" tools:ignore="StringFormatCount">최종 경고! %2$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
     <!-- ===== 사용 시간 알림 (v0.5, 기획서 4-10) ===== -->
     <!-- 공통 빈칸: %1$s=좌석, %2$s=종료 시각, %3$s=초과한 시간, %4$s=자동 반납까지 남은 시간 -->
-    <string name="alert_title_time_soon">곧 사용 시간이 끝나요</string>
-    <string name="alert_title_overtime">사용 시간 초과</string>
+    <string name="alert_title_time_soon">우리 이제 슬슬 정리할까?</string>
+    <string name="alert_title_overtime">야!!!! 시간 끝났잖아!!!!</string>
     <string name="alert_time_soon" tools:ignore="StringFormatCount">%1$s 사용이 %2$s에 끝나요. 퇴실하거나 연장해 주세요</string>
-    <string name="alert_overtime_0" tools:ignore="StringFormatCount">시간 끝! %4$s 안에 퇴실·연장하지 않으면 위반이에요</string>
+    <string name="alert_overtime_0" tools:ignore="StringFormatCount">%1$s 이용 시간이 %2$s에 끝났어요. %4$s 안에 퇴실하거나 연장하세요.</string>
     <string name="alert_overtime_1" tools:ignore="StringFormatCount">%3$s째 초과 중. 짐 챙겨서 퇴실 태그해요</string>
     <string name="alert_overtime_final" tools:ignore="StringFormatCount">최종 경고! %4$s 뒤에 %1$s 자리가 반납되고 위반이 기록돼요</string>
 

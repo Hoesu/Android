@@ -28,6 +28,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
+        android:name=".WarningApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -36,6 +37,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Project">
+        <activity
+            android:name=".WarningActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Project.Warning" />
+
         <!-- 시작 화면: 로그인 -->
         <activity
             android:name=".LoginActivity"
