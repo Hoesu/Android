@@ -1,0 +1,32 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="?attr/homeAsUpIndicator" app:title="@string/profile_history" />
+
+    <Button android:id="@+id/period"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:text="@string/profile_monthly" />
+    <include android:id="@+id/picker" layout="@layout/month_picker" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/filters"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/app_bg"
+        app:tabIndicatorColor="@color/brand" app:tabSelectedTextColor="@color/brand"
+        app:tabMode="fixed" app:tabGravity="fill" app:tabTextColor="@color/text_sub" />
+
+    <TextView android:id="@+id/empty"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_margin="28dp" android:gravity="center"
+        android:text="@string/profile_loading" android:textColor="@color/text_sub" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/records"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:clipToPadding="false"
+        android:paddingHorizontal="16dp" android:paddingBottom="20dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+</LinearLayout>

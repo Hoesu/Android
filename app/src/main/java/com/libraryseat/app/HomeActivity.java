@@ -1,6 +1,8 @@
 package com.libraryseat.app;
 
-import android.content.Intent;
+import android.view.View;
+import androidx.appcompat.app.AlertDialog;
+import com.libraryseat.app.data.DemoAccount;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 
@@ -44,11 +46,44 @@ public class HomeActivity extends StatusActivity {
             return insets;
         });
 
-        binding.tileSeats.setOnClickListener(v -> startActivity(new Intent(this, SeatListActivity.class)));
-        binding.tileRanking.setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
-        binding.tileProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+        binding.tileSeats.setOnClickListener(v -> startActivity(destination(SeatListActivity.class)));
+        binding.tileRanking.setOnClickListener(v -> startActivity(destination(RankingActivity.class)));
+        binding.tileProfile.setOnClickListener(v -> startActivity(destination(ProfileActivity.class)));
 
         startStatus(binding.tvWarning, true);
+        if (demo != null) {
+            binding.demoOptions.setVisibility(View.VISIBLE);
+            binding.demoOptions.setOnClickListener(v -> showOptions());
+        }
+    }
+
+    private void showOptions() {
+        String[] options = {"출석·위반 기록", "위반 없는 계정", "이용 정지 중", "좌석 이용 중",
+                "외출 중", "자리 비움", "시간 초과", "기록 없는 계정", "내 랭킹 변경"};
+        new AlertDialog.Builder(this)
+                .setTitle("체험 계정 · " + options[demo.mode.ordinal()])
+                .setItems(options, (dialog, index) -> {
+                    if (index == DemoAccount.Mode.values().length) {
+                        String[] ranks = new String[10];
+                        for (int i = 0; i < 10; i++) ranks[i] = (i + 1) + "위";
+                        new AlertDialog.Builder(this).setTitle("체험 순위 선택")
+                                .setSingleChoiceItems(ranks, demo.rank - 1, (d, which) -> {
+                                    demo.rank = which + 1;
+                                    if (demo.mode == DemoAccount.Mode.EMPTY) select(DemoAccount.Mode.MIXED);
+                                    d.dismiss();
+                                    startActivity(destination(RankingActivity.class));
+                                }).show();
+                    } else select(DemoAccount.Mode.values()[index]);
+                })
+                .setNegativeButton(R.string.demo_exit, (dialog, which) -> DemoHomeActivity.exit(this))
+                .setPositiveButton(R.string.cancel, null).show();
+    }
+
+    private void select(DemoAccount.Mode mode) {
+        long now = FirebaseRefs.serverNow();
+        demo.select(mode, now);
+        status.refreshDemo(now);
+        render();
     }
 
     @Override
@@ -79,7 +114,7 @@ public class HomeActivity extends StatusActivity {
     private int emptySeats(long now) {
         int count = 0;
         for (String id : AppConfig.SEAT_IDS) {
-            Seat seat = status.seats == null ? null : status.seats.child(id).getValue(Seat.class);
+            Seat seat = demo != null ? demo.seats.get(id) : status.seats == null ? null : status.seats.child(id).getValue(Seat.class);
             if (seat == null || SeatState.of(seat, now) == SeatState.EMPTY) count++;
         }
         return count;

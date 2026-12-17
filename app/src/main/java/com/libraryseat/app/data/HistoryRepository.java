@@ -36,12 +36,13 @@ public final class HistoryRepository {
     }
 
     /** 이용 1회가 끝났을 때 기록한다 */
-    public static void record(String studentId, long checkInAt, String result) {
+    public static void record(String studentId, long checkInAt, String result, Long creditedSeconds) {
         if (studentId == null || studentId.isEmpty()) return;
         Map<String, Object> entry = new HashMap<>();
         entry.put("checkInAt", checkInAt);
         entry.put("endedAt", ServerValue.TIMESTAMP);
         entry.put("result", result);
+        if (creditedSeconds != null) entry.put("creditedSeconds", creditedSeconds);
         FirebaseRefs.users().child(studentId).child("history").push().setValue(entry);
     }
 

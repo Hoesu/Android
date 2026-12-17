@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginBottom="4dp"
-    app:cardBackgroundColor="@color/ranking_row"
+    app:cardBackgroundColor="#FFF0D4"
     app:cardCornerRadius="18dp"
     app:strokeColor="@color/card_stroke"
     app:strokeWidth="1dp">
@@ -14,32 +14,45 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="16dp">
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="12dp"
+        android:paddingVertical="8dp">
 
-
-        <TextView
-            android:id="@+id/tvMyName"
-            android:minHeight="48dp"
-            android:gravity="center"
-            android:drawableEnd="@android:drawable/ic_menu_edit"
-            android:drawableTint="@color/text_sub"
-            android:drawablePadding="4dp"
-            android:foreground="?attr/selectableItemBackground"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_main"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            tools:text="열공러" />
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/tvMyName"
+                android:minHeight="48dp"
+                android:gravity="center"
+                android:drawableEnd="@android:drawable/ic_menu_edit"
+                android:drawableTint="@color/text_sub"
+                android:drawablePadding="4dp"
+                android:foreground="?attr/selectableItemBackground"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_main"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                tools:text="열공러" />
 
-        <TextView
-            android:id="@+id/tvStudentId"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/text_sub"
-            android:textSize="13sp"
-            tools:text="2019195061" />
+            <TextView
+                android:id="@+id/tvStudentId"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_sub"
+                android:textSize="13sp"
+                tools:text="2019195061" />
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/dog"
+            android:layout_width="100dp"
+            android:layout_height="104dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no"
+            android:src="@drawable/chi_base" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

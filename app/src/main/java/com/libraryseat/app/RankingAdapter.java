@@ -144,10 +144,9 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             p.getRoot().setVisibility(View.VISIBLE);
 
             boolean first = rank == 1;
-            p.title.setVisibility(first ? View.VISIBLE : View.GONE);
             p.medal.setImageResource(medal(rank));
             p.medal.setRank(rank);
-            p.medal.getLayoutParams().height = Math.round((first ? 88 : 58) * ctx.getResources().getDisplayMetrics().density);
+            p.medal.getLayoutParams().height = Math.round((first ? 88 : 68) * ctx.getResources().getDisplayMetrics().density);
             p.medal.requestLayout();
             p.tvName.setText(nameOf(ctx, e));
             p.tvName.setTextColor(first ? 0xffffdc80 : 0xffffffff);

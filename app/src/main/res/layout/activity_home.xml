@@ -58,7 +58,13 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
+        <Button
+            android:id="@+id/demoOptions"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/demo_options"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- 큰 캐릭터 카드 (남는 높이를 모두 쓴다) -->

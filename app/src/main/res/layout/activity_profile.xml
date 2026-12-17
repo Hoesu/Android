@@ -25,11 +25,9 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
-
             <include
                 android:id="@+id/statusCard"
                 layout="@layout/view_status_card" />
-
 
             <TextView
                 android:id="@+id/notice"
@@ -45,62 +43,86 @@
                 android:text="@string/profile_records" />
 
             <LinearLayout
-                android:id="@+id/monthCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:background="@drawable/bg_card"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:paddingVertical="20dp">
+                android:paddingHorizontal="10dp"
+                android:paddingBottom="14dp"
+                android:orientation="vertical">
+
+                <include android:id="@+id/picker" layout="@layout/month_picker" />
+
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/durationValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/brand"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/profile_duration"
-                        android:textColor="@color/text_sub" />
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:paddingVertical="10dp">
+                    <LinearLayout
+                        android:id="@+id/daysBox"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center" android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/daysValue"
+                            android:layout_width="match_parent" android:layout_height="30dp"
+                            android:gravity="center" android:textStyle="bold" android:maxLines="1"
+                            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+                            android:autoSizeMaxTextSize="19sp" android:autoSizeStepGranularity="1sp"
+                            android:textColor="@color/brand" />
+                        <TextView
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/profile_days"
+                            android:textSize="13sp" android:textColor="@color/text_sub" />
+                    </LinearLayout>
+                    <View android:layout_width="1dp" android:layout_height="30dp"
+                        android:background="@color/card_stroke" />
+                    <LinearLayout
+                        android:id="@+id/durationBox"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1.45"
+                        android:gravity="center" android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/durationValue"
+                            android:layout_width="match_parent" android:layout_height="30dp"
+                            android:gravity="center" android:textStyle="bold" android:maxLines="1"
+                            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+                            android:autoSizeMaxTextSize="19sp" android:autoSizeStepGranularity="1sp"
+                            android:textColor="@color/brand" />
+                        <TextView
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/profile_duration"
+                            android:textSize="13sp" android:textColor="@color/text_sub" />
+                    </LinearLayout>
+                    <View android:layout_width="1dp" android:layout_height="30dp"
+                        android:background="@color/card_stroke" />
+                    <LinearLayout
+                        android:id="@+id/rankBox"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center" android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/rankValue"
+                            android:layout_width="match_parent" android:layout_height="30dp"
+                            android:gravity="center" android:textStyle="bold" android:maxLines="1"
+                            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+                            android:autoSizeMaxTextSize="19sp" android:autoSizeStepGranularity="1sp"
+                            android:textColor="@color/brand" />
+                        <TextView
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/ranking_title"
+                            android:textSize="13sp" android:textColor="@color/text_sub" />
+                    </LinearLayout>
                 </LinearLayout>
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="36dp"
-                    android:background="@color/card_stroke" />
+
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_margin="8dp" android:background="@color/card_stroke" />
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/calendar"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/rankValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/brand"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/ranking_title"
-                        android:textColor="@color/text_sub" />
-                </LinearLayout>
+                    android:orientation="vertical" />
             </LinearLayout>
 
             <TextView
@@ -112,12 +134,18 @@
                 layout="@layout/view_info_row" />
 
             <include
-                android:id="@+id/rowIncidents"
-                layout="@layout/view_info_row" />
-
-            <include
                 android:id="@+id/rowRules"
                 layout="@layout/view_info_row" />
+
+            <Button
+                android:id="@+id/btnDemo"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/demo_open"
+                android:visibility="gone" />
 
             <Button
                 android:id="@+id/btnLogout"

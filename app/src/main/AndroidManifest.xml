@@ -53,11 +53,15 @@
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
+        <activity android:name=".DemoHomeActivity" android:exported="false" />
         <activity
             android:name=".SeatListActivity"
             android:exported="false" />
         <activity
             android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".UsageHistoryActivity"
             android:exported="false" />
 
         <!--

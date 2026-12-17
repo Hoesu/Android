@@ -52,15 +52,38 @@
     <!-- 내 프로필 화면 -->
     <string name="my_profile_title">내 프로필</string>
     <string name="profile_student_id">학번</string>
-    <string name="profile_records">이번 달 나의 기록</string>
+    <string name="profile_records">월별 나의 기록</string>
     <string name="profile_duration">착석 시간</string>
     <string name="profile_rank">%1$d위</string>
     <string name="profile_rank_empty">순위 없음</string>
     <string name="profile_manage">이용 관리</string>
     <string name="profile_history">이용 기록</string>
-    <string name="profile_incidents">위반 내역</string>
+    <string name="profile_all_dates">전체 기간</string>
+    <string name="profile_monthly">월별 보기</string>
     <string name="profile_rules">이용 수칙</string>
-    <string name="profile_rules_body">퇴실할 때는 좌석의 NFC 태그를 찍고 퇴실을 선택해 주세요.\n\n외출이나 자리 비움이 %1$s을 넘거나 이용 종료 시각이 %2$s 지나면 좌석이 자동 반납되고 위반으로 기록돼요.\n\n누적 위반 %3$d회마다 이용이 정지돼요. 첫 정지 기간은 %4$s이며, 이후 정지될 때마다 기간이 %4$s씩 길어져요.</string>
+    <string name="profile_days">출석 일수</string>
+    <string name="profile_all">전체</string>
+    <string name="profile_good">정상</string>
+    <string name="profile_bad">위반</string>
+    <string name="profile_counts">%1$s %2$d</string>
+    <string name="profile_full_month">이달 전체 보기</string>
+    <string name="profile_day_title">%1$d월 %2$d일 이용 기록</string>
+    <string name="profile_active">이용 중</string>
+    <string name="profile_interval">%1$s (%2$s)</string>
+    <string name="profile_short">1분 미만</string>
+    <string name="profile_no_result">해당 조건에 맞는 이용 기록이 없어요.</string>
+    <string name="rule_seat">입실과 퇴실</string>
+    <string name="rule_seat_body">좌석의 NFC 태그를 찍어 이용 시간을 선택하세요. 이용을 마치면 다시 태그하고 ‘퇴실’을 눌러 주세요.</string>
+    <string name="rule_away">외출과 자리 비움</string>
+    <string name="rule_away_body">자리를 비울 때는 태그 후 ‘외출’을 선택하세요. 외출하거나 자리를 비운 채 %1$s이 지나면 좌석이 자동 반납되고 위반 1회가 기록돼요.</string>
+    <string name="rule_over">연장과 시간 초과</string>
+    <string name="rule_over_body">종료 %1$s 전부터 연장할 수 있어요. 종료 후 %2$s이 지나도록 연장하거나 퇴실하지 않으면 자동 반납되고 위반 1회가 기록돼요.</string>
+    <string name="rule_credit">착석 시간과 출석</string>
+    <string name="rule_credit_body">입실한 날을 기준으로 하루에 한 번 출석해요. 외출·자리 비움·시간 초과분은 제외하고, 위반 전 정상 착석 시간은 유지해요. 위반이 있는 날은 주황색으로 표시해요.</string>
+    <string name="rule_limit">이용 정지</string>
+    <string name="rule_limit_body">누적 위반 %1$d회마다 이용이 정지돼요. 정지 기간은 매번 %2$s씩 늘어나요.</string>
+    <string name="rule_limit_step">누적 %1$d회　 ·　 %2$s 정지</string>
+    <string name="rules_done">확인했어요</string>
     <string name="profile_warning">추가 위반 시 이용이 제한될 수 있어요.</string>
     <string name="profile_suspended">이용 정지 중 · %1$s 해제 예정</string>
     <string name="profile_history_empty">아직 이용 기록이 없어요.</string>
@@ -185,7 +208,6 @@
     <string name="ranking_empty">아직 이 달의 기록이 없어요</string>
     <!-- 랭킹 인트로 -->
     <string name="ranking_intro_loading">순위 집계 중…</string>
-    <string name="ranking_intro_skip">누르면 넘어가요</string>
     <string name="ranking_intro_first">이번 달 1위!</string>
     <string name="ranking_intro_second">이번 달 2위!</string>
     <string name="ranking_intro_third">이번 달 3위!</string>
@@ -207,5 +229,9 @@
     <string name="rank_preview">10명 미리보기</string>
     <string name="rank_live">실제 순위 보기</string>
     <string name="rank_preview_header">미리보기 · 10명</string>
-    <string name="rank_champion">황금 엉덩이</string>
+    <string name="demo_open">체험 계정 열기</string>
+    <string name="demo_options">체험 설정</string>
+    <string name="demo_exit">체험 종료</string>
+    <string name="demo_title">체험 계정 · 내 프로필</string>
+    <string name="demo_ranking">체험 · 엉덩이 랭킹</string>
 </resources>

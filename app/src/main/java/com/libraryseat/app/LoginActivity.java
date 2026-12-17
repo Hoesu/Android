@@ -72,6 +72,10 @@ public class LoginActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (BuildConfig.DEBUG) {
+            binding.btnDemo.setVisibility(android.view.View.VISIBLE);
+            binding.btnDemo.setOnClickListener(v -> DemoHomeActivity.open(this));
+        }
         binding.btnLogin.setOnClickListener(v -> tryLogin());
         // 명시적 인텐트로 회원가입 화면 열기
         binding.btnSignUp.setOnClickListener(v -> startActivity(new Intent(this, SignUpActivity.class)));
@@ -100,6 +104,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void setLoading(boolean loading) {
         binding.btnLogin.setEnabled(!loading);
+        binding.btnDemo.setEnabled(!loading);
         binding.progress.setVisibility(loading ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 

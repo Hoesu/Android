@@ -13,16 +13,6 @@
     android:orientation="vertical"
     android:paddingHorizontal="4dp">
 
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/rank_champion"
-        android:textColor="#FFDE85"
-        android:textStyle="bold"
-        android:textSize="13sp" />
-
     <com.libraryseat.app.MedalView
         android:id="@+id/medal"
         android:layout_width="match_parent"

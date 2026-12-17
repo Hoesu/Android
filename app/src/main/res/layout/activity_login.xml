@@ -118,5 +118,12 @@
             android:minHeight="48dp"
             android:text="@string/btn_go_sign_up"
             android:textColor="@color/text_sub" />
+        <Button
+            android:id="@+id/btnDemo"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/demo_open"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

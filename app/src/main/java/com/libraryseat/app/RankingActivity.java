@@ -20,6 +20,8 @@ import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.data.FirebaseRefs;
+import com.libraryseat.app.data.DemoAccount;
+import java.time.YearMonth;
 import com.libraryseat.app.data.HistoryRepository;
 import com.libraryseat.app.data.MonthKey;
 import com.libraryseat.app.databinding.ActivityRankingBinding;
@@ -54,6 +56,7 @@ public class RankingActivity extends AppCompatActivity {
     private DataSnapshot lastUsers;
     private ValueEventListener usersListener;
     private boolean preview;
+    private DemoAccount demo;
     /** 내 캐릭터 모드 (기획서 4-7) */
     private CharacterMood mood = CharacterMood.ANGEL;
     /** 인트로 상태: 아직 순위를 못 받음 → 이미지 표시 중 → 끝 */
@@ -76,26 +79,30 @@ public class RankingActivity extends AppCompatActivity {
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        myStudentId = FirebaseRefs.currentStudentId();
+        demo = DemoHomeActivity.account(this);
+        if (demo != null) getSupportActionBar().setTitle(R.string.demo_ranking);
+        myStudentId = demo == null ? FirebaseRefs.currentStudentId() : DemoAccount.ID;
         adapter = new RankingAdapter(myStudentId);
         binding.rvRanking.setLayoutManager(new LinearLayoutManager(this));
         binding.rvRanking.setItemAnimator(null);
         binding.rvRanking.setAdapter(adapter);
 
-        FirebaseRefs.startServerTimeSync();
+        if (demo == null) FirebaseRefs.startServerTimeSync();
         currentMonth = MonthKey.of(FirebaseRefs.serverNow());
-        shownMonth = currentMonth;
+        String requested = getIntent().getStringExtra("month");
+        shownMonth = requested != null && requested.matches("[0-9]{4}-(0[1-9]|1[0-2])")
+                && requested.compareTo(currentMonth) <= 0 ? requested : currentMonth;
 
         binding.btnPrevMonth.setOnClickListener(v -> changeMonth(-1));
         binding.btnNextMonth.setOnClickListener(v -> changeMonth(1));
-        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        if (demo == null && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             preview = savedInstanceState != null && savedInstanceState.getBoolean("preview");
         }
         updateMonthHeader();
         if (preview) render();
 
         // 인트로: 화면을 돌려서 다시 만들어질 때는 건너뛴다
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null && shownMonth.equals(currentMonth)) {
             binding.introOverlay.setOnClickListener(v -> closeIntro());
             binding.getRoot().postDelayed(closeIntro, INTRO_TIMEOUT_MS);
         } else {
@@ -103,6 +110,11 @@ public class RankingActivity extends AppCompatActivity {
             binding.introOverlay.setVisibility(View.GONE);
         }
 
+        if (demo != null) {
+            mood = CharacterMood.of(demo.suspendedUntil > FirebaseRefs.serverNow(), 0);
+            render();
+            return;
+        }
         listenUsers();
         HistoryRepository.loadMood(myStudentId, m -> {
             mood = m;
@@ -112,7 +124,7 @@ public class RankingActivity extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
-        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        if (demo == null && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             MenuItem toggle = menu.add(preview ? R.string.rank_live : R.string.rank_preview);
             toggle.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
             toggle.setOnMenuItemClickListener(item -> {
@@ -189,6 +201,14 @@ public class RankingActivity extends AppCompatActivity {
             binding.tvEmpty.setVisibility(View.GONE);
             return;
         }
+        if (demo != null) {
+            List<RankingAdapter.Entry> entries = demoRanking();
+            adapter.setEntries(entries);
+            binding.tvEmpty.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
+            binding.tvEmpty.setText(R.string.ranking_empty);
+            if (!introDone && !introPlaying) playIntro(entries);
+            return;
+        }
         if (lastUsers == null) {
             adapter.setEntries(new ArrayList<>());
             return;
@@ -207,6 +227,23 @@ public class RankingActivity extends AppCompatActivity {
         binding.tvEmpty.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
         binding.tvEmpty.setText(R.string.ranking_empty);
         if (!introDone && !introPlaying) playIntro(entries);
+    }
+
+    private List<RankingAdapter.Entry> demoRanking() {
+        long mine = demo.seconds(YearMonth.parse(shownMonth));
+        List<RankingAdapter.Entry> rows = new ArrayList<>();
+        if (mine == 0) return rows;
+        List<RankingAdapter.Entry> samples = sampleRanking();
+        for (int i = 1; i <= 10; i++) {
+            if (i == demo.rank) {
+                rows.add(new RankingAdapter.Entry(DemoAccount.ID, demo.nickname, mine));
+            } else {
+                RankingAdapter.Entry other = samples.get(i - 1);
+                long seconds = mine + (demo.rank - i) * Math.max(1, mine / 11);
+                rows.add(new RankingAdapter.Entry(other.studentId, other.nickname, seconds));
+            }
+        }
+        return rows;
     }
 
     // 로컬 표시 전용. 실제 사용자 ID나 월별 기록과 연결하지 않는다.

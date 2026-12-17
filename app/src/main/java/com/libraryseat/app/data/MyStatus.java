@@ -44,6 +44,18 @@ public class MyStatus {
     public long suspendedUntil = 0;
     /** 이번 달 누적 착석 시간(초) */
     public long monthSeconds = 0;
+    public DataSnapshot userData;
+    private List<Visit> completed = new ArrayList<>();
+
+    public List<Visit> visits() {
+        List<Visit> result = new ArrayList<>();
+        if (mySeat != null && mySeat.checkInAt > 0) {
+            result.add(new Visit(mySeat.checkInAt, null, null, mySeat.creditedSeconds));
+        }
+        result.addAll(completed);
+        return result;
+    }
+
     private final Attendance attendance = new Attendance();
 
     public int attendanceDays(long now) {
@@ -70,9 +82,34 @@ public class MyStatus {
     private final Set<String> releasing = new HashSet<>();
 
     public MyStatus(Context ctx, Listener listener) {
+        this(ctx, listener, null);
+    }
+
+    private final DemoAccount demo;
+
+    public MyStatus(Context ctx, Listener listener, DemoAccount demo) {
         this.app = ctx.getApplicationContext();
         this.listener = listener;
-        this.studentId = FirebaseRefs.currentStudentId();
+        this.demo = demo;
+        this.studentId = demo == null ? FirebaseRefs.currentStudentId() : DemoAccount.ID;
+    }
+
+    public void refreshDemo(long now) {
+        if (demo == null) return;
+        nickname = demo.nickname;
+        violations = demo.violations;
+        suspendedUntil = demo.suspendedUntil;
+        monthSeconds = demo.seconds(java.time.YearMonth.from(SeatCredit.date(now)));
+        completed = demo.history;
+        attendance.clear();
+        for (Visit entry : completed) attendance.record(entry.start);
+        recent.clear();
+        for (int i = Math.min(completed.size(), CharacterMood.RECENT_COUNT) - 1; i >= 0; i--) {
+            recent.add(completed.get(i).result);
+        }
+        Seat seat = demo.seats.get("A-01");
+        mySeat = seat != null && studentId.equals(seat.userId) ? seat : null;
+        mySeatId = mySeat == null ? null : "A-01";
     }
 
     // ===== 계산 =====
@@ -98,6 +135,7 @@ public class MyStatus {
     // ===== 구독 =====
 
     public void start() {
+        if (demo != null) return;
         FirebaseRefs.startServerTimeSync();
         if (studentId.isEmpty()) return;
 
@@ -138,11 +176,10 @@ public class MyStatus {
                 violations = v == null ? 0 : v;
                 suspendedUntil = until == null ? 0 : until;
                 monthSeconds = month == null ? 0 : month;
+                userData = snapshot;
+                completed = Visit.parse(snapshot.child("history"));
                 attendance.clear();
-                for (DataSnapshot entry : snapshot.child("history").getChildren()) {
-                    Long start = entry.child("checkInAt").getValue(Long.class);
-                    if (start != null) attendance.record(start);
-                }
+                for (Visit visit : completed) attendance.record(visit.start);
                 // 정지 중이면 아침 알림 예약, 아니면 취소
                 MorningReminder.update(app, suspendedUntil);
                 listener.onMyStatusChanged();
