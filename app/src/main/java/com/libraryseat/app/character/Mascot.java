@@ -2,14 +2,12 @@ package com.libraryseat.app.character;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 
 import com.libraryseat.app.R;
 import com.libraryseat.app.AppConfig;
@@ -64,6 +62,7 @@ public final class Mascot {
 
     /** 이 상황·모드에 쓸 대사 배열 이름 (미리보기 화면에서 어떤 항목이 쓰이는지 보여주는 용도) */
     public static String linesName(Context ctx, CharacterMood mood, Scene scene) {
+        if (Speech.urgent(scene)) return "char_" + scene.key;
         String specific = "char_" + scene.key + "_" + mood.key;
         if (find(ctx, specific, "array") != 0) return specific;
         return "char_" + scene.key;
@@ -81,6 +80,9 @@ public final class Mascot {
 
     @DrawableRes
     public static int image(Context ctx, CharacterMood mood, Scene scene, long elapsed, int rank) {
+        if (Speech.urgent(scene)) return R.drawable.chi_rage;
+        // 이용 정지 홈 · NFC 이용 거부: 교도관 치와와 (기존 character_suspended보다 먼저)
+        if (scene == Scene.HOME_SUSPENDED || scene == Scene.SUSPENDED) return R.drawable.chi_guard;
         String key = "character_" + scene.key;
         int id = find(ctx, key + "_" + mood.key, "drawable");
         if (id == 0) id = find(ctx, key, "drawable");
@@ -103,16 +105,6 @@ public final class Mascot {
                 if (elapsed >= AppConfig.OUT_ALERT_TIMES[2]) return R.drawable.chi_howl;
                 if (elapsed >= AppConfig.OUT_ALERT_TIMES[1]) return R.drawable.chi_sad;
                 return R.drawable.chi_waiting;
-            case HOME_AWAY: case IDLE_AWAY:
-                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[4]) return R.drawable.chi_rage;
-                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[3]) return R.drawable.chi_angry;
-                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[2]) return R.drawable.chi_shocked;
-                if (elapsed >= AppConfig.AWAY_ALERT_TIMES[1]) return R.drawable.chi_sulking;
-                return R.drawable.chi_suspicious;
-            case HOME_OVERTIME: case IDLE_OVERTIME: case CHOOSE_ACTION_OVERTIME:
-                if (elapsed >= AppConfig.TIME_ALERT_TIMES[3]) return R.drawable.chi_rage;
-                if (elapsed >= AppConfig.TIME_ALERT_TIMES[2]) return R.drawable.chi_angry;
-                return R.drawable.chi_shocked;
             case SEAT_TAKEN: case ALREADY_HAVE_SEAT: case ERROR: return R.drawable.chi_shocked;
             case HOME_USING: case IDLE_USING:
                 if (mood == CharacterMood.ANGEL) return R.drawable.chi_peace;
@@ -145,6 +137,13 @@ public final class Mascot {
 
     /** 대사를 하나 골라 빈칸까지 채운다 (알림처럼 그림 없이 대사만 필요할 때) */
     public static String line(Context ctx, CharacterMood mood, Scene scene, Object... formatArgs) {
+        if (scene == Scene.RANK_TOP && formatArgs.length > 0) {
+            String rank = String.valueOf(formatArgs[0]);
+            int id = "1".equals(rank) ? R.array.char_rank_first
+                    : "3".equals(rank) ? R.array.char_rank_third : R.array.char_rank_top;
+            String[] lines = ctx.getResources().getStringArray(id);
+            return fill(lines[RANDOM.nextInt(lines.length)], formatArgs);
+        }
         return fill(pick(ctx, mood, scene), formatArgs);
     }
 
@@ -156,7 +155,7 @@ public final class Mascot {
         Context ctx = view.getRoot().getContext();
         int rank = scene == Scene.RANK_TOP && formatArgs.length > 0 && formatArgs[0] instanceof Number
                 ? ((Number) formatArgs[0]).intValue() : 0;
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, mood,
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, scene, mood,
                 image(ctx, mood, scene, 0, rank), line(ctx, mood, scene, formatArgs));
     }
 
@@ -168,7 +167,7 @@ public final class Mascot {
     public static void showLine(ViewCharacterBinding view, CharacterMood mood, Scene scene,
                                 String line, long elapsed) {
         int rank = scene == Scene.RANK_TOP ? 2 : 0;
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, mood,
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, null, scene, mood,
                 image(view.getRoot().getContext(), mood, scene, elapsed, rank), line);
     }
 
@@ -176,22 +175,30 @@ public final class Mascot {
     public static void show(ViewCharacterLargeBinding view, CharacterMood mood, Scene scene,
                             Object... formatArgs) {
         Context ctx = view.getRoot().getContext();
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, mood, image(ctx, mood, scene),
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, scene, mood, image(ctx, mood, scene),
                 line(ctx, mood, scene, formatArgs));
     }
 
+    /** NFC 선택 화면의 표정만 바꾼다. 좌석 상태와 성공 판정은 그대로 둔다. */
+    public static void showRelief(ViewCharacterLargeBinding view, CharacterMood mood) {
+        int line;
+        switch (mood) {
+            case SUSPICIOUS: line = R.string.relief_suspicious; break;
+            case NAGGING: line = R.string.relief_nagging; break;
+            case DEVIL: line = R.string.relief_devil; break;
+            default: line = R.string.relief_angel;
+        }
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, Scene.CHOOSE_ACTION,
+                mood, R.drawable.chi_peace, view.getRoot().getContext().getString(line));
+    }
+
     /** 그림과 대사를 넣고, 악마 모드면 말풍선을 붉은색으로 (윤지현 시안) */
-    private static void apply(View root, ImageView iv, TextView tv, @Nullable ImageView tail,
+    private static void apply(View root, ImageView iv, TextView tv, @Nullable ImageView tail, Scene scene,
                               CharacterMood mood, @DrawableRes int image, String line) {
-        Context ctx = root.getContext();
         root.setVisibility(View.VISIBLE);
         iv.setImageResource(image);
-        tv.setText(line);
-
-        boolean bad = mood == CharacterMood.DEVIL;
-        ColorStateList bubble = bad ? ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.bubble_bad)) : null;
-        tv.setBackgroundTintList(bubble);
-        tv.setTextColor(ContextCompat.getColor(ctx, bad ? R.color.bubble_bad_text : R.color.bubble_text));
-        if (tail != null) tail.setImageTintList(bubble);
+        CharacterMotion.forScene(iv, scene);
+        Speech.show(tv, mood, scene, line);
+        if (tail != null) tail.setImageTintList(Speech.tint(mood, scene));
     }
 }

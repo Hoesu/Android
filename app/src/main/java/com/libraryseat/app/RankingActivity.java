@@ -17,8 +17,10 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.character.CharacterMood;
+import com.libraryseat.app.character.CharacterMotion;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.Scene;
+import com.libraryseat.app.character.Speech;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.DemoAccount;
 import java.time.YearMonth;
@@ -126,7 +128,7 @@ public class RankingActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
         if (demo == null && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             MenuItem toggle = menu.add(preview ? R.string.rank_live : R.string.rank_preview);
-            toggle.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+            toggle.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
             toggle.setOnMenuItemClickListener(item -> {
                 preview = !preview;
                 item.setTitle(preview ? R.string.rank_live : R.string.rank_preview);
@@ -283,8 +285,9 @@ public class RankingActivity extends AppCompatActivity {
             binding.tvIntroRank.setCompoundDrawablePadding(size / 5);
             binding.tvIntroRank.setCompoundDrawablesRelative(badge, null, null, null);
         }
-        binding.tvIntroLine.setText(Mascot.line(this, mood, scene, myRank, time));
+        Speech.show(binding.tvIntroLine, mood, scene, Mascot.line(this, mood, scene, myRank, time));
         binding.ivIntro.setImageResource(Mascot.image(this, mood, scene, 0, myRank));
+        CharacterMotion.joy(binding.ivIntro); // 순위별 이미지·배치는 그대로, 가벼운 등장 모션만
 
         binding.getRoot().removeCallbacks(closeIntro);
         binding.getRoot().postDelayed(closeIntro, INTRO_MS);

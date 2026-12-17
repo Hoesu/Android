@@ -179,7 +179,7 @@ public class RankingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
             b.tvRank.setText(String.valueOf(rank));
             b.tvName.setText(nameOf(ctx, e));
-            b.tvName.setTypeface(null, mine ? Typeface.BOLD : Typeface.NORMAL);
+            b.tvName.setTypeface(b.tvName.getResources().getFont(R.font.pretendard), mine ? Typeface.BOLD : Typeface.NORMAL);
             b.tvTime.setText(TimeFormat.duration(ctx, e.seconds * 1000));
             b.card.setCardBackgroundColor(ContextCompat.getColor(ctx,
                     mine ? R.color.ranking_me : R.color.card_white));

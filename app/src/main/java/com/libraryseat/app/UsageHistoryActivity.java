@@ -168,12 +168,13 @@ public final class UsageHistoryActivity extends StatusActivity {
                 end = (visit.day.equals(endDay) ? "" : endDay.getMonthValue() + "/" +
                         endDay.getDayOfMonth() + " ") + CLOCK.format(Instant.ofEpochMilli(visit.end));
             }
-            String interval = CLOCK.format(Instant.ofEpochMilli(visit.start)) + "–" + end;
+            String interval = CLOCK.format(Instant.ofEpochMilli(visit.start)) + " – " + end;
+            row.duration.setVisibility(visit.seconds == null ? View.GONE : View.VISIBLE);
             if (visit.seconds != null) {
                 String duration = visit.seconds > 0 && visit.seconds < 60
                         ? getString(R.string.profile_short)
                         : TimeFormat.duration(UsageHistoryActivity.this, visit.seconds * 1000);
-                interval = getString(R.string.profile_interval, interval, duration);
+                row.duration.setText(duration);
             }
             row.interval.setText(interval);
             row.result.setText(visit.active() ? R.string.profile_active :
@@ -181,9 +182,9 @@ public final class UsageHistoryActivity extends StatusActivity {
                     visit.violation() ? R.string.profile_over : R.string.profile_checkout);
             GradientDrawable chip = new GradientDrawable();
             chip.setCornerRadius(100 * getResources().getDisplayMetrics().density);
-            chip.setColor(visit.violation() ? 0xffffecda : 0xffedf1f5);
+            chip.setColor(visit.violation() ? 0xffffe4e5 : visit.active() ? 0xffedf1f5 : 0xffdef2ff);
             row.result.setBackground(chip);
-            row.result.setTextColor(visit.violation() ? 0xff914811 : 0xff4a5b71);
+            row.result.setTextColor(visit.violation() ? 0xffa3323c : visit.active() ? 0xff4a5b71 : 0xff235e88);
         }
     }
 }

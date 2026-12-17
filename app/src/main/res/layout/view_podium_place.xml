@@ -27,8 +27,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:gravity="center"
-        android:maxLines="2"
-        android:ellipsize="end"
+        android:breakStrategy="balanced"
         android:textColor="@color/text_main"
         android:textSize="15sp"
         android:textStyle="bold"
@@ -36,6 +35,7 @@
 
     <TextView
         android:id="@+id/tvTime"
+            android:fontFamily="@font/pretendard_variable" android:fontVariationSettings="'wght' 600"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="6dp"
@@ -51,7 +51,7 @@
         android:background="@drawable/stage_gold"
         android:gravity="center"
         android:importantForAccessibility="no"
-        android:fontFamily="sans-serif-black"
+        android:fontFamily="@font/pretendard"
         android:textColor="@color/text_main"
         android:textSize="26sp"
         android:textStyle="bold"

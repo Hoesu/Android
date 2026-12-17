@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 재판 화면: 어두운 목재 법정 (검정·갈색·금색) -->
+<resources>
+    <color name="court_black">#FF120B07</color>
+    <color name="court_wood_dark">#FF24150D</color>
+    <color name="court_wood">#FF3E2516</color>
+    <color name="court_wood_light">#FF5A3620</color>
+    <color name="court_gold">#FFC9A24A</color>
+    <color name="court_gold_soft">#99C9A24A</color>
+    <color name="court_text">#FFF3E7CF</color>
+    <color name="court_stamp">#FFD32F2F</color>
+
+    <style name="Theme.Project.Trial" parent="Theme.Project">
+        <item name="android:windowBackground">@color/court_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:navigationBarColor">@color/court_black</item>
+    </style>
+
+    <string name="trial_court">열람실 최고법원</string>
+    <string name="trial_bench">판사석</string>
+    <string name="trial_judge_desc">판사 치와와</string>
+    <!-- 재판 대사 -->
+    <string name="trial_rise">피고인, 고개를 들어라.</string>
+    <string name="trial_charge_format">죄목: %1$s</string>
+    <string name="trial_charge_away">무단 자리 비움\n(제한 시간 초과로 자동 반납)</string>
+    <string name="trial_charge_overtime">이용 시간 초과\n(퇴실·연장 없이 자동 반납)</string>
+    <string name="trial_verdict">피고인의 좌석을 몰수한다.</string>
+    <string name="trial_verdict_suspend_format">피고인의 좌석을 몰수한다.\n또한 %1$s간 이용을 정지한다.</string>
+    <string name="trial_last_word">할 말 있어?</string>
+    <string name="trial_stamp_seize">몰수</string>
+    <string name="trial_stamp_suspend">이용 정지</string>
+    <string name="trial_home">홈으로 돌아가기</string>
+    <!-- 용서 요청 -->
+    <string name="trial_forgive">용서해 주세요...</string>
+    <string name="trial_penalty_seize">처벌 결과 · 좌석 몰수</string>
+    <string name="trial_penalty_suspend_format">처벌 결과 · 좌석 몰수 · 이용 정지 %1$s</string>
+    <string name="trial_forgive_save_failed">저장하지 못했어요. 잠시 후 다시 시도해 주세요.</string>
+    <string-array name="trial_forgive_reject">
+        <item>싫은데?</item>
+        <item>그걸로 끝이라고 생각했냐?</item>
+        <item>진심이 안 느껴지는데.</item>
+        <item>다시 빌어 봐.</item>
+        <item>내가 그렇게 만만해?</item>
+    </string-array>
+    <string-array name="trial_forgive_accept">
+        <item>하아... 이번만이다.</item>
+        <item>다음에는 국물도 없다.</item>
+        <item>그래. 두고 본다.</item>
+        <item>한 번만 더 믿어 본다.</item>
+    </string-array>
+    <!-- 체험 계정 옵션 -->
+    <string name="demo_trial_seize">좌석 몰수 재판</string>
+    <string name="demo_trial_suspend">이용 정지 재판</string>
+</resources>

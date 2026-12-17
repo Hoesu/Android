@@ -22,6 +22,11 @@ public final class DemoAccount {
     public final Map<String, Seat> seats = new HashMap<>();
     public long violations;
     public long suspendedUntil;
+    /** 체험 재판의 용서 요청 상태 (사건 ID → 저장값). 메모리에만 있고 체험 종료 시 사라진다 */
+    public final Map<String, String> pleas = new HashMap<>();
+    /** 체험 홈 치와와의 일상 행동과 고른 시각. 메모리에만 있다 (실제 사용자의 선택과 분리) */
+    public String dailyAction;
+    public long dailyPickedAt;
     private final Map<YearMonth, Long> totals = new HashMap<>();
     private static final long MINUTE = 60000L;
 

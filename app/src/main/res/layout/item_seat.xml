@@ -1,80 +1,63 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-    좌석 상세 카드: 배치도에서 고른 좌석 하나의 상태.
-    왼쪽 좌석 번호 / 오른쪽 상태("12분째 자리 비움"), 사용 시간("~ 15:30까지"), 내 좌석 표시.
-    색과 문구는 SeatCard.bind()가 채운다.
--->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="14dp"
+    android:layout_marginTop="10dp"
+    app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="18dp"
-    app:strokeWidth="0dp"
-    tools:cardBackgroundColor="@color/seat_using">
+    app:cardElevation="0dp"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="96dp"
-        android:orientation="horizontal"
-        android:padding="18dp">
-
-        <TextView
-            android:id="@+id/tvSeatId"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/seat_text"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            tools:text="A-02" />
-
+        android:padding="16dp"
+        android:orientation="vertical">
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/tvSeatId"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/brand"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvMine"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_pill_good"
+                android:backgroundTint="@color/brand"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="@string/seat_mine"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
             <TextView
                 android:id="@+id/tvStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/seat_text"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:text="사용 중" />
-
-            <!-- 사용 시간 (v0.5): ~ 15:30까지 -->
-            <TextView
-                android:id="@+id/tvEnd"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="@color/seat_text"
-                android:textSize="15sp"
-                android:visibility="gone"
-                tools:text="~ 15:30까지"
-                tools:visibility="visible" />
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_pill_good"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textColor="@color/brand"
+                android:textSize="13sp" />
         </LinearLayout>
-
         <TextView
-            android:id="@+id/tvMine"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvEnd"
+            android:fontFamily="@font/pretendard_variable" android:fontVariationSettings="'wght' 600"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_good"
-            android:backgroundTint="@color/brand"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="5dp"
-            android:text="@string/seat_mine"
-            android:textColor="@android:color/white"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:visibility="gone"
-            tools:visibility="visible" />
+            android:layout_marginTop="6dp"
+            android:textColor="@color/text_sub"
+            android:textSize="14sp" />
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

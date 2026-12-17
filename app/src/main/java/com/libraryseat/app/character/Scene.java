@@ -6,9 +6,7 @@ package com.libraryseat.app.character;
  * 상황마다 key가 있고, 대사·그림 리소스는 key로 이름을 만들어 찾는다 (Mascot 참고).
  *   대사: char_{key}_{모드} → char_{key}
  *   그림: character_{key}_{모드} → character_{key} → character_{모드}
- * 예) 무단 자리 비움(idle_away)에 악마 모드면
- *     대사 char_idle_away_devil이 있으면 그것, 없으면 char_idle_away
- *     그림 character_idle_away_devil → character_idle_away → character_devil 순서로 있는 것
+ * 현재 무단 자리 비움이나 시간 초과는 모드와 무관하게 해당 상황의 공통 대사와 분노 그림을 쓴다.
  *
  * label과 sampleArgs는 '캐릭터 미리보기' 화면에서 쓴다. (sampleArgs = 대사 빈칸 %1$s, %2$s에 넣어 볼 예시 값)
  */
@@ -37,6 +35,8 @@ public enum Scene {
     COME_BACK("come_back", "NFC · 복귀", "A-01"),
     CHECK_OUT("check_out", "NFC · 퇴실", "A-01"),
     CHOOSE_ACTION("choose_action", "NFC · 내 좌석 → 외출/연장/퇴실 선택"),
+    CHOOSE_ACTION_AWAY("choose_action_away", "NFC · 자리 비움 감지"),
+    EXTEND_OVERTIME("extend_overtime", "NFC · 시간 초과 중 연장 선택"),
     CHOOSE_ACTION_OVERTIME("choose_action_overtime", "NFC · 시간 초과 중 → 연장/퇴실 선택"),
     SUSPENDED("suspended", "NFC · 정지 중 체크인 거부", "3일"),
     ALREADY_HAVE_SEAT("already_have_seat", "NFC · 이미 다른 좌석 사용 중", "A-02"),

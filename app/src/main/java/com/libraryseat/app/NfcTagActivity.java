@@ -3,15 +3,11 @@ package com.libraryseat.app;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.NumberPicker;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -23,12 +19,15 @@ import com.libraryseat.app.beacon.BeaconService;
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.Scene;
+import com.libraryseat.app.character.Speech;
 import com.libraryseat.app.data.FirebaseRefs;
 import com.libraryseat.app.data.HistoryRepository;
 import com.libraryseat.app.data.Seat;
 import com.libraryseat.app.data.SeatRepository;
 import com.libraryseat.app.data.SeatState;
+import com.libraryseat.app.data.DemoAccount;
 import com.libraryseat.app.databinding.ActivityNfcTagBinding;
+import com.libraryseat.app.databinding.ItemHourChoiceBinding;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,10 +51,13 @@ import java.util.List;
  */
 public class NfcTagActivity extends AppCompatActivity {
 
-    /** 체크인 시간 고르기에서 처음 골라져 있는 시간 */
-    private static final int DEFAULT_CHECKIN_HOURS = 2;
+    private final List<ItemHourChoiceBinding> hourCards = new ArrayList<>();
+    private final Runnable refreshHours = this::refreshCheckInTimes;
 
     private ActivityNfcTagBinding binding;
+    static final String DEMO_TONE = "warningDemoTone";
+    private DemoAccount demo;
+    private boolean relief;
     private String studentId;
     private String seatId;
     /** 내 캐릭터 모드 (정지 확인 후 최근 이용 기록으로 정해진다, 기획서 4-7) */
@@ -90,6 +92,25 @@ public class NfcTagActivity extends AppCompatActivity {
 
     private void handleIntent(Intent intent) {
         // 인텐트의 data에서 좌석 ID를 꺼낸다: libraryseat://seat/A-01 → "A-01"
+        relief = false;
+        demo = DemoHomeActivity.account(this);
+        if (demo != null) {
+            // 체험 버튼은 로컬 좌석만 읽으며 실제 인증·저장 경로로 넘어가지 않는다.
+            seatId = "A-01";
+            studentId = DemoAccount.ID;
+            binding.tvSeatId.setText(seatId);
+            Seat sample = demo.seats.get(seatId);
+            int tone = intent.getIntExtra(DEMO_TONE, -1);
+            if (tone < 0 || tone >= CharacterMood.values().length || sample == null
+                    || !studentId.equals(sample.userId)
+                    || WarningStage.current(seatId, sample, FirebaseRefs.serverNow()) == null) {
+                finish();
+                return;
+            }
+            mood = CharacterMood.values()[tone];
+            askMySeatAction(sample);
+            return;
+        }
         Uri data = intent.getData();
         seatId = data == null ? null : data.getLastPathSegment();
         if (seatId == null || !AppConfig.isValidSeat(seatId)) {
@@ -184,13 +205,11 @@ public class NfcTagActivity extends AppCompatActivity {
 
     /** 빈 좌석: 사용 시간(1~4시간)을 고른 뒤 체크인. 선택지마다 종료 시각을 함께 보여준다 (윤지현 시안) */
     private void askCheckInHours() {
-        long now = FirebaseRefs.serverNow();
         binding.progress.hide();
-        binding.tvMessage.setText(getString(R.string.tag_hours_message));
+        binding.tvMessage.setText(R.string.tag_hours_message);
         say(mood, Scene.CHOOSE_HOURS);
 
-        showHourPicker(now, AppConfig.MAX_CHECKIN_HOURS, DEFAULT_CHECKIN_HOURS,
-                R.string.tag_hours_label, R.string.btn_check_in_hours, hours -> {
+        showHourPicker(0, AppConfig.MAX_CHECKIN_HOURS, hours -> {
                     String end = TimeFormat.clock(FirebaseRefs.serverNow() + hours * AppConfig.USE_HOUR_MS);
                     showLoading();
                     SeatRepository.checkIn(seatId, studentId, hours, callback(
@@ -202,10 +221,6 @@ public class NfcTagActivity extends AppCompatActivity {
                 });
     }
 
-    /** "2시간 · 16:00 종료" */
-    private String hoursChoice(int hours, long endAt) {
-        return getString(R.string.hours_choice_format, TimeFormat.hoursOption(this, hours), TimeFormat.clock(endAt));
-    }
 
     /** 내 좌석을 태그했을 때: 상황에 맞는 선택지를 보여준다 (기획서 4-2, 4-10) */
     private void askMySeatAction(Seat seat) {
@@ -216,8 +231,18 @@ public class NfcTagActivity extends AppCompatActivity {
 
         binding.progress.hide();
         binding.tvMessage.setText(mySeatInfo(seat, now, out, overtime, canExtend));
-        // 시간 초과 중이면 모드는 그대로, 대사만 화난 대사
-        say(mood, overtime ? Scene.CHOOSE_ACTION_OVERTIME : Scene.CHOOSE_ACTION);
+        relief = WarningStage.current(seatId, seat, now) != null;
+        if (relief) {
+            binding.seatHeader.setBackgroundTintList(null);
+            Mascot.showRelief(binding.character, mood);
+            binding.llChoices.removeAllViews();
+            hideHours();
+            if (canExtend) askExtendHours(seat);
+            if (!overtime) addChoice(getString(R.string.action_come_back), this::doComeBack, true);
+            addChoice(getString(R.string.action_check_out), this::doCheckOut, false);
+            return;
+        }
+        say(mood, Scene.CHOOSE_ACTION);
 
         // 선택지와 그때 할 일을 같은 순서로 담는다
         List<String> labels = new ArrayList<>();
@@ -262,12 +287,15 @@ public class NfcTagActivity extends AppCompatActivity {
     /** 연장할 시간(1~2시간)을 고른다. 원래 종료 시각에 더한다 (기획서 4-10) */
     private void askExtendHours(Seat seat) {
         binding.tvMessage.setText(getString(R.string.tag_extend_message));
-        say(mood, Scene.CHOOSE_HOURS);
+        if (!relief) say(mood, Scene.CHOOSE_HOURS);
 
-        showHourPicker(seat.endAt, AppConfig.MAX_EXTEND_HOURS, 1,
-                R.string.tag_extend_label, R.string.btn_extend_hours, hours -> {
+        showHourPicker(seat.endAt, AppConfig.MAX_EXTEND_HOURS, hours -> {
                     String end = TimeFormat.clock(seat.endAt + hours * AppConfig.USE_HOUR_MS);
                     showLoading();
+                    if (demo != null) {
+                        completeDemo(Scene.EXTEND, hours);
+                        return;
+                    }
                     SeatRepository.extend(seatId, studentId, hours, callback(
                             getString(R.string.tag_extend_done_format, end),
                             getString(R.string.tag_extend_failed),
@@ -287,6 +315,10 @@ public class NfcTagActivity extends AppCompatActivity {
 
     private void doComeBack() {
         showLoading();
+        if (demo != null) {
+            completeDemo(Scene.COME_BACK, 0);
+            return;
+        }
         SeatRepository.comeBack(seatId, studentId, callback(
                 getString(R.string.tag_come_back_done), getString(R.string.tag_failed),
                 Scene.COME_BACK,
@@ -295,10 +327,42 @@ public class NfcTagActivity extends AppCompatActivity {
 
     private void doCheckOut() {
         showLoading();
+        if (demo != null) {
+            completeDemo(Scene.CHECK_OUT, 0);
+            return;
+        }
         SeatRepository.checkOut(seatId, studentId, callback(
                 getString(R.string.tag_check_out_done), getString(R.string.tag_failed),
                 Scene.CHECK_OUT,
                 () -> BeaconService.stop(this)));
+    }
+
+    /** 체험 계정에서도 선택을 확정한 시점에만 경고를 해소한다. */
+    private void completeDemo(Scene action, int hours) {
+        Seat seat = demo.seats.get(seatId);
+        long now = FirebaseRefs.serverNow();
+        if (seat == null || !DemoAccount.ID.equals(seat.userId)
+                || SeatRepository.isExpired(seat, now)
+                || (action == Scene.EXTEND && !SeatState.canExtend(seat, now))) {
+            showResult(getString(R.string.tag_failed));
+            say(mood, Scene.ERROR);
+            return;
+        }
+        if (action == Scene.CHECK_OUT) {
+            demo.seats.put(seatId, Seat.empty());
+            showResult(getString(R.string.tag_check_out_done));
+        } else {
+            seat.lastSeen = now;
+            if (action == Scene.EXTEND) {
+                seat.endAt += hours * AppConfig.USE_HOUR_MS;
+                String end = TimeFormat.clock(seat.endAt);
+                showResult(getString(R.string.tag_extend_done_format, end));
+                say(mood, Scene.EXTEND, end);
+            } else {
+                showResult(getString(R.string.tag_come_back_done));
+            }
+        }
+        ((WarningApplication) getApplication()).demoActionCompleted(this);
     }
 
     /**
@@ -309,12 +373,16 @@ public class NfcTagActivity extends AppCompatActivity {
     private SeatRepository.Callback callback(String successMsg, String failMsg,
                                              Scene successScene, Runnable afterSuccess,
                                              Object... lineArgs) {
+        boolean resolvingWarning = relief;
         return new SeatRepository.Callback() {
+            @Override public boolean waitForCommit() { return resolvingWarning; }
+
             @Override
             public void onSuccess() {
                 showResult(successMsg);
-                say(mood, successScene,
-                        lineArgs.length == 0 ? new Object[]{seatId} : lineArgs);
+                if (!resolvingWarning || successScene == Scene.EXTEND) {
+                    say(mood, successScene, lineArgs.length == 0 ? new Object[]{seatId} : lineArgs);
+                }
                 // 화면이 보이는 동안에만 Foreground Service를 시작할 수 있다
                 if (!isFinishing() && !isDestroyed()) afterSuccess.run();
             }
@@ -334,47 +402,52 @@ public class NfcTagActivity extends AppCompatActivity {
         void run(int hours);
     }
 
-    /**
-     * 시간 고르기: 접힌 칸("2시간 · 16:00 종료 ▾")을 누르면 스크롤 휠이 펼쳐지고, 아래 버튼으로 확정한다.
-     *
-     * @param base    종료 시각 계산 기준 (체크인은 지금, 연장은 원래 종료 시각)
-     * @param max     고를 수 있는 최대 시간 (1시간 단위)
-     * @param initial 처음 골라져 있는 시간
-     */
-    private void showHourPicker(long base, int max, int initial,
-                                @StringRes int label, @StringRes int confirm, HoursAction action) {
+    /** 연장은 기존 종료 시각 기준, 입실은 현재 시각 기준으로 종료 시각을 표시한다. */
+    private void showHourPicker(long endAt, int max, HoursAction action) {
         binding.llChoices.removeAllViews();
-        String[] values = new String[max];
-        for (int h = 1; h <= max; h++) values[h - 1] = hoursChoice(h, base + h * AppConfig.USE_HOUR_MS);
-
-        NumberPicker np = binding.npHours;
-        np.setDisplayedValues(null); // 선택지 수가 바뀔 수 있어서 먼저 비운다
-        np.setMinValue(1);
-        np.setMaxValue(max);
-        np.setDisplayedValues(values);
-        np.setValue(Math.min(initial, max));
-        np.setWrapSelectorWheel(false);
-        np.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS); // 키보드 입력 막기
-        np.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 20, getResources().getDisplayMetrics()));
-        np.setOnValueChangedListener((picker, oldVal, newVal) -> binding.tvHourValue.setText(values[newVal - 1]));
-
-        binding.tvHourLabel.setText(label);
-        binding.tvHourValue.setText(values[np.getValue() - 1]);
-        binding.hourToggle.setOnClickListener(v -> setHourWheelOpen(np.getVisibility() != View.VISIBLE));
-        binding.btnHourConfirm.setText(confirm);
-        binding.btnHourConfirm.setOnClickListener(v -> {
-            binding.hourPicker.setVisibility(View.GONE);
-            action.run(np.getValue());
-        });
-        np.setVisibility(View.GONE);
-        binding.ivHourArrow.setRotation(0);
+        hideHours();
+        for (int h = 1; h <= max; h++) {
+            final int hours = h;
+            ItemHourChoiceBinding card = ItemHourChoiceBinding.inflate(
+                    getLayoutInflater(), binding.hourPicker, false);
+            card.hours.setText(TimeFormat.hoursOption(this, hours));
+            card.getRoot().setOnClickListener(v -> {
+                if (binding.hourPicker.getVisibility() != View.VISIBLE) return;
+                hideHours();
+                action.run(hours);
+            });
+            binding.hourPicker.addView(card.getRoot());
+            hourCards.add(card);
+        }
         binding.hourPicker.setVisibility(View.VISIBLE);
+        if (endAt > 0) updateTimes(endAt);
+        else refreshCheckInTimes();
     }
 
-    /** 스크롤 휠 펼치기 / 접기 (화살표도 위아래로 돌린다) */
-    private void setHourWheelOpen(boolean open) {
-        binding.npHours.setVisibility(open ? View.VISIBLE : View.GONE);
-        binding.ivHourArrow.setRotation(open ? 180 : 0);
+    private void updateTimes(long base) {
+        for (int i = 0; i < hourCards.size(); i++) {
+            String end = TimeFormat.clock(base + (i + 1) * AppConfig.USE_HOUR_MS);
+            hourCards.get(i).endsAt.setText(getString(R.string.hour_end, end));
+        }
+    }
+
+    private void refreshCheckInTimes() {
+        long now = FirebaseRefs.serverNow();
+        updateTimes(now);
+        long period = AppConfig.DEMO_MODE ? 1000L : 60000L;
+        binding.hourPicker.postDelayed(refreshHours, period - now % period);
+    }
+
+    private void hideHours() {
+        binding.hourPicker.removeCallbacks(refreshHours);
+        binding.hourPicker.setVisibility(View.GONE);
+        binding.hourPicker.removeAllViews();
+        hourCards.clear();
+    }
+
+    @Override protected void onDestroy() {
+        binding.hourPicker.removeCallbacks(refreshHours);
+        super.onDestroy();
     }
 
     /**
@@ -386,24 +459,27 @@ public class NfcTagActivity extends AppCompatActivity {
     private void showChoices(List<String> labels, List<Runnable> actions, int primary) {
         LinearLayout box = binding.llChoices;
         box.removeAllViews();
-        binding.hourPicker.setVisibility(View.GONE);
-        LayoutInflater inflater = getLayoutInflater();
+        hideHours();
         for (int i = 0; i < labels.size(); i++) {
-            Button b = (Button) inflater.inflate(
-                    i == primary ? R.layout.item_choice_primary : R.layout.item_choice, box, false);
-            b.setText(labels.get(i));
-            Runnable action = actions.get(i);
-            b.setOnClickListener(v -> {
-                box.removeAllViews();
-                action.run();
-            });
-            box.addView(b);
+            addChoice(labels.get(i), actions.get(i), i == primary);
         }
+    }
+
+    private void addChoice(String label, Runnable action, boolean primary) {
+        LinearLayout box = binding.llChoices;
+        Button button = (Button) getLayoutInflater().inflate(
+                primary ? R.layout.item_choice_primary : R.layout.item_choice, box, false);
+        button.setText(label);
+        button.setOnClickListener(v -> {
+            box.removeAllViews();
+            action.run();
+        });
+        box.addView(button);
     }
 
     private void showLoading() {
         binding.llChoices.removeAllViews();
-        binding.hourPicker.setVisibility(View.GONE);
+        hideHours();
         binding.progress.show();
         binding.tvMessage.setText(R.string.tag_processing);
     }
@@ -411,21 +487,24 @@ public class NfcTagActivity extends AppCompatActivity {
     /** 캐릭터 대사 표시 (대사 문구는 res/values/character.xml) */
     private void say(CharacterMood mood, Scene scene, Object... args) {
         if (isFinishing() || isDestroyed()) return;
+        binding.seatHeader.setBackgroundTintList(Speech.urgent(scene)
+                ? android.content.res.ColorStateList.valueOf(getColor(R.color.hero_bad)) : null);
         Mascot.show(binding.character, mood, scene, args);
     }
 
     private void showResult(@Nullable String message) {
         if (isFinishing() || isDestroyed()) return;
         binding.llChoices.removeAllViews();
-        binding.hourPicker.setVisibility(View.GONE);
+        hideHours();
         binding.progress.hide();
         binding.tvMessage.setText(message);
     }
 
     private void goToSeatList() {
-        Class<?> target = FirebaseRefs.currentStudentId().isEmpty()
+        Class<?> target = demo == null && FirebaseRefs.currentStudentId().isEmpty()
                 ? LoginActivity.class : SeatListActivity.class;
         Intent intent = new Intent(this, target);
+        if (demo != null) intent.putExtra(DemoHomeActivity.EXTRA, true);
         // 이미 떠 있는 좌석 현황 화면이 있으면 새로 만들지 않고 그 화면으로 돌아간다
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);

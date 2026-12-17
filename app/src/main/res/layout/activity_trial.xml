@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 열람실 최고법원: 제목 / 판사 치와와(중앙, 크게) + 판사석 / 영화 자막식 대사 / 판결 도장 / 홈 버튼 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_court">
+
+    <LinearLayout
+        android:id="@+id/court"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <View
+            android:layout_width="160dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="28dp"
+            android:background="@color/court_gold_soft" />
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="10dp"
+            android:fontFamily="@font/gungsuh"
+            app:fontFamily="@font/gungsuh"
+            android:letterSpacing="0.12"
+            android:text="@string/trial_court"
+            android:textColor="@color/court_gold"
+            android:textSize="30sp" />
+        <View
+            android:layout_width="160dp"
+            android:layout_height="1dp"
+            android:background="@color/court_gold_soft" />
+
+        <!-- 판사 치와와: 화면 가운데에 크게. 아래쪽은 판사석에 살짝 가려진다 -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="12dp">
+            <ImageView
+                android:id="@+id/judge"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginBottom="40dp"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:alpha="0"
+                android:contentDescription="@string/trial_judge_desc" />
+            <TextView
+                android:id="@+id/bench"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_gravity="bottom"
+                android:layout_marginHorizontal="16dp"
+                android:background="@drawable/bg_court_bench"
+                android:fontFamily="@font/gungsuh"
+                app:fontFamily="@font/gungsuh"
+                android:gravity="center"
+                android:paddingTop="4dp"
+                android:text="@string/trial_bench"
+                android:textColor="@color/court_gold"
+                android:textSize="17sp" />
+        </FrameLayout>
+
+        <!-- 영화 자막처럼: 말풍선 없이 그림자만 있는 궁서체 글자 (판결 선고만 굵게, 코드에서 지정) -->
+        <TextView
+            android:id="@+id/subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="96dp"
+            android:layout_marginHorizontal="24dp"
+            android:minLines="3"
+            android:gravity="center"
+            android:fontFamily="@font/gungsuh"
+            app:fontFamily="@font/gungsuh"
+            android:lineSpacingExtra="4dp"
+            android:shadowColor="#FF000000"
+            android:shadowDx="0"
+            android:shadowDy="2"
+            android:shadowRadius="6"
+            android:textColor="@color/court_text"
+            android:textSize="21sp"
+            android:accessibilityLiveRegion="polite" />
+
+        <!-- 용서 요청: 판결 연출이 모두 끝난 뒤에만 나타난다. 말풍선은 감정별 폰트, 나머지는 기본 폰트 -->
+        <LinearLayout
+            android:id="@+id/plea"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingHorizontal="28dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/pleaLine"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:breakStrategy="balanced"
+                android:textSize="20sp"
+                android:accessibilityLiveRegion="polite" />
+            <TextView
+                android:id="@+id/penalty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textColor="@color/court_gold"
+                android:textSize="15sp" />
+            <Button
+                android:id="@+id/forgive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="@color/court_wood_light"
+                android:text="@string/trial_forgive"
+                android:textColor="@color/court_text"
+                android:textSize="16sp" />
+            <Button
+                android:id="@+id/home"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:backgroundTint="@color/court_gold"
+                android:text="@string/trial_home"
+                android:textColor="@color/court_black"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 판결 도장: 처음엔 숨겨 두고 판결 선고 뒤 쾅 찍힌다 -->
+    <TextView
+        android:id="@+id/stamp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginBottom="60dp"
+        android:background="@drawable/bg_trial_stamp"
+        android:fontFamily="@font/gungsuh"
+        app:fontFamily="@font/gungsuh"
+        android:paddingHorizontal="30dp"
+        android:paddingVertical="16dp"
+        android:rotation="-12"
+        android:textStyle="bold"
+        android:textColor="@color/court_stamp"
+        android:textSize="58sp"
+        android:visibility="invisible" />
+</FrameLayout>

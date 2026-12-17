@@ -28,6 +28,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
+        android:name=".WarningApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -36,6 +37,17 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Project">
+        <activity
+            android:name=".WarningActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Project.Warning" />
+        <!-- 열람실 최고법원 (자동 반납 위반 재판 연출) -->
+        <activity
+            android:name=".TrialActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Project.Trial" />
+
         <!-- 시작 화면: 로그인 -->
         <activity
             android:name=".LoginActivity"

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 치와와 일상 행동 (DailyLife). 천사·의심 모드에서만 이 대사를 쓰고, 잔소리·악마는 기존 대사 -->
+<resources>
+    <string name="daily_reading">나도 교양 좀 쌓는 중이야.</string>
+    <string name="daily_sleeping">Zzz...</string>
+    <string name="daily_coffee">아, 여유롭다.</string>
+    <string name="daily_snack">하나만 더 먹어야지.</string>
+    <string name="daily_phone">이것만 보고 끌게.</string>
+    <string name="daily_stretch">끄응...</string>
+    <string name="daily_watering">쑥쑥 자라라.</string>
+    <item name="motion_scene" type="id" />
+    <!-- 체험 계정 -->
+    <string name="demo_daily">일상 행동 바꾸기</string>
+    <string name="demo_daily_next">다음 행동 (30분 경과)</string>
+    <string-array name="demo_daily_actions">
+        <item>기존 기본 자세</item>
+        <item>독서</item>
+        <item>낮잠</item>
+        <item>커피</item>
+        <item>간식</item>
+        <item>휴대폰</item>
+        <item>기지개</item>
+        <item>화분에 물 주기</item>
+    </string-array>
+</resources>

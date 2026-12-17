@@ -135,6 +135,7 @@ public class BeaconService extends Service {
     public void onDestroy() {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
+        alerts.stop();
         stopScan();
         if (seatsListener != null) FirebaseRefs.seats().removeEventListener(seatsListener);
     }
@@ -163,6 +164,7 @@ public class BeaconService extends Service {
                         break;
                     }
                 }
+                alerts.onTick(mySeatId, mySeat, FirebaseRefs.serverNow());
                 if (mySeat == null) {
                     // 퇴실했거나 자동 반납됨 → 자동 반납이었다면 알리고, 더 감시할 필요 없으니 종료
                     long now = FirebaseRefs.serverNow();

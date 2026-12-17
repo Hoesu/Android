@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.libraryseat.app.character.CharacterMood;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.Scene;
+import com.libraryseat.app.character.Speech;
 import com.libraryseat.app.databinding.ActivityCharacterPreviewBinding;
 import com.libraryseat.app.databinding.ItemCharacterPreviewBinding;
 
@@ -87,6 +88,7 @@ public class CharacterPreviewActivity extends AppCompatActivity {
         private CharacterMood mood = CharacterMood.ANGEL;
 
         void setMood(CharacterMood mood) {
+            if (this.mood == mood) return;
             this.mood = mood;
             notifyDataSetChanged();
         }
@@ -121,6 +123,7 @@ public class CharacterPreviewActivity extends AppCompatActivity {
                 b.tvScene.setText(scene.label);
 
                 String line = Mascot.line(ctx, mood, scene, scene.sampleArgs);
+                Speech.replayNextLine(b.character.tvLine);
                 Mascot.showLine(b.character, mood, scene,
                         line.isEmpty() ? ctx.getString(R.string.preview_missing) : line);
                 b.tvSource.setText(ctx.getString(R.string.preview_source_format,

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 판사석 책상: 금색 윗선 + 목재 판 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/court_gold" />
+        </shape>
+    </item>
+    <item android:top="3dp">
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="@color/court_wood_light"
+                android:endColor="@color/court_wood_dark" />
+        </shape>
+    </item>
+    <item android:top="12dp" android:left="14dp" android:right="14dp" android:bottom="10dp">
+        <shape>
+            <stroke android:width="1dp" android:color="@color/court_gold_soft" />
+        </shape>
+    </item>
+</layer-list>

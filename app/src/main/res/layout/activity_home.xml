@@ -27,45 +27,32 @@
         tools:text="블루투스가 꺼져 있어요. 눌러서 켜 주세요"
         tools:visibility="visible" />
 
-    <!-- 위: 날짜 + 앱 이름 -->
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:baselineAligned="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
+        android:minHeight="48dp"
+        android:layout_marginTop="6dp">
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvDate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_sub"
-                android:textSize="14sp"
-                tools:text="12월 16일 수요일" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/app_name"
-                android:textColor="@color/text_main"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.App.ToolbarTitle"
+            tools:text="12월 16일 수요일" />
         <Button
             android:id="@+id/demoOptions"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/demo_options"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:contentDescription="@string/demo_options"
+            android:tooltipText="@string/demo_options"
+            android:padding="0dp"
+            android:text="⚙"
+            android:textSize="21sp"
             android:visibility="gone" />
-    </LinearLayout>
+    </FrameLayout>
 
     <!-- 큰 캐릭터 카드 (남는 높이를 모두 쓴다) -->
     <com.google.android.material.card.MaterialCardView
@@ -84,13 +71,15 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:paddingHorizontal="22dp"
-            android:paddingTop="22dp">
+            android:paddingTop="16dp">
 
             <!-- 지금 상태 한 줄 -->
             <TextView
                 android:id="@+id/tvSubline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:gravity="center"
                 android:background="@drawable/bg_hero_chip"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
@@ -107,21 +96,64 @@
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="2dp"
                 android:textColor="@android:color/white"
-                android:textSize="23sp"
+                android:gravity="center"
+                android:breakStrategy="balanced"
+                android:textSize="19sp"
                 android:textStyle="bold"
                 tools:text="반가워요, 열공러!\n오늘도 자리 지키러 왔군요" />
 
-            <!-- 큰 캐릭터 그림 (상황·모드별 이미지) -->
+            <!-- 말풍선 꼬리: 캐릭터 위치에 맞춰 가로로 움직인다 (HomeStage) -->
             <ImageView
-                android:id="@+id/ivCharacter"
+                android:id="@+id/ivTail"
+                android:layout_width="26dp"
+                android:layout_height="16dp"
+                android:layout_marginTop="-1dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_bubble_tail" />
+
+            <!--
+                생활 공간: 열람실 배경(고정) 위에 캐릭터만 행동별 위치·크기로 놓는다 (HomeStage, DailyLife).
+                배경 이미지가 없으면 카드의 기존 네이비 배경이 그대로 보인다.
+            -->
+            <FrameLayout
+                android:id="@+id/stage"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_marginTop="4dp"
+                android:layout_marginBottom="14dp"
                 android:layout_weight="1"
-                android:contentDescription="@string/character_desc"
                 android:minHeight="120dp"
-                android:scaleType="fitEnd"
-                tools:src="@drawable/character_angel" />
+                android:background="@drawable/bg_home_stage"
+                android:clipToOutline="true">
+                <ImageView
+                    android:id="@+id/ivRoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="matrix"
+                    android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/ivCharacter"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_gravity="bottom|start"
+                    android:contentDescription="@string/character_desc"
+                    android:scaleType="fitCenter"
+                    tools:layout_width="match_parent"
+                    tools:layout_height="match_parent"
+                    tools:src="@drawable/character_angel" />
+                <TextView
+                    android:id="@+id/tvZzz"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:importantForAccessibility="no"
+                    android:text="z"
+                    android:textColor="@android:color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
