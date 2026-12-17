@@ -197,6 +197,7 @@ public final class Mascot {
                               CharacterMood mood, @DrawableRes int image, String line) {
         root.setVisibility(View.VISIBLE);
         iv.setImageResource(image);
+        CharacterMotion.forScene(iv, scene);
         Speech.show(tv, mood, scene, line);
         if (tail != null) tail.setImageTintList(Speech.tint(mood, scene));
     }

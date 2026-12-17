@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 생활 공간의 둥근 모서리 (배경 이미지를 이 모양으로 자른다). 속은 비워 카드 색이 보이게 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="20dp" />
+    <solid android:color="@android:color/transparent" />
+</shape>

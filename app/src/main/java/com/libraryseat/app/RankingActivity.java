@@ -17,6 +17,7 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.libraryseat.app.character.CharacterMood;
+import com.libraryseat.app.character.CharacterMotion;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.character.Speech;
@@ -286,6 +287,7 @@ public class RankingActivity extends AppCompatActivity {
         }
         Speech.show(binding.tvIntroLine, mood, scene, Mascot.line(this, mood, scene, myRank, time));
         binding.ivIntro.setImageResource(Mascot.image(this, mood, scene, 0, myRank));
+        CharacterMotion.joy(binding.ivIntro); // 순위별 이미지·배치는 그대로, 가벼운 등장 모션만
 
         binding.getRoot().removeCallbacks(closeIntro);
         binding.getRoot().postDelayed(closeIntro, INTRO_MS);

@@ -14,6 +14,9 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.libraryseat.app.character.CharacterMood;
+import com.libraryseat.app.character.DailyLife;
+import com.libraryseat.app.character.HomeStage;
+import com.libraryseat.app.character.Scene;
 import com.libraryseat.app.character.Mascot;
 import com.libraryseat.app.character.MyScene;
 import com.libraryseat.app.character.SceneLine;
@@ -37,6 +40,10 @@ public class HomeActivity extends StatusActivity {
     private final SceneLine sceneLine = new SceneLine();
     /** 재판 화면을 이미 열었는지 (상태가 여러 번 바뀌어도 한 번만 연다) */
     private boolean trialOpened;
+    /** 생활 공간(열람실 배경 + 행동별 캐릭터 배치·애니메이션) */
+    private HomeStage stage;
+    /** 마지막으로 보여 준 일상 행동 (바뀔 때만 말풍선 효과를 다시 재생) */
+    private DailyLife.Action shownAction;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +63,7 @@ public class HomeActivity extends StatusActivity {
         binding.tileRanking.setOnClickListener(v -> startActivity(destination(RankingActivity.class)));
         binding.tileProfile.setOnClickListener(v -> startActivity(destination(ProfileActivity.class)));
 
+        stage = new HomeStage(binding.stage, binding.ivRoom, binding.ivCharacter, binding.ivTail, binding.tvZzz);
         startStatus(binding.tvWarning, true);
         if (demo != null) {
             binding.demoOptions.setVisibility(View.VISIBLE);
@@ -68,12 +76,15 @@ public class HomeActivity extends StatusActivity {
     private void showOptions() {
         String[] options = {"출석·위반 기록", "위반 없는 계정", "이용 정지 중", "좌석 이용 중",
                 "외출 중", "자리 비움", "시간 초과", "기록 없는 계정", "내 랭킹 변경",
-                getString(R.string.demo_trial_seize), getString(R.string.demo_trial_suspend)};
+                getString(R.string.demo_trial_seize), getString(R.string.demo_trial_suspend),
+                getString(R.string.demo_daily)};
         new AlertDialog.Builder(this)
                 .setTitle("체험 계정 · " + options[demo.mode.ordinal()])
                 .setItems(options, (dialog, index) -> {
                     int modes = DemoAccount.Mode.values().length;
-                    if (index > modes) {
+                    if (index == modes + 3) {
+                        showDailyOptions();
+                    } else if (index > modes) {
                         // 재판 체험: 시간 경과·NFC 없이 바로 재판만 연다. 체험 계정 기록과 Firebase는 바꾸지 않는다
                         // 누를 때마다 새 사건이라 용서 요청(최대 3회)도 처음부터 다시 체험할 수 있다
                         boolean suspend = index == modes + 2;
@@ -98,6 +109,28 @@ public class HomeActivity extends StatusActivity {
                 .setPositiveButton(R.string.cancel, null).show();
     }
 
+    /** 체험 계정: 30분을 기다리지 않고 일상 행동을 바꾼다 (체험 계정 메모리에만 저장) */
+    private void showDailyOptions() {
+        String[] actions = getResources().getStringArray(R.array.demo_daily_actions);
+        String[] items = new String[actions.length + 1];
+        items[0] = getString(R.string.demo_daily_next);
+        System.arraycopy(actions, 0, items, 1, actions.length);
+        new AlertDialog.Builder(this).setTitle(R.string.demo_daily)
+                .setItems(items, (d, which) -> {
+                    DailyLife.Action target = which == 0 ? null : DailyLife.Action.values()[which - 1];
+                    long now = FirebaseRefs.serverNow();
+                    DailyLife.force(demo, target, baseImage(now) == R.drawable.character_home_using,
+                            System.currentTimeMillis());
+                    render();
+                }).show();
+    }
+
+    /** 기존 상황·성격별 홈 그림 (기본 자세) */
+    private int baseImage(long now) {
+        MyScene my = MyScene.of(this, status, now);
+        return Mascot.image(this, status.mood(now), my.home, my.elapsedMs, 0);
+    }
+
     private void select(DemoAccount.Mode mode) {
         long now = FirebaseRefs.serverNow();
         demo.select(mode, now);
@@ -109,6 +142,13 @@ public class HomeActivity extends StatusActivity {
     protected void onResume() {
         super.onResume();
         trialOpened = false;
+        stage.resume();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stage.pause(); // 안 보이는 동안 애니메이션을 멈춘다
     }
 
     /**
@@ -132,10 +172,22 @@ public class HomeActivity extends StatusActivity {
         CharacterMood mood = status.mood(now);
         MyScene my = MyScene.of(this, status, now);
 
-        // 인사말 대사 (%1$s = 닉네임)
+        // 일상 행동: 좌석 없음·정상 이용 중일 때만. 외출·자리 비움·시간 초과·정지는 기존 상황 표현 우선
+        int base = Mascot.image(this, mood, my.home, my.elapsedMs, 0);
+        boolean daily = DailyLife.applies(my.home);
+        DailyLife.Action action = daily ? DailyLife.current(this, status.studentId, demo,
+                base == R.drawable.character_home_using, System.currentTimeMillis()) : DailyLife.Action.BASE;
+
+        // 인사말 대사 (%1$s = 닉네임). 행동이 바뀌면 말풍선 효과를 다시 재생한다
         String name = status.nickname.isEmpty() ? status.studentId : status.nickname;
-        Speech.show(binding.tvHeadline, mood, my.home, sceneLine.line(this, mood, my.home, name));
-        binding.ivCharacter.setImageResource(Mascot.image(this, mood, my.home, my.elapsedMs, 0));
+        if (shownAction != null && shownAction != action) Speech.replayNextLine(binding.tvHeadline);
+        shownAction = action;
+        Speech.show(binding.tvHeadline, mood, my.home,
+                DailyLife.line(this, action, mood, sceneLine.line(this, mood, my.home, name)));
+        // 위반·정지 상태에서는 기존 특수 배경(카드 색)을 그대로 쓴다
+        boolean special = Speech.urgent(my.home) || my.home == Scene.HOME_SUSPENDED;
+        stage.show(DailyLife.image(this, action, base), action, daily,
+                special ? 0 : DailyLife.room(this), DailyLife.tailTint(mood, my.home));
         binding.tvSubline.setText(subline(now));
         binding.heroCard.setCardBackgroundColor(ContextCompat.getColor(this,
                 Speech.urgent(my.home) ? R.color.hero_bad : R.color.brand));

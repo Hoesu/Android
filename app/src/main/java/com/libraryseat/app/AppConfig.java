@@ -114,6 +114,9 @@ public final class AppConfig {
     /** 좌석 현황 화면의 경과 시간 표시를 갱신하는 주기 */
     public static final long SEAT_LIST_REFRESH_MS = DEMO_MODE ? SECOND : 30 * SECOND;
 
+    /** 홈 치와와가 일상 행동(독서·낮잠·커피 …)을 바꾸는 주기 */
+    public static final long DAILY_ACTION_MS = DEMO_MODE ? MINUTE : 30 * MINUTE;
+
     // ===== 유틸 =====
     public static String toEmail(String studentId) {
         return studentId + EMAIL_DOMAIN;
