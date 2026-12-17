@@ -75,11 +75,13 @@ public class HomeActivity extends StatusActivity {
                     int modes = DemoAccount.Mode.values().length;
                     if (index > modes) {
                         // 재판 체험: 시간 경과·NFC 없이 바로 재판만 연다. 체험 계정 기록과 Firebase는 바꾸지 않는다
+                        // 누를 때마다 새 사건이라 용서 요청(최대 3회)도 처음부터 다시 체험할 수 있다
                         boolean suspend = index == modes + 2;
-                        TrialCase trial = new TrialCase(null,
+                        TrialCase trial = new TrialCase("demo-" + System.currentTimeMillis(),
                                 suspend ? HistoryRepository.RESULT_OVERTIME : HistoryRepository.RESULT_AWAY,
                                 suspend ? UserRepository.suspensionFor(AppConfig.VIOLATIONS_PER_SUSPENSION) : 0);
-                        startActivity(TrialActivity.intent(this, trial, DemoAccount.ID, true));
+                        startActivity(TrialActivity.intent(this, trial, DemoAccount.ID,
+                                status.mood(FirebaseRefs.serverNow()), true));
                     } else if (index == modes) {
                         String[] ranks = new String[10];
                         for (int i = 0; i < 10; i++) ranks[i] = (i + 1) + "위";
@@ -120,7 +122,7 @@ public class HomeActivity extends StatusActivity {
         TrialCase trial = TrialCase.pending(this, status, now);
         if (trial == null) return;
         trialOpened = true;
-        startActivity(TrialActivity.intent(this, trial, status.studentId, false));
+        startActivity(TrialActivity.intent(this, trial, status.studentId, status.mood(now), false));
     }
 
     @Override

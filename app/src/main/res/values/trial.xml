@@ -31,6 +31,25 @@
     <string name="trial_stamp_seize">몰수</string>
     <string name="trial_stamp_suspend">이용 정지</string>
     <string name="trial_home">홈으로 돌아가기</string>
+    <!-- 용서 요청 -->
+    <string name="trial_forgive">용서해 주세요...</string>
+    <string name="trial_penalty_seize">처벌 결과 · 좌석 몰수</string>
+    <string name="trial_penalty_suspend_format">처벌 결과 · 좌석 몰수 · 이용 정지 %1$s</string>
+    <string name="trial_forgive_save_failed">저장하지 못했어요. 잠시 후 다시 시도해 주세요.</string>
+    <string-array name="trial_forgive_reject">
+        <item>싫은데?</item>
+        <item>그걸로 끝이라고 생각했냐?</item>
+        <item>진심이 안 느껴지는데.</item>
+        <item>다시 빌어 봐.</item>
+        <item>내가 그렇게 만만해?</item>
+    </string-array>
+    <string-array name="trial_forgive_accept">
+        <item>하아... 이번만이다.</item>
+        <item>용서한다고 했지, 좋아한다고는 안 했다.</item>
+        <item>다음에는 국물도 없다.</item>
+        <item>그래. 두고 본다.</item>
+        <item>한 번만 더 믿어 본다.</item>
+    </string-array>
     <!-- 체험 계정 옵션 -->
     <string name="demo_trial_seize">좌석 몰수 재판</string>
     <string name="demo_trial_suspend">이용 정지 재판</string>
