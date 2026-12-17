@@ -144,7 +144,7 @@ public final class TrialActivity extends AppCompatActivity {
     /**
      * 이름으로 그림을 찾고, 아직 파일이 없으면 기존 그림을 임시로 쓴다.
      * 같은 이름의 PNG를 drawable에 넣기만 하면 코드 수정 없이 자동으로 적용된다.
-     * TODO(지현): chi_judge, chi_forgive_wait, chi_forgive_reject, chi_forgive_accept 이미지 추가
+     * (chi_judge, chi_forgive_wait/reject/accept는 assets/chihuahua 원본을 drawable-nodpi에 넣어 적용됨)
      */
     @DrawableRes
     static int image(Context ctx, String name, @DrawableRes int fallback) {
