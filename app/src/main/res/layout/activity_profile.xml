@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    내 프로필 화면 (윤지현 시안):
-    캐릭터 → 내 상태 카드 → 내 정보 4줄(둥근 카드) → 로그아웃
--->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -40,30 +36,97 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="6dp"
+                android:gravity="center"
                 android:text="@string/photo_hint"
                 android:textColor="@color/text_sub"
                 android:textSize="13sp" />
 
-            <!-- 내 정보 -->
+            <TextView
+                android:id="@+id/notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:visibility="gone" />
+
             <TextView
                 style="@style/SectionTitle"
-                android:text="@string/profile_section_info" />
+                android:text="@string/profile_records" />
+
+            <LinearLayout
+                android:id="@+id/monthCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:background="@drawable/bg_card"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingVertical="20dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/durationValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/brand"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/profile_duration"
+                        android:textColor="@color/text_sub" />
+                </LinearLayout>
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="36dp"
+                    android:background="@color/card_stroke" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/rankValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/brand"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/ranking_title"
+                        android:textColor="@color/text_sub" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/profile_manage" />
 
             <include
-                android:id="@+id/rowStudentId"
+                android:id="@+id/rowHistory"
                 layout="@layout/view_info_row" />
 
             <include
-                android:id="@+id/rowSeat"
+                android:id="@+id/rowIncidents"
                 layout="@layout/view_info_row" />
 
             <include
-                android:id="@+id/rowState"
-                layout="@layout/view_info_row" />
-
-            <!-- 이번 달 랭킹: 누르면 엉덩이 랭킹으로 -->
-            <include
-                android:id="@+id/rowMonth"
+                android:id="@+id/rowRules"
                 layout="@layout/view_info_row" />
 
             <Button

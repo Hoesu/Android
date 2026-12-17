@@ -45,6 +45,11 @@ public class MyStatus {
     public long suspendedUntil = 0;
     /** 이번 달 누적 착석 시간(초) */
     public long monthSeconds = 0;
+    private final Attendance attendance = new Attendance();
+
+    public int attendanceDays(long now) {
+        return attendance.days(now, mySeat == null ? 0 : mySeat.checkInAt);
+    }
     /** 프로필 사진 (Base64 JPEG, 없으면 null) */
     @Nullable
     public String photo;
@@ -138,6 +143,11 @@ public class MyStatus {
                 violations = v == null ? 0 : v;
                 suspendedUntil = until == null ? 0 : until;
                 monthSeconds = month == null ? 0 : month;
+                attendance.clear();
+                for (DataSnapshot entry : snapshot.child("history").getChildren()) {
+                    Long start = entry.child("checkInAt").getValue(Long.class);
+                    if (start != null) attendance.record(start);
+                }
                 // 정지 중이면 아침 알림 예약, 아니면 취소
                 MorningReminder.update(app, suspendedUntil);
                 listener.onMyStatusChanged();

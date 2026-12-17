@@ -169,9 +169,10 @@
             android:orientation="horizontal"
             android:padding="16dp">
 
-            <TextView
+            <ImageView
                 style="@style/HomeTileIcon"
-                android:text="@string/home_icon_seats" />
+                android:scaleType="fitCenter"
+                android:src="@drawable/home_chair" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -228,9 +229,10 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
+                <ImageView
                     style="@style/HomeTileIcon"
-                    android:text="@string/home_icon_ranking" />
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/home_rank_sparkle" />
 
                 <TextView
                     style="@style/HomeTileTitle"
@@ -264,9 +266,9 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
+                <ImageView
                     style="@style/HomeTileIcon"
-                    android:text="@string/home_icon_profile" />
+                    android:src="@drawable/chi_face_profile" />
 
                 <TextView
                     style="@style/HomeTileTitle"
@@ -276,7 +278,7 @@
                 <TextView
                     android:id="@+id/tvProfileSub"
                     style="@style/HomeTileSub"
-                    tools:text="위반 기록 없음" />
+                    tools:text="🔥 이번 달 12일 출석" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

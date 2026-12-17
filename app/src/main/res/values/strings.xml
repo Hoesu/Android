@@ -37,14 +37,10 @@
     <string name="home_seats">좌석 현황</string>
     <string name="home_profile">내 프로필</string>
     <string name="home_date_format">M월 d일 EEEE</string>
-    <string name="home_icon_seats">🪑</string>
-    <string name="home_icon_ranking">🏆</string>
-    <string name="home_icon_profile">🐶</string>
     <string name="home_seats_sub_format">지금 빈 좌석 %1$d / %2$d</string>
     <string name="home_ranking_sub_format">이번 달 %1$s</string>
     <string name="home_ranking_sub_none">이번 달 기록 없음</string>
-    <string name="home_profile_sub_clean">위반 기록 없음</string>
-    <string name="home_profile_sub_format">누적 위반 %1$d회</string>
+    <string name="home_profile_sub_format">%1$s 이번 달 %2$d일 출석</string>
     <string name="home_sub_no_seat">이용 중인 좌석 없음</string>
     <string name="home_sub_using">%1$s · %2$s까지 이용 중</string>
     <string name="home_sub_using_nolimit">%1$s · 이용 중</string>
@@ -56,16 +52,24 @@
     <!-- 내 프로필 화면 -->
     <string name="my_profile_title">내 프로필</string>
     <string name="profile_student_id">학번</string>
-    <string name="profile_my_seat">내 좌석</string>
-    <string name="profile_my_state">이용 상태</string>
-    <string name="profile_month">이번 달 랭킹</string>
-    <string name="profile_month_rank_format">%1$d위 · %2$s</string>
-    <string name="profile_no_seat">없음</string>
-    <string name="profile_state_none">이용 안 함</string>
-    <string name="profile_state_out">외출 중</string>
-    <string name="profile_state_away">자리 비움</string>
-    <string name="profile_state_overtime">시간 초과</string>
-    <string name="profile_section_info">내 정보</string>
+    <string name="profile_records">이번 달 나의 기록</string>
+    <string name="profile_duration">착석 시간</string>
+    <string name="profile_rank">%1$d위</string>
+    <string name="profile_rank_empty">순위 없음</string>
+    <string name="profile_manage">이용 관리</string>
+    <string name="profile_history">이용 기록</string>
+    <string name="profile_incidents">위반 내역</string>
+    <string name="profile_rules">이용 수칙</string>
+    <string name="profile_rules_body">퇴실할 때는 좌석의 NFC 태그를 찍고 퇴실을 선택해 주세요.\n\n외출이나 자리 비움이 %1$s을 넘거나 이용 종료 시각이 %2$s 지나면 좌석이 자동 반납되고 위반으로 기록돼요.\n\n누적 위반 %3$d회마다 이용이 정지돼요. 첫 정지 기간은 %4$s이며, 이후 정지될 때마다 기간이 %4$s씩 길어져요.</string>
+    <string name="profile_warning">추가 위반 시 이용이 제한될 수 있어요.</string>
+    <string name="profile_suspended">이용 정지 중 · %1$s 해제 예정</string>
+    <string name="profile_history_empty">아직 이용 기록이 없어요.</string>
+    <string name="profile_violations_empty">기록된 위반 내역이 없어요.</string>
+    <string name="profile_load_error">기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="profile_away">자리 비움 초과</string>
+    <string name="profile_over">이용 시간 초과</string>
+    <string name="profile_checkout">정상 퇴실</string>
+    <string name="profile_edit">닉네임 변경</string>
 
     <!-- 프로필 사진 -->
     <string name="photo_title">프로필 사진</string>
@@ -80,12 +84,6 @@
 
     <!-- 상태 카드 (v0.5) -->
     <string name="status_violations_format">누적 위반 %1$d회</string>
-    <string name="status_next_label">다음 정지까지</string>
-    <string name="status_next_count_format">%1$d회 남음</string>
-    <string name="status_recent_label">최근 이용</string>
-    <string name="status_recent_none">아직 기록 없음</string>
-    <string name="status_mark_good">○</string>
-    <string name="status_mark_bad">×</string>
     <string name="mood_angel">천사</string>
     <string name="mood_suspicious">의심</string>
     <string name="mood_nagging">잔소리</string>
@@ -214,4 +212,5 @@
     <string name="logout_confirm">로그아웃할까요?</string>
     <string name="cancel">취소</string>
     <string name="character_desc">캐릭터</string>
+    <string name="profile_loading">기록을 불러오는 중…</string>
 </resources>

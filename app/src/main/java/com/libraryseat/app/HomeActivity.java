@@ -72,9 +72,9 @@ public class HomeActivity extends StatusActivity {
         binding.tvRankingSub.setText(status.monthSeconds > 0
                 ? getString(R.string.home_ranking_sub_format, TimeFormat.duration(this, status.monthSeconds * 1000L))
                 : getString(R.string.home_ranking_sub_none));
-        binding.tvProfileSub.setText(status.violations > 0
-                ? getString(R.string.home_profile_sub_format, (int) status.violations)
-                : getString(R.string.home_profile_sub_clean));
+        int days = status.attendanceDays(now);
+        String badge = days >= 20 ? "👑" : days >= 10 ? "🔥" : days >= 5 ? "⭐" : days > 0 ? "🌱" : "📅";
+        binding.tvProfileSub.setText(getString(R.string.home_profile_sub_format, badge, days));
     }
 
     /** 지금 비어 있는 실제 좌석 수 */

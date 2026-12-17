@@ -39,6 +39,7 @@
         <!-- 시작 화면: 로그인 -->
         <activity
             android:name=".LoginActivity"
+            android:theme="@style/Theme.Project.Launch"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
