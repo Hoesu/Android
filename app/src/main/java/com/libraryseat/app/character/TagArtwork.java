@@ -12,6 +12,7 @@ enum TagArtwork {
     OCCUPIED(116, 914, 794),
     TAKEN(116, 914, 794),
     SUSPENDED(98, 914, 792),
+    GUARD(76, 954, 757), // 교도관 모자 아래 머리 시작점은 약 197px
     ERROR(76, 914, 834),
     RELIEF(101, 905, 795),
     RAGE(26, 920, 850),

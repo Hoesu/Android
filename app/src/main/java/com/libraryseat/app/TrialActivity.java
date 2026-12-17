@@ -15,7 +15,6 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.DrawableRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -114,7 +113,7 @@ public final class TrialActivity extends AppCompatActivity {
             forgiveness = Forgiveness.load(this, student, key, DemoHomeActivity.account(this));
         }
 
-        binding.judge.setImageResource(image(this, "chi_judge", R.drawable.chi_angry));
+        binding.judge.setImageResource(R.drawable.chi_judge);
         long suspension = getIntent().getLongExtra(EXTRA_SUSPENSION, 0);
         boolean overtime = HistoryRepository.RESULT_OVERTIME.equals(getIntent().getStringExtra(EXTRA_REASON));
         String charge = getString(R.string.trial_charge_format, getString(
@@ -139,17 +138,6 @@ public final class TrialActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
-    }
-
-    /**
-     * 이름으로 그림을 찾고, 아직 파일이 없으면 기존 그림을 임시로 쓴다.
-     * 같은 이름의 PNG를 drawable에 넣기만 하면 코드 수정 없이 자동으로 적용된다.
-     * (chi_judge, chi_forgive_wait/reject/accept는 assets/chihuahua 원본을 drawable-nodpi에 넣어 적용됨)
-     */
-    @DrawableRes
-    static int image(Context ctx, String name, @DrawableRes int fallback) {
-        int id = ctx.getResources().getIdentifier(name, "drawable", ctx.getPackageName());
-        return id != 0 ? id : fallback;
     }
 
     /** 판사 등장: 살짝 아래에서 커지며 나타난다 */
@@ -213,7 +201,7 @@ public final class TrialActivity extends AppCompatActivity {
             // 이미 용서받은 사건: 다시 요청할 수 없다
             showForgiven(false);
         } else {
-            binding.judge.setImageResource(image(this, "chi_forgive_wait", R.drawable.chi_waiting));
+            binding.judge.setImageResource(R.drawable.chi_forgive_wait);
             // "할 말 있어?"는 성격과 상관없이 항상 화난 말투(악마 말풍선)로 묻는다
             Speech.replayNextLine(binding.pleaLine);
             Speech.show(binding.pleaLine, CharacterMood.DEVIL, PLEA_SCENE, getString(R.string.trial_last_word));
@@ -233,7 +221,7 @@ public final class TrialActivity extends AppCompatActivity {
             showForgiven(true);
             return;
         } else {
-            binding.judge.setImageResource(image(this, "chi_forgive_reject", R.drawable.chi_sulking));
+            binding.judge.setImageResource(R.drawable.chi_forgive_reject);
             String[] lines = getResources().getStringArray(R.array.trial_forgive_reject);
             int pick = random.nextInt(lines.length);
             if (pick == lastReject) pick = (pick + 1) % lines.length; // 같은 대사가 연달아 나오지 않게
@@ -251,7 +239,7 @@ public final class TrialActivity extends AppCompatActivity {
     /** 마지못해 용서: 대사가 부드럽게 나타나고 용서 요청 버튼은 사라진다 */
     private void showForgiven(boolean animate) {
         binding.forgive.setVisibility(View.GONE);
-        binding.judge.setImageResource(image(this, "chi_forgive_accept", R.drawable.chi_peace));
+        binding.judge.setImageResource(R.drawable.chi_forgive_accept);
         String[] lines = getResources().getStringArray(R.array.trial_forgive_accept);
         speak(lines[random.nextInt(lines.length)]);
         if (animate) {

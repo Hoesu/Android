@@ -81,6 +81,8 @@ public final class Mascot {
     @DrawableRes
     public static int image(Context ctx, CharacterMood mood, Scene scene, long elapsed, int rank) {
         if (Speech.urgent(scene)) return R.drawable.chi_rage;
+        // 이용 정지 홈 · NFC 이용 거부: 교도관 치와와 (기존 character_suspended보다 먼저)
+        if (scene == Scene.HOME_SUSPENDED || scene == Scene.SUSPENDED) return R.drawable.chi_guard;
         String key = "character_" + scene.key;
         int id = find(ctx, key + "_" + mood.key, "drawable");
         if (id == 0) id = find(ctx, key, "drawable");

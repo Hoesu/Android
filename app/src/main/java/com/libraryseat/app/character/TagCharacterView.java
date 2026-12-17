@@ -58,6 +58,7 @@ public final class TagCharacterView extends AppCompatImageView {
         if (id == R.drawable.character_already_have_seat) return TagArtwork.OCCUPIED;
         if (id == R.drawable.character_seat_taken) return TagArtwork.TAKEN;
         if (id == R.drawable.character_suspended) return TagArtwork.SUSPENDED;
+        if (id == R.drawable.chi_guard) return TagArtwork.GUARD;
         if (id == R.drawable.character_error) return TagArtwork.ERROR;
         if (id == R.drawable.chi_peace) return TagArtwork.RELIEF;
         if (id == R.drawable.chi_rage) return TagArtwork.RAGE;
