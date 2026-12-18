@@ -169,18 +169,24 @@ public class NfcTagActivity extends AppCompatActivity {
 
     /** 3) 이용 정지 중이면 체크인 거부 (기획서 4-6) */
     private void checkSuspension() {
+        whenAllowed(() -> HistoryRepository.loadRecent(studentId, recent -> {
+            mood = CharacterMood.of(false, HistoryRepository.countViolations(recent));
+            loadSeatsAndDecide();
+        }));
+    }
+
+    // 시간 선택 중에 정지될 수도 있으므로 태그 시점과 입실 확정 시점 모두 확인한다.
+    private void whenAllowed(Runnable allowed) {
+        Intent tag = getIntent();
         FirebaseRefs.users().child(studentId).child("suspendedUntil").get()
                 .addOnSuccessListener(snap -> {
+                    if (tag != getIntent() || isFinishing() || isDestroyed()) return;
                     Long until = snap.getValue(Long.class);
-                    if (until == null || !rejectSuspended(until)) {
-                        // 최근 5회 이용 기록으로 캐릭터 모드를 정한 뒤 진행
-                        HistoryRepository.loadRecent(studentId, recent -> {
-                            mood = CharacterMood.of(false, HistoryRepository.countViolations(recent));
-                            loadSeatsAndDecide();
-                        });
-                    }
+                    if (until == null || !rejectSuspended(until)) allowed.run();
                 })
-                .addOnFailureListener(e -> showResult(getString(R.string.tag_network_error)));
+                .addOnFailureListener(e -> {
+                    if (tag == getIntent()) showResult(getString(R.string.tag_network_error));
+                });
     }
 
     private boolean rejectSuspended(long until) {
@@ -246,12 +252,12 @@ public class NfcTagActivity extends AppCompatActivity {
                         completeLocalAction(Scene.CHECKIN, hours);
                         return;
                     }
-                    SeatRepository.checkIn(seatId, studentId, hours, callback(
+                    whenAllowed(() -> SeatRepository.checkIn(seatId, studentId, hours, callback(
                             getString(R.string.tag_checkin_done_format, end),
                             getString(R.string.tag_seat_taken),
                             Scene.CHECKIN,
                             () -> BeaconService.start(this),
-                            seatId, end));
+                            seatId, end)));
                 });
     }
 

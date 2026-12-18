@@ -2,7 +2,6 @@ package com.libraryseat.app.character;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
@@ -145,11 +144,6 @@ public final class DailyLife {
     @DrawableRes
     public static int room(Context ctx) {
         return ctx.getResources().getIdentifier("bg_library", "drawable", ctx.getPackageName());
-    }
-
-    /** 홈 말풍선 꼬리 색 (말풍선과 같은 색) */
-    public static ColorStateList tailTint(CharacterMood mood, Scene scene) {
-        return Speech.tint(mood, scene);
     }
 
     @Nullable

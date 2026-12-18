@@ -20,6 +20,10 @@ final class PuppyIntroView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF pawBounds = new RectF(-220, -229, 220, 211);
     private final Path lid = new Path();
+    private final Paint title = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path lettering = new Path();
+    private float titleSize;
+    private final String name = getResources().getString(R.string.app_name);
     private final ValueAnimator clock = ValueAnimator.ofInt(0, 2800);
     private int time;
 
@@ -29,6 +33,10 @@ final class PuppyIntroView extends View {
         options.inSampleSize = 2;
         paw = BitmapFactory.decodeResource(getResources(), R.drawable.launch_paw, options);
         setBackgroundResource(R.color.launch_navy);
+        title.setTypeface(getResources().getFont(R.font.jua));
+        title.setStrokeJoin(Paint.Join.ROUND);
+        title.setLetterSpacing(.075f);
+        setContentDescription(name);
     }
 
     void play(Runnable done) {
@@ -60,8 +68,39 @@ final class PuppyIntroView extends View {
     @Override protected void onDraw(Canvas canvas) {
         float width = getWidth() - getPaddingLeft() - getPaddingRight();
         float height = getHeight() - getPaddingBottom();
-        float scale = Math.min(width * .75f / 1164, height / 1100);
+        float available = height - getPaddingTop();
+        float scale = Math.min(width * .75f / 1164, available * .68f / 1100);
         if (scale <= 0) return;
+        float space = available - 1100 * scale;
+        float size = Math.min(width * .226f, space * .63f);
+        if (titleSize != size) {
+            titleSize = size;
+            title.setTextSize(size);
+            title.setStyle(Paint.Style.FILL_AND_STROKE);
+            title.setStrokeWidth(size * .038f);
+            Path glyphs = new Path();
+            title.getTextPath(name, 0, name.length(), -title.measureText(name) / 2, 0, glyphs);
+            title.getFillPath(glyphs, lettering);
+            title.setStyle(Paint.Style.FILL);
+        }
+        float x = getPaddingLeft() + width / 2;
+        float y = getPaddingTop() + space * .53f - (title.ascent() + title.descent()) / 2;
+        // 아래 테두리에만 반사광을 남기고, 글자 안쪽으로 갈수록 그림자를 옅게 한다.
+        canvas.save();
+        canvas.translate(x, y + size * .018f);
+        title.setColor(0xff435b78);
+        canvas.drawPath(lettering, title);
+        canvas.translate(0, -size * .018f);
+        title.setColor(0xff010714);
+        canvas.drawPath(lettering, title);
+        canvas.clipPath(lettering);
+        canvas.translate(0, size * .026f);
+        title.setColor(0xff040d1c);
+        canvas.drawPath(lettering, title);
+        canvas.translate(0, size * .022f);
+        title.setColor(0xff091629);
+        canvas.drawPath(lettering, title);
+        canvas.restore();
         canvas.save();
         canvas.translate(getPaddingLeft() + width / 2, height - 116 * scale);
         canvas.scale(scale, scale);
