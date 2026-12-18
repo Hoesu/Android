@@ -239,6 +239,7 @@ public final class TrialActivity extends AppCompatActivity {
     /** 마지못해 용서: 대사가 부드럽게 나타나고 용서 요청 버튼은 사라진다 */
     private void showForgiven(boolean animate) {
         binding.forgive.setVisibility(View.GONE);
+        binding.home.setVisibility(View.VISIBLE);
         binding.judge.setImageResource(R.drawable.chi_forgive_accept);
         String[] lines = getResources().getStringArray(R.array.trial_forgive_accept);
         speak(lines[random.nextInt(lines.length)]);

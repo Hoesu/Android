@@ -33,6 +33,18 @@ public class DemoAccountTest {
         assertEquals(2, demo.history.stream().filter(v -> v.day.equals(LocalDate.of(2026,11,8))).count());
     }
 
+    @Test public void suspendedTagLeavesSeatEmptyUntilExpiry() {
+        DemoAccount demo = new DemoAccount(now);
+        demo.select(DemoAccount.Mode.SUSPENDED, now);
+        Seat original = demo.seats.get("A-01");
+        assertFalse(demo.tryCheckIn("A-01", 1, now));
+        assertFalse(demo.tryCheckIn("A-01", 1, demo.suspendedUntil - 1));
+        assertSame(original, demo.seats.get("A-01"));
+        assertEquals(Seat.STATUS_EMPTY, original.status);
+        assertTrue(demo.tryCheckIn("A-01", 1, demo.suspendedUntil));
+        assertEquals(DemoAccount.ID, demo.seats.get("A-01").userId);
+    }
+
     @Test public void switchingScenariosResetsState() {
         DemoAccount demo = new DemoAccount(now);
         demo.select(DemoAccount.Mode.SUSPENDED, now);
