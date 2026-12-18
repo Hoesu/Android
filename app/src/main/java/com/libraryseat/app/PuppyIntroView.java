@@ -85,20 +85,9 @@ final class PuppyIntroView extends View {
         }
         float x = getPaddingLeft() + width / 2;
         float y = getPaddingTop() + space * .53f - (title.ascent() + title.descent()) / 2;
-        // 아래 테두리에만 반사광을 남기고, 글자 안쪽으로 갈수록 그림자를 옅게 한다.
         canvas.save();
-        canvas.translate(x, y + size * .018f);
-        title.setColor(0xff435b78);
-        canvas.drawPath(lettering, title);
-        canvas.translate(0, -size * .018f);
-        title.setColor(0xff010714);
-        canvas.drawPath(lettering, title);
-        canvas.clipPath(lettering);
-        canvas.translate(0, size * .026f);
-        title.setColor(0xff040d1c);
-        canvas.drawPath(lettering, title);
-        canvas.translate(0, size * .022f);
-        title.setColor(0xff091629);
+        canvas.translate(x, y);
+        title.setColor(android.graphics.Color.WHITE);
         canvas.drawPath(lettering, title);
         canvas.restore();
         canvas.save();
