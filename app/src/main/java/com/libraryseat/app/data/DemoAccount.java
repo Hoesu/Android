@@ -34,6 +34,22 @@ public final class DemoAccount {
         select(Mode.MIXED, now);
     }
 
+    /** 시간 선택 화면을 연 뒤 체험 상태가 바뀌어도 정지 중이거나 사용 중인 좌석에는 입실하지 않는다. */
+    public boolean tryCheckIn(String id, int hours, long now) {
+        Seat previous = seats.get(id);
+        if (suspendedUntil > now || previous == null || !Seat.STATUS_EMPTY.equals(previous.status)) return false;
+        for (Seat other : seats.values()) {
+            if (ID.equals(other.userId)) return false;
+        }
+        Seat seat = new Seat();
+        seat.userId = ID;
+        seat.status = Seat.STATUS_USING;
+        seat.checkInAt = seat.lastSeen = now;
+        seat.endAt = now + hours * AppConfig.USE_HOUR_MS;
+        seats.put(id, seat);
+        return true;
+    }
+
     public void select(Mode next, long now) {
         mode = next;
         history.clear();

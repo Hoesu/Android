@@ -25,6 +25,12 @@ public final class WarningApplication extends Application implements Application
     private WarningActivity warning;
     private ValueEventListener listener;
     private DemoAccount demo;
+    // NFC 인텐트에는 체험 플래그가 없다. 직전 화면이 pause된 뒤에도 계정 구분을 유지한다.
+    private boolean demoForTag;
+
+    boolean inDemoForTag() {
+        return demoForTag;
+    }
     private Seat seat;
     private String seatId;
     private String lastReal;
@@ -43,6 +49,7 @@ public final class WarningApplication extends Application implements Application
 
     @Override public void onActivityResumed(Activity activity) {
         unsubscribe();
+        demoForTag = BuildConfig.DEBUG && activity.getIntent().getBooleanExtra(DemoHomeActivity.EXTRA, false);
         // 인증/태그 처리 화면 위에는 경고를 덮지 않는다.
         if (activity instanceof LoginActivity || activity instanceof SignUpActivity
                 || activity instanceof ProfileSetupActivity || activity instanceof NfcWriteActivity) return;

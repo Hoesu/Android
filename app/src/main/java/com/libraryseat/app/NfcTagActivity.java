@@ -93,6 +93,9 @@ public class NfcTagActivity extends AppCompatActivity {
     private void handleIntent(Intent intent) {
         // 인텐트의 data에서 좌석 ID를 꺼낸다: libraryseat://seat/A-01 → "A-01"
         relief = false;
+        if (intent.getData() != null && ((WarningApplication) getApplication()).inDemoForTag()) {
+            intent.putExtra(DemoHomeActivity.EXTRA, true);
+        }
         demo = DemoHomeActivity.account(this);
         if (Tutorial.owns(demo)) {
             startTutorialTag();
@@ -100,10 +103,26 @@ public class NfcTagActivity extends AppCompatActivity {
         }
         if (demo != null) {
             // 체험 버튼은 로컬 좌석만 읽으며 실제 인증·저장 경로로 넘어가지 않는다.
-            seatId = "A-01";
+            seatId = intent.getData() == null ? "A-01" : intent.getData().getLastPathSegment();
             studentId = DemoAccount.ID;
+            if (seatId == null || !AppConfig.isValidSeat(seatId)) {
+                showResult(getString(R.string.tag_invalid));
+                say(CharacterMood.ANGEL, Scene.ERROR);
+                return;
+            }
             binding.tvSeatId.setText(seatId);
+            if (rejectSuspended(demo.suspendedUntil)) return;
             Seat sample = demo.seats.get(seatId);
+            if (intent.getData() != null) {
+                List<String> recent = new ArrayList<>();
+                for (int i = 0; i < Math.min(demo.history.size(), CharacterMood.RECENT_COUNT); i++) {
+                    recent.add(demo.history.get(i).result);
+                }
+                mood = CharacterMood.of(false, HistoryRepository.countViolations(recent));
+                Seat mine = demo.seats.get("A-01");
+                decide(DemoAccount.ID.equals(mine.userId) ? "A-01" : null, sample);
+                return;
+            }
             int tone = intent.getIntExtra(DEMO_TONE, -1);
             if (tone < 0 || tone >= CharacterMood.values().length || sample == null
                     || !studentId.equals(sample.userId)
@@ -153,13 +172,7 @@ public class NfcTagActivity extends AppCompatActivity {
         FirebaseRefs.users().child(studentId).child("suspendedUntil").get()
                 .addOnSuccessListener(snap -> {
                     Long until = snap.getValue(Long.class);
-                    long now = FirebaseRefs.serverNow();
-                    if (until != null && until > now) {
-                        String left = TimeFormat.remaining(this, until - now);
-                        mood = CharacterMood.DEVIL; // 정지 중이면 무조건 악마
-                        showResult(getString(R.string.tag_suspended_format, left));
-                        say(mood, Scene.SUSPENDED, left);
-                    } else {
+                    if (until == null || !rejectSuspended(until)) {
                         // 최근 5회 이용 기록으로 캐릭터 모드를 정한 뒤 진행
                         HistoryRepository.loadRecent(studentId, recent -> {
                             mood = CharacterMood.of(false, HistoryRepository.countViolations(recent));
@@ -168,6 +181,16 @@ public class NfcTagActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> showResult(getString(R.string.tag_network_error)));
+    }
+
+    private boolean rejectSuspended(long until) {
+        long now = FirebaseRefs.serverNow();
+        if (until <= now) return false;
+        String left = TimeFormat.remaining(this, until - now);
+        mood = CharacterMood.DEVIL;
+        showResult(getString(R.string.tag_suspended_format, left));
+        say(mood, Scene.SUSPENDED, left);
+        return true;
     }
 
     /** 4) 좌석 전체를 읽어서, 내가 이미 쓰는 좌석이 있는지와 태그한 좌석의 상태로 분기 */
@@ -186,7 +209,10 @@ public class NfcTagActivity extends AppCompatActivity {
                 break;
             }
         }
-        Seat tagged = seatsSnap.child(seatId).getValue(Seat.class);
+        decide(mySeatId, seatsSnap.child(seatId).getValue(Seat.class));
+    }
+
+    private void decide(String mySeatId, Seat tagged) {
         if (tagged == null) tagged = Seat.empty();
 
         if (seatId.equals(mySeatId)) {
@@ -217,7 +243,7 @@ public class NfcTagActivity extends AppCompatActivity {
                     String end = TimeFormat.clock(FirebaseRefs.serverNow() + hours * AppConfig.USE_HOUR_MS);
                     showLoading();
                     if (demo != null) {
-                        completeTutorial(Scene.CHECKIN, hours);
+                        completeLocalAction(Scene.CHECKIN, hours);
                         return;
                     }
                     SeatRepository.checkIn(seatId, studentId, hours, callback(
@@ -301,7 +327,7 @@ public class NfcTagActivity extends AppCompatActivity {
                     String end = TimeFormat.clock(seat.endAt + hours * AppConfig.USE_HOUR_MS);
                     showLoading();
                     if (demo != null) {
-                        if (Tutorial.owns(demo)) completeTutorial(Scene.EXTEND, hours);
+                        if (Tutorial.owns(demo)) completeLocalAction(Scene.EXTEND, hours);
                         else completeDemo(Scene.EXTEND, hours);
                         return;
                     }
@@ -316,6 +342,10 @@ public class NfcTagActivity extends AppCompatActivity {
 
     private void doGoOut() {
         showLoading();
+        if (demo != null) {
+            completeLocalAction(Scene.GO_OUT, 0);
+            return;
+        }
         SeatRepository.goOut(seatId, studentId, callback(
                 getString(R.string.tag_go_out_done), getString(R.string.tag_failed),
                 Scene.GO_OUT,
@@ -325,7 +355,8 @@ public class NfcTagActivity extends AppCompatActivity {
     private void doComeBack() {
         showLoading();
         if (demo != null) {
-            completeDemo(Scene.COME_BACK, 0);
+            if (relief) completeDemo(Scene.COME_BACK, 0);
+            else completeLocalAction(Scene.COME_BACK, 0);
             return;
         }
         SeatRepository.comeBack(seatId, studentId, callback(
@@ -368,21 +399,21 @@ public class NfcTagActivity extends AppCompatActivity {
         List<Runnable> actions = new ArrayList<>();
         if (out) {
             labels.add(getString(R.string.action_come_back));
-            actions.add(() -> completeTutorial(Scene.COME_BACK, 0));
+            actions.add(() -> completeLocalAction(Scene.COME_BACK, 0));
         } else {
             labels.add(getString(R.string.action_go_out));
-            actions.add(() -> completeTutorial(Scene.GO_OUT, 0));
+            actions.add(() -> completeLocalAction(Scene.GO_OUT, 0));
             // 실제로는 종료 30분 전부터 연장할 수 있지만, 연습이라 바로 보여 준다
             labels.add(getString(R.string.action_extend));
             actions.add(() -> askExtendHours(mine));
         }
         labels.add(getString(R.string.action_check_out));
-        actions.add(() -> completeTutorial(Scene.CHECK_OUT, 0));
+        actions.add(() -> completeLocalAction(Scene.CHECK_OUT, 0));
         showChoices(labels, actions, -1);
     }
 
     /** 실제 SeatRepository와 같은 방식으로 가상 좌석을 바꾼다 */
-    private void completeTutorial(Scene action, int hours) {
+    private void completeLocalAction(Scene action, int hours) {
         long now = FirebaseRefs.serverNow();
         Seat seat = demo.seats.get(seatId);
         if (action != Scene.CHECKIN && (seat == null || !DemoAccount.ID.equals(seat.userId))) {
@@ -394,15 +425,14 @@ public class NfcTagActivity extends AppCompatActivity {
         String message;
         switch (action) {
             case CHECKIN: {
-                seat = new Seat();
-                seat.userId = DemoAccount.ID;
-                seat.status = Seat.STATUS_USING;
-                seat.checkInAt = now;
-                seat.creditedSeconds = 0L;
-                seat.endAt = now + hours * AppConfig.USE_HOUR_MS;
-                seat.lastSeen = now;
-                seat.outAt = 0;
-                demo.seats.put(seatId, seat);
+                if (!demo.tryCheckIn(seatId, hours, now)) {
+                    if (!rejectSuspended(demo.suspendedUntil)) {
+                        showResult(getString(R.string.tag_failed));
+                        say(mood, Scene.ERROR);
+                    }
+                    return;
+                }
+                seat = demo.seats.get(seatId);
                 String end = TimeFormat.clock(seat.endAt);
                 message = getString(R.string.tag_checkin_done_format, end);
                 args = new Object[]{seatId, end};
@@ -434,7 +464,8 @@ public class NfcTagActivity extends AppCompatActivity {
         }
         showResult(message);
         say(mood, action, args);
-        Tutorial.tagDone(this);
+        if (Tutorial.owns(demo)) Tutorial.tagDone(this);
+        else ((WarningApplication) getApplication()).demoActionCompleted(this);
     }
 
     /** 체험 계정에서도 선택을 확정한 시점에만 경고를 해소한다. */
