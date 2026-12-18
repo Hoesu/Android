@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     캐릭터 그림(character_*)과 대사(char_*)는 코드에서 이름으로 찾는다 (character/Mascot.java).
+    일상 행동 그림(chi_*)과 열람실 배경(bg_library)도 이름으로 찾는다 (character/DailyLife.java).
+    이름으로 찾는 그림을 새로 만들면 여기에도 추가해야 release APK에서 사라지지 않는다.
     빌드 도구가 "안 쓰는 리소스"로 보고 지우지 않도록 남겨 두라고 표시한다.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/character_*,@array/char_*" />
+    tools:keep="@drawable/character_*,@array/char_*,@drawable/chi_*,@drawable/bg_library" />
