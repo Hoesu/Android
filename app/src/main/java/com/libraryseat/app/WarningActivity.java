@@ -70,6 +70,7 @@ public final class WarningActivity extends AppCompatActivity {
         if (!stage.key.equals(displayed)) {
             displayed = stage.key;
             ignoredOnce = false;
+            binding.warningDog.setImageResource(stage.last ? R.drawable.chi_rage_bat : R.drawable.chi_rage);
             String title = getString(stage.overtime ? R.string.warning_over : R.string.warning_away, stage.seatId);
             binding.title.setText(stage.last ? getString(R.string.warning_final, title) : title);
             binding.elapsedLabel.setText(stage.overtime ? R.string.warning_over_elapsed : R.string.warning_away_elapsed);

@@ -2,6 +2,11 @@ package com.libraryseat.app.character;
 
 /** 1024px 원본에서 그림 위·아래 경계와 소품을 제외한 강아지 높이(px). */
 enum TagArtwork {
+    SUNGLASSES(100, 942, 830),
+    CLOSE_UP(12, 1016, 1000),
+    WAITING(38, 906, 856),
+    BOW(60, 906, 834),
+    STANDING(94, 930, 808),
     CHECK_IN(102, 904, 798),
     CHECK_OUT(49, 914, 655), // 졸업모 아래 머리 시작점은 약 256px
     HOURS(59, 914, 851),

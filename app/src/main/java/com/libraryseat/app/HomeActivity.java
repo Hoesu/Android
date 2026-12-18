@@ -75,7 +75,7 @@ public class HomeActivity extends StatusActivity {
 
         stage = new HomeStage(binding.stage, binding.ivRoom, binding.ivCharacter, binding.ivTail, binding.tvZzz);
         startStatus(binding.tvWarning, true);
-        if (BuildConfig.DEBUG && !Tutorial.owns(demo)) { // 튜토리얼 중에는 숨긴다
+        if (demo != null && !Tutorial.owns(demo)) {
             ActivityResultLauncher<String> permission = registerForActivityResult(
                     new ActivityResultContracts.RequestPermission(), granted -> {
                         if (granted) previewAlerts();
@@ -90,8 +90,6 @@ public class HomeActivity extends StatusActivity {
                     previewAlerts();
                 }
             });
-        }
-        if (demo != null && !Tutorial.owns(demo)) {
             binding.demoOptions.setVisibility(View.VISIBLE);
             int side = binding.demoOptions.getLayoutParams().width;
             binding.tvDate.setPadding(side, 0, side, 0);
@@ -123,7 +121,7 @@ public class HomeActivity extends StatusActivity {
                     String body = getString(index == 0 ? R.string.alert_away_2 : R.string.alert_away_final,
                             "A-01", TimeFormat.warningLeft(this, AppConfig.RETURN_LIMIT_MS - elapsed, index == 1),
                             TimeFormat.elapsed(this, elapsed));
-                    Alerts.showStandalone(this, 9001 + index, titles[index], body);
+                    Alerts.previewWarning(this, index == 1, titles[index], body);
                 }).show();
     }
 
@@ -131,12 +129,14 @@ public class HomeActivity extends StatusActivity {
         String[] options = {"출석·위반 기록", "위반 없는 계정", "이용 정지 중", "좌석 이용 중",
                 "외출 중", "자리 비움", "시간 초과", "기록 없는 계정", "내 랭킹 변경",
                 getString(R.string.demo_trial_seize), getString(R.string.demo_trial_suspend),
-                getString(R.string.demo_daily)};
+                getString(R.string.demo_daily), getString(R.string.demo_release)};
         new AlertDialog.Builder(this)
                 .setTitle("체험 계정 · " + options[demo.mode.ordinal()])
                 .setItems(options, (dialog, index) -> {
                     int modes = DemoAccount.Mode.values().length;
-                    if (index == modes + 3) {
+                    if (index == modes + 4) {
+                        showRelease(true);
+                    } else if (index == modes + 3) {
                         showDailyOptions();
                     } else if (index > modes) {
                         // 재판 체험: 시간 경과·NFC 없이 바로 재판만 연다. 체험 계정 기록과 Firebase는 바꾸지 않는다
@@ -227,11 +227,42 @@ public class HomeActivity extends StatusActivity {
         if (Tutorial.shouldAutoStart(this, status.studentId)) Tutorial.start(this, status.studentId, status.nickname);
     }
 
+    private void showRelease(boolean preview) {
+        android.widget.ImageView dog = new android.widget.ImageView(this);
+        dog.setAdjustViewBounds(true);
+        dog.setMaxHeight(Math.round(200 * getResources().getDisplayMetrics().density));
+        dog.setImageResource(R.drawable.chi_release);
+        new AlertDialog.Builder(this)
+                .setTitle(preview ? R.string.demo_release : R.string.release_title)
+                .setMessage(R.string.release_message)
+                .setView(dog)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    /** 정지 종료 시각은 읽기만 한다. 같은 계정의 같은 만료 건은 이 기기에서 한 번만 알린다. */
+    private void announceRelease(long now) {
+        long until = status.suspendedUntil;
+        if (until <= 0 || now < until || trialOpened || Tutorial.active()
+                || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        if (demo != null) {
+            if (demo.announcedRelease == until) return;
+            demo.announcedRelease = until;
+        } else {
+            if (status.userData == null) return;
+            android.content.SharedPreferences seen = getSharedPreferences("release_notice", MODE_PRIVATE);
+            if (seen.getLong(status.studentId, 0) >= until) return;
+            seen.edit().putLong(status.studentId, until).apply();
+        }
+        showRelease(false);
+    }
+
     @Override
     protected void render() {
         long now = FirebaseRefs.serverNow();
         openPendingTrial(now);
         openTutorialIfNew();
+        announceRelease(now);
         CharacterMood mood = status.mood(now);
         MyScene my = MyScene.of(this, status, now);
 

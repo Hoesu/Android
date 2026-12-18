@@ -175,7 +175,8 @@ public final class Mascot {
     public static void show(ViewCharacterLargeBinding view, CharacterMood mood, Scene scene,
                             Object... formatArgs) {
         Context ctx = view.getRoot().getContext();
-        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, scene, mood, image(ctx, mood, scene),
+        int pose = view.ivCharacter.pose(scene, mood, image(ctx, mood, scene));
+        apply(view.getRoot(), view.ivCharacter, view.tvLine, view.ivTail, scene, mood, pose,
                 line(ctx, mood, scene, formatArgs));
     }
 

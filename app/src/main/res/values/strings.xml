@@ -215,6 +215,9 @@
     <string name="channel_gentle_name">외출 알림</string>
     <string name="channel_warning_name">자리 비움 경고</string>
     <string name="test_alerts">알림 테스트</string>
+    <string name="demo_release">출소 안내 미리보기</string>
+    <string name="release_title">출소를 허가한다!</string>
+    <string name="release_message">이용 정지가 끝났다. 이제 다시 입실할 수 있다.\n다음엔 퇴실 태그 잊지 마라!</string>
     <string name="test_alert_permission">앱 알림과 ‘자리 비움 경고’를 허용한 뒤 다시 눌러 주세요.</string>
     <string name="test_alert_settings">알림 설정</string>
 
