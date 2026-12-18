@@ -250,8 +250,9 @@ public class HomeActivity extends StatusActivity {
                 DailyLife.line(this, action, mood, sceneLine.line(this, mood, my.home, name)));
         // 위반·정지 상태에서는 기존 특수 배경(카드 색)을 그대로 쓴다
         boolean special = Speech.urgent(my.home) || my.home == Scene.HOME_SUSPENDED;
+        Speech.styleTail(binding.ivTail, mood, my.home);
         stage.show(DailyLife.image(this, action, base), action, daily,
-                special ? 0 : DailyLife.room(this), DailyLife.tailTint(mood, my.home));
+                special ? 0 : DailyLife.room(this));
         binding.tvSubline.setText(subline(now));
         binding.heroCard.setCardBackgroundColor(ContextCompat.getColor(this,
                 Speech.urgent(my.home) ? R.color.hero_bad : R.color.brand));

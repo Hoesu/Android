@@ -15,6 +15,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.libraryseat.app.R;
@@ -35,6 +36,10 @@ public final class Speech implements View.OnAttachStateChangeListener {
             this.radius = radius;
             this.font = font;
             this.weight = weight;
+        }
+
+        int toothDepthDp() {
+            return this == RAGE ? 10 : this == DEVIL ? 7 : 0;
         }
     }
 
@@ -57,8 +62,13 @@ public final class Speech implements View.OnAttachStateChangeListener {
         }
     }
 
-    static ColorStateList tint(CharacterMood mood, Scene scene) {
-        return ColorStateList.valueOf(tone(mood, scene).fill);
+    public static void styleTail(ImageView tail, CharacterMood mood, Scene scene) {
+        Tone style = tone(mood, scene);
+        tail.setImageTintList(ColorStateList.valueOf(style.fill));
+        // 꼬리 끝은 그대로 두고 밑변만 톱니의 가장 깊은 곳까지 올린다.
+        float extra = style.toothDepthDp() * tail.getResources().getDisplayMetrics().density;
+        tail.setScaleY(1f + extra / tail.getLayoutParams().height);
+        tail.setTranslationY(-extra / 2f);
     }
 
     private final TextView view;
@@ -183,7 +193,7 @@ public final class Speech implements View.OnAttachStateChangeListener {
                 path.addRoundRect(r.left, r.top, r.right, r.bottom, radius, radius, Path.Direction.CW);
                 return;
             }
-            float inset = (tone == Tone.RAGE ? 10 : 7) * dp;
+            float inset = tone.toothDepthDp() * dp;
             path.moveTo(r.left + inset, r.top + inset);
             edge(r.width(), inset, true);
             edge(r.height(), inset, false);

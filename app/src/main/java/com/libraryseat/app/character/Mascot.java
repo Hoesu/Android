@@ -199,6 +199,6 @@ public final class Mascot {
         iv.setImageResource(image);
         CharacterMotion.forScene(iv, scene);
         Speech.show(tv, mood, scene, line);
-        if (tail != null) tail.setImageTintList(Speech.tint(mood, scene));
+        if (tail != null) Speech.styleTail(tail, mood, scene);
     }
 }

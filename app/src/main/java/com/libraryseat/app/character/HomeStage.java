@@ -5,7 +5,6 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
-import android.content.res.ColorStateList;
 import android.graphics.Matrix;
 import android.view.Gravity;
 import android.view.View;
@@ -65,8 +64,7 @@ public final class HomeStage {
      * @param roomRes 열람실 배경 (0이면 숨김 → 카드의 기존 배경)
      */
     public void show(@DrawableRes int image, DailyLife.Action action, boolean dailyScene,
-                     @DrawableRes int roomRes, ColorStateList tailTint) {
-        tail.setImageTintList(tailTint);
+                     @DrawableRes int roomRes) {
         if (roomRes != 0) room.setImageResource(roomRes);
         room.setVisibility(roomRes != 0 ? View.VISIBLE : View.GONE);
 

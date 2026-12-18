@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- 앱 제목 미정 (기획서 11장). 임시 이름 -->
-    <string name="app_name">열람실 좌석</string>
+    <string name="app_name">자리와와</string>
 
     <!-- 로그인 -->
     <string name="login_tagline">자리만 맡아 두는 사람 없는 열람실</string>
