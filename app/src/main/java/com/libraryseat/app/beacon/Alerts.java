@@ -161,7 +161,7 @@ public class Alerts {
         String elapsed = TimeFormat.elapsed(ctx, now - stage.since);
         String text = ctx.getString(body, seatId, stage.overtime ? TimeFormat.clock(seat.endAt) : left,
                 elapsed, left);
-        if (show(ctx, CHANNEL_WARNING, WARNING_ID, ctx.getString(title), text)) {
+        if (show(ctx, CHANNEL_WARNING, WARNING_ID, ctx.getString(title), text, stage.last)) {
             prefs.edit().putString("stage", token).apply();
         }
     }
@@ -227,6 +227,15 @@ public class Alerts {
     }
 
     private static boolean show(Context ctx, String channel, int notificationId, String title, String text) {
+        return show(ctx, channel, notificationId, title, text, false);
+    }
+
+    public static void previewWarning(Context ctx, boolean last, String title, String text) {
+        show(ctx, CHANNEL_WARNING, last ? 9002 : 9001, title, text, last);
+    }
+
+    private static boolean show(Context ctx, String channel, int notificationId, String title, String text,
+                                boolean finalWarning) {
         // 알림 권한이 없으면 보내지 않는다 (Android 13 이상)
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -249,6 +258,12 @@ public class Alerts {
                 .setPriority(CHANNEL_WARNING.equals(channel)
                         ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_DEFAULT);
 
+        if (finalWarning) {
+            android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+            options.inSampleSize = 4;
+            builder.setLargeIcon(android.graphics.BitmapFactory.decodeResource(
+                    ctx.getResources(), R.drawable.chi_rage_bat, options));
+        }
         if (violation && ((WarningApplication) ctx.getApplicationContext()).showingApp()) {
             builder.setSilent(true);
         }
