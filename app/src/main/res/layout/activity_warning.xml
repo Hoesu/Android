@@ -34,6 +34,7 @@
                 android:accessibilityLiveRegion="polite"
                 android:textSize="22sp" />
             <ImageView
+                android:id="@+id/warningDog"
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_weight="1"
