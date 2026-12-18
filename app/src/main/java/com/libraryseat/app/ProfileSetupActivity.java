@@ -1,8 +1,12 @@
 package com.libraryseat.app;
 
 import android.content.Intent;
+import android.graphics.Matrix;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -40,7 +44,26 @@ public class ProfileSetupActivity extends AppCompatActivity {
 
         // 캐릭터가 신규 회원을 맞이하며 규칙을 소개한다
         Mascot.show(binding.character, CharacterMood.ANGEL, Scene.WELCOME);
+        layoutWelcome();
         binding.btnDone.setOnClickListener(v -> trySave());
+    }
+
+    private void layoutWelcome() {
+        LinearLayout row = binding.character.getRoot();
+        row.setPadding(0, 0, 0, 0);
+        ImageView puppy = binding.character.ivCharacter;
+        int size = Math.round(144 * getResources().getDisplayMetrics().density);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+        params.gravity = Gravity.BOTTOM;
+        puppy.setLayoutParams(params);
+        puppy.setScaleType(ImageView.ScaleType.MATRIX);
+        // 양쪽 귀에 여백을 남기고 환영 그림의 위쪽 68%만 보여 준다.
+        float width = puppy.getDrawable().getIntrinsicWidth();
+        float scale = size / (width * .68f);
+        Matrix crop = new Matrix();
+        crop.setScale(scale, scale);
+        crop.postTranslate((size - width * scale) / 2f, 0);
+        puppy.setImageMatrix(crop);
     }
 
     private void trySave() {
