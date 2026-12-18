@@ -20,3 +20,8 @@ app/google-services.json
 # 개인별 IDE 설정
 /.idea/deploymentTargetSelector.xml
 /.idea/appInsightsSettings.xml
+
+# 릴리즈 서명 키 (팀원에게 직접 전달, 절대 커밋 금지)
+*.jks
+*.keystore
+keystore.properties
