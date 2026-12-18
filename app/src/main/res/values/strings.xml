@@ -3,13 +3,13 @@
     <string name="app_name">자리와와</string>
 
     <!-- 로그인 -->
-    <string name="login_tagline">자리만 맡아 두는 사람 없는 열람실</string>
+    <string name="login_tagline">빌런 없는 열람실</string>
     <string name="hint_student_id">학번</string>
     <string name="hint_password">비밀번호</string>
     <string name="btn_login">로그인</string>
     <string name="login_empty">학번과 비밀번호를 입력하세요</string>
     <string name="login_failed">학번 또는 비밀번호가 올바르지 않습니다</string>
-    <string name="btn_go_sign_up">처음이신가요? 회원가입</string>
+    <string name="btn_go_sign_up">회원가입</string>
 
     <!-- 회원가입 / 프로필 (v0.5) -->
     <string name="signup_title">회원가입</string>

@@ -38,19 +38,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Project">
         <activity
-            android:name=".WarningActivity"
+            android:name=".WarningActivity" android:screenOrientation="portrait"
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Project.Warning" />
         <!-- 열람실 최고법원 (자동 반납 위반 재판 연출) -->
         <activity
-            android:name=".TrialActivity"
+            android:name=".TrialActivity" android:screenOrientation="portrait"
             android:exported="false"
             android:theme="@style/Theme.Project.Trial" />
 
         <!-- 시작 화면: 로그인 -->
         <activity
-            android:name=".LoginActivity"
+            android:name=".LoginActivity" android:screenOrientation="portrait"
             android:theme="@style/Theme.Project.Launch"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
@@ -63,19 +63,19 @@
 
         <!-- 홈 (로그인 후 첫 화면) / 좌석 현황 / 내 프로필 -->
         <activity
-            android:name=".HomeActivity"
+            android:name=".HomeActivity" android:screenOrientation="portrait"
             android:exported="false" />
-        <activity android:name=".DemoHomeActivity" android:exported="false" />
+        <activity android:name=".DemoHomeActivity" android:screenOrientation="portrait" android:exported="false" />
         <!-- 쁘띠의 사용 설명서(튜토리얼)용 홈: 가상 계정으로 실제 홈 화면을 그대로 쓴다 -->
-        <activity android:name=".TutorialHomeActivity" android:exported="false" />
+        <activity android:name=".TutorialHomeActivity" android:screenOrientation="portrait" android:exported="false" />
         <activity
-            android:name=".SeatListActivity"
+            android:name=".SeatListActivity" android:screenOrientation="portrait"
             android:exported="false" />
         <activity
-            android:name=".ProfileActivity"
+            android:name=".ProfileActivity" android:screenOrientation="portrait"
             android:exported="false" />
         <activity
-            android:name=".UsageHistoryActivity"
+            android:name=".UsageHistoryActivity" android:screenOrientation="portrait"
             android:exported="false" />
 
         <!--
@@ -84,7 +84,7 @@
             시스템이 실행해야 하므로 exported="true"
         -->
         <activity
-            android:name=".NfcTagActivity"
+            android:name=".NfcTagActivity" android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop">
             <intent-filter>
@@ -111,25 +111,25 @@
 
         <!-- 회원가입 / 닉네임 설정 -->
         <activity
-            android:name=".SignUpActivity"
+            android:name=".SignUpActivity" android:screenOrientation="portrait"
             android:exported="false" />
         <activity
-            android:name=".ProfileSetupActivity"
+            android:name=".ProfileSetupActivity" android:screenOrientation="portrait"
             android:exported="false" />
 
         <!-- 캐릭터 미리보기 (팀 확인용: 모든 상황 × 모드의 그림·대사) -->
         <activity
-            android:name=".CharacterPreviewActivity"
+            android:name=".CharacterPreviewActivity" android:screenOrientation="portrait"
             android:exported="false" />
 
         <!-- 엉덩이 랭킹 -->
         <activity
-            android:name=".RankingActivity"
+            android:name=".RankingActivity" android:screenOrientation="portrait"
             android:exported="false" />
 
         <!-- NFC 스티커 쓰기 (관리자) -->
         <activity
-            android:name=".NfcWriteActivity"
+            android:name=".NfcWriteActivity" android:screenOrientation="portrait"
             android:exported="false" />
     </application>
 

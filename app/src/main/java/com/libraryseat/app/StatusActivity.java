@@ -179,6 +179,7 @@ public abstract class StatusActivity extends AppCompatActivity implements MyStat
                 .setMessage(R.string.logout_confirm)
                 .setPositiveButton(R.string.logout, (d, w) -> {
                     BeaconService.stop(this);
+                    if (status != null) status.stop();
                     FirebaseAuth.getInstance().signOut();
                     Intent intent = new Intent(this, LoginActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

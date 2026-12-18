@@ -159,7 +159,7 @@ public class MyStatus {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                listener.onMyStatusError(error.getMessage());
+                if (seatsListener == this) reportError(error);
             }
         };
         FirebaseRefs.seats().addValueEventListener(seatsListener);
@@ -187,7 +187,7 @@ public class MyStatus {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                listener.onMyStatusError(error.getMessage());
+                if (userListener == this) reportError(error);
             }
         };
         FirebaseRefs.users().child(studentId).addValueEventListener(userListener);
@@ -209,10 +209,20 @@ public class MyStatus {
 
     }
 
+    private void reportError(DatabaseError error) {
+        // 로그아웃 후 이전 화면에서 늦게 도착한 권한 오류는 표시하지 않는다.
+        if (error.getCode() == DatabaseError.PERMISSION_DENIED
+                && !studentId.equals(FirebaseRefs.currentStudentId())) return;
+        listener.onMyStatusError(error.getMessage());
+    }
+
     public void stop() {
         if (seatsListener != null) FirebaseRefs.seats().removeEventListener(seatsListener);
         if (userListener != null) FirebaseRefs.users().child(studentId).removeEventListener(userListener);
         if (recentListener != null) recentQuery.removeEventListener(recentListener);
+        seatsListener = null;
+        userListener = null;
+        recentListener = null;
     }
 
     // ===== 자동 반납 =====

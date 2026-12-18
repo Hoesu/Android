@@ -2,12 +2,14 @@ package com.libraryseat.app;
 
 import android.animation.ValueAnimator;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -65,10 +67,28 @@ public class LoginActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        binding.ivCharacter.setImageResource(R.drawable.chi_base);
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot()).setAppearanceLightStatusBars(false);
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot()).setAppearanceLightNavigationBars(false);
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            binding.ivCharacter.setTranslationY(12 * getResources().getDisplayMetrics().density);
+            binding.ivCharacter.setAlpha(0f);
+            binding.ivCharacter.animate().translationY(0f).alpha(1f).setDuration(320).start();
+        }
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            boolean keyboardOpening = insets.isVisible(WindowInsetsCompat.Type.ime())
+                    && bars.bottom > v.getPaddingBottom();
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            if (keyboardOpening) {
+                OneShotPreDrawListener.add(v, () -> {
+                    Rect area = new Rect();
+                    binding.btnLogin.getDrawingRect(area);
+                    binding.getRoot().offsetDescendantRectToMyCoords(binding.btnLogin, area);
+                    int visibleBottom = v.getHeight() - v.getPaddingBottom();
+                    int gap = Math.round(12 * getResources().getDisplayMetrics().density);
+                    v.scrollTo(0, Math.max(0, area.bottom + gap - visibleBottom));
+                });
+            }
             return insets;
         });
 
